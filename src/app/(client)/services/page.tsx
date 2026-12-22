@@ -3,7 +3,7 @@ import { ServicesHero, ServicesList } from "./ServicesContent";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Services | HF Design & Engineering Solutions",
+  title: "Services",
   description:
     "2D plans, 3D design, BOQ estimation, government plan passing and on-site supervision — complete civil engineering services in Savar & Dhaka.",
   openGraph: {

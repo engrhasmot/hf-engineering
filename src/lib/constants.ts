@@ -56,6 +56,34 @@ export const SITE_CONFIG = {
   },
 } as const;
 
+/**
+ * Single source of truth for public marketing stats.
+ * TODO(user): confirm the true totals. The site previously claimed both
+ * 500+ (card / team / FAQ / book-appointment) and 800+ (about / portfolio)
+ * for overlapping plan counts, while /api/stats showed 0+ when the DB was
+ * empty. Until confirmed, the conservative existing claim (500) is used
+ * everywhere. Change it here only.
+ * DB counts are only the records entered in this system (a subset of the
+ * firm's history), so display = max(live DB count, claim) — never 0+ and
+ * never a small subset contradicting the claim.
+ */
+export const SITE_STATS = {
+  yearsExperience: 10,
+  projectsPlanned: 500,
+  legalApprovals: 500,
+  onTimeDelivery: 98,
+  clientSatisfaction: 100,
+} as const;
+
+export function displayStat(live: unknown, claim: number): number {
+  const n = typeof live === "number" ? live : Number(live);
+  return Number.isFinite(n) && n > claim ? n : claim;
+}
+
+export function bengaliNumber(n: number): string {
+  return String(n).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+}
+
 export const NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },

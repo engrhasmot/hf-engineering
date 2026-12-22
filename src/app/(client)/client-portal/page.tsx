@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   FolderKanban,
@@ -65,7 +65,7 @@ function safeFormatDate(d: any, fmt: string = "dd MMM yyyy") {
   }
 }
 
-export default function ClientPortalPage() {
+function ClientPortalPageContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("query") || searchParams.get("fileId") || "";
 
@@ -1773,5 +1773,15 @@ export default function ClientPortalPage() {
         />
       )}
     </div>
+  );
+}
+
+export default function ClientPortalPage() {
+  return (
+    <Suspense
+      fallback={<div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="w-8 h-8 animate-spin" /></div>}
+    >
+      <ClientPortalPageContent />
+    </Suspense>
   );
 }

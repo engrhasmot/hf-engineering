@@ -577,7 +577,7 @@ export default function BookingForm() {
                 <Textarea
                   id="notes"
                   rows={3}
-                  placeholder="e.g. জমির দলিল ও নামজারি সাথে নিয়ে আসব / রাস্তার ওয়াইথ কম আছে সেতব্যাক কেমন হবে?"
+                  placeholder="e.g. জমির দলিল ও নামজারি সাথে নিয়ে আসব / রাস্তার ওয়াইথ কম আছে সেটব্যাক কেমন হবে?"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="rounded-xl bg-background border-border text-sm"

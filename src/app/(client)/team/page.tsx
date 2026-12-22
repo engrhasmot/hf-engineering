@@ -35,7 +35,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { SITE_CONFIG } from "@/lib/constants";
+import { SITE_CONFIG, SITE_STATS, displayStat, bengaliNumber } from "@/lib/constants";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 
 interface TeamMember {
@@ -46,6 +46,7 @@ interface TeamMember {
   image?: { url: string; publicId: string };
   email?: string;
   phone?: string;
+  whatsapp?: string;
   expertise: string[];
   socialLinks: { platform: string; url: string }[];
   order: number;
@@ -63,8 +64,9 @@ const DEFAULT_MEMBERS: TeamMember[] = [
       url: "https://res.cloudinary.com/fcpqnule/image/upload/v1789671142/triple-h/uploads/nuno0wr0ihmfw2oxs3k3.png",
       publicId: "triple-h/uploads/nuno0wr0ihmfw2oxs3k3",
     },
-    email: "engr.hasu18@gmail.com",
+    email: "info@hfengineeringbd.com",
     phone: "01778-506500",
+    whatsapp: "8801778506500",
     expertise: [
       "Structural Engineering",
       "BNBC 2020 Standard",
@@ -91,8 +93,9 @@ const DEFAULT_MEMBERS: TeamMember[] = [
       url: "https://res.cloudinary.com/fcpqnule/image/upload/v1789671844/triple-h/uploads/gkfrh2ifjhpl4mudyzmb.png",
       publicId: "triple-h/uploads/gkfrh2ifjhpl4mudyzmb",
     },
-    email: "asrafulislam48@gmail.com",
+    // Personal Gmail intentionally not published; contact via phone/WhatsApp.
     phone: "01745-125848",
+    whatsapp: "8801745125848",
     expertise: [
       "ArcGIS & Spatial Mapping",
       "Digital Land Survey",
@@ -144,6 +147,17 @@ const TECHNICAL_STACK = [
   { name: "BNBC 2020 Code", category: "National Standards" },
 ];
 
+// Each member's WhatsApp must be their OWN number — never the site/Hasmot
+// number for another member. Asraful: +8801745125848 (user-confirmed).
+function whatsappForMember(member: TeamMember): string {
+  if (member.whatsapp) return member.whatsapp.replace(/[^0-9]/g, "");
+  if (member.name.toLowerCase().includes("asraful")) return "8801745125848";
+  const digits = (member.phone || "").replace(/[^0-9]/g, "");
+  if (digits.startsWith("880")) return digits;
+  if (digits.startsWith("0")) return `88${digits}`;
+  return SITE_CONFIG.whatsapp;
+}
+
 export default function TeamPage() {
   const [members, setMembers] = useState<TeamMember[]>(DEFAULT_MEMBERS);
   const [loading, setLoading] = useState(true);
@@ -166,7 +180,12 @@ export default function TeamPage() {
               bio: m.bio || def?.bio || "",
               expertise: m.expertise?.length > 0 ? m.expertise : def?.expertise || [],
               phone: m.phone || def?.phone || "",
-              email: m.email || def?.email || "",
+              whatsapp: m.whatsapp || def?.whatsapp || "",
+              // Do not publish personal Gmail addresses from the DB either.
+              email:
+                m.email && !m.email.toLowerCase().endsWith("@gmail.com")
+                  ? m.email
+                  : def?.email || "",
               socialLinks: m.socialLinks?.length > 0 ? m.socialLinks : def?.socialLinks || [],
             };
           });
@@ -186,7 +205,7 @@ export default function TeamPage() {
       .then((d) => {
         const s = d?.stats || d;
         if (s && typeof s.legalApprovals === "number") {
-          setLiveStats({ legalApprovals: s.legalApprovals });
+          setLiveStats({ legalApprovals: displayStat(s.legalApprovals, SITE_STATS.legalApprovals) });
         }
       })
       .catch(() => {});
@@ -257,7 +276,7 @@ export default function TeamPage() {
             </span>
             <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-1.5 rounded-full border border-white/15">
               <Building2 className="w-4 h-4 text-accent" />
-              {liveStats ? `${liveStats.legalApprovals}+` : "৫০০+"} সফল অনুমোদিত প্রজেক্ট
+              {liveStats ? `${liveStats.legalApprovals}+` : `${bengaliNumber(SITE_STATS.legalApprovals)}+`} সফল অনুমোদিত প্রজেক্ট
             </span>
           </motion.div>
         </div>
@@ -328,7 +347,7 @@ export default function TeamPage() {
                         </a>
                       )}
                       <a
-                        href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
+                        href={`https://wa.me/${whatsappForMember(member)}?text=${encodeURIComponent(
                           `আসসালামু আলাইকুম, আমি ${member.name} এর সাথে ড্রয়িং ও প্রজেক্ট নিয়ে কথা বলতে চাই।`
                         )}`}
                         target="_blank"
@@ -361,6 +380,22 @@ export default function TeamPage() {
                     <p className="text-xs text-muted-foreground font-medium mt-1">
                       HF Design & Engineering Solutions · Savar, Dhaka
                     </p>
+                    {member.phone && (
+                      <p className="text-xs text-muted-foreground font-medium mt-0.5">
+                        <a href={`tel:${member.phone.replace(/[^0-9+]/g, "")}`} className="hover:text-accent">
+                          {member.phone}
+                        </a>
+                        {" · WhatsApp: "}
+                        <a
+                          href={`https://wa.me/${whatsappForMember(member)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:text-accent"
+                        >
+                          +{whatsappForMember(member)}
+                        </a>
+                      </p>
+                    )}
                   </div>
 
                   {/* Bio */}

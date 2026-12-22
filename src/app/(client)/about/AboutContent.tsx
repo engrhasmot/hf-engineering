@@ -26,12 +26,12 @@ import {
   Contact2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SITE_CONFIG } from "@/lib/constants";
+import { SITE_CONFIG, SITE_STATS, displayStat } from "@/lib/constants";
 
 export function AboutHero() {
   const [liveStats, setLiveStats] = useState({
-    projectsPlanned: "0",
-    legalApprovals: "0",
+    projectsPlanned: String(SITE_STATS.projectsPlanned),
+    legalApprovals: String(SITE_STATS.legalApprovals),
   });
 
   useEffect(() => {
@@ -40,10 +40,10 @@ export function AboutHero() {
       try {
         const res = await fetch("/api/stats");
         const json = await res.json();
-        if (active && json?.success && json?.stats) {
+        if (active && json?.stats) {
           setLiveStats({
-            projectsPlanned: String(json.stats.projectsPlanned ?? 0),
-            legalApprovals: String(json.stats.legalApprovals ?? 0),
+            projectsPlanned: String(displayStat(json.stats.projectsPlanned, SITE_STATS.projectsPlanned)),
+            legalApprovals: String(displayStat(json.stats.legalApprovals, SITE_STATS.legalApprovals)),
           });
         }
       } catch (err) {
@@ -105,14 +105,14 @@ export function AboutHero() {
           className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto"
         >
           {[
-            { value: "10+", label: "Years Experience", sub: "Serving Greater Dhaka" },
+            { value: `${SITE_STATS.yearsExperience}+`, label: "Years Experience", sub: "Serving Greater Dhaka" },
             {
-              value: parseInt(liveStats.projectsPlanned, 10) > 0 ? `${liveStats.projectsPlanned}+` : "0+",
+              value: `${liveStats.projectsPlanned}+`,
               label: "Projects Planned",
               sub: "Residential & Commercial",
             },
             {
-              value: parseInt(liveStats.legalApprovals, 10) > 0 ? `${liveStats.legalApprovals}+` : "0+",
+              value: `${liveStats.legalApprovals}+`,
               label: "Legal Approvals",
               sub: "RAJUK & Paurashava",
             },
@@ -159,7 +159,7 @@ export function AboutStory() {
             <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-border">
               <Image
                 src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=900&auto=format&fit=crop"
-                alt="Architectural Blueprint Drafting"
+                alt="Illustrative architectural blueprint drafting photo (stock image)"
                 width={800}
                 height={500}
                 className="w-full h-[420px] object-cover"
@@ -300,7 +300,7 @@ export function AboutLeadership() {
               <div className="space-y-3 text-xs text-primary-foreground/80">
                 <div className="flex items-center gap-2.5">
                   <Award className="w-4 h-4 text-accent shrink-0" />
-                  <span>Diploma in Civil Engineer</span>
+                  <span>Diploma in Civil Engineering</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
@@ -335,7 +335,7 @@ export function AboutLeadership() {
                 &ldquo;A home is often a family&apos;s lifetime dream and largest investment. Our mission is to ensure that every pillar, beam, and blueprint is engineered with zero compromise on safety, longevity, and legal certainty.&rdquo;
               </blockquote>
               <p className="text-muted-foreground text-sm md:text-base leading-relaxed mb-4">
-                With a decade of hands-on structural design, foundation engineering, and municipal coordination experience, Engr. Md. Hasmot Ali has supervised over 800+ residential and commercial building plans throughout Savar, Manikganj, Gazipur, and Dhaka city.
+                With a decade of hands-on structural design, foundation engineering, and municipal coordination experience, Engr. Md. Hasmot Ali has supervised over {SITE_STATS.projectsPlanned}+ residential and commercial building plans throughout Savar, Manikganj, Gazipur, and Dhaka city.
               </p>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 He personally oversees structural drawings, soil test interpretation, and authority liaison to ensure our clients enjoy a seamless journey from municipal filing to finished roof-casting.

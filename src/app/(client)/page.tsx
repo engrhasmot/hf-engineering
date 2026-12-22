@@ -25,8 +25,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
-import { SITE_CONFIG } from "@/lib/constants";
+import { useState, useEffect } from "react";
+import { SITE_CONFIG, SITE_STATS, displayStat } from "@/lib/constants";
 import SEOHead from "@/components/shared/SEOHead";
 import dynamic from "next/dynamic";
 
@@ -42,40 +42,11 @@ const TestimonialCarousel = dynamic(
 );
 
 function AnimatedCounter({ value, suffix = "" }: { value: string; suffix?: string }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const [inView, setInView] = useState(false);
-  const target = parseInt(value.replace(/[^0-9]/g, ""), 10) || 0;
-  const isText = isNaN(parseInt(value, 10));
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) { setInView(true); observer.disconnect(); }
-      },
-      { threshold: 0.5 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!inView || isText) return;
-    let start = 0;
-    const duration = 1500;
-    const step = Math.ceil(target / (duration / 16));
-    const timer = setInterval(() => {
-      start += step;
-      if (start >= target) { setCount(target); clearInterval(timer); }
-      else setCount(start);
-    }, 16);
-    return () => clearInterval(timer);
-  }, [inView, target, isText]);
-
-  if (isText) return <>{value}</>;
-  return <span ref={ref}>{count}{suffix}</span>;
+  // Render the final value directly. Counting up from 0 made SSR / first
+  // paint (and text fetches) show "0+", contradicting the stats claim.
+  const target = parseInt(value.replace(/[^0-9]/g, ""), 10);
+  if (isNaN(target)) return <>{value}</>;
+  return <span>{target}{suffix}</span>;
 }
 
 const services = [
@@ -131,13 +102,13 @@ const processSteps = [
 ];
 
 const baseWhyUs = [
-  { icon: Award, title: "10+ Years Experience", desc: "A decade of trusted engineering solutions across Savar and Dhaka." },
+  { icon: Award, title: `${SITE_STATS.yearsExperience}+ Years Experience`, desc: "A decade of trusted engineering solutions across Savar and Dhaka." },
   {
     icon: CheckCircle2,
     title: "Structural Safety & Building Standards",
     desc: "Engineered for structural durability and safety, properly aligned with relevant building codes and municipal approval standards.",
   },
-  { icon: Clock, title: "On-time Delivery", desc: "We commit to deadlines. 98% of our projects are delivered on schedule." },
+  { icon: Clock, title: "On-time Delivery", desc: `We commit to deadlines. ${SITE_STATS.onTimeDelivery}% of our projects are delivered on schedule.` },
   { icon: Users, title: "Happy Clients", desc: "Homeowners and businesses who built their dreams with HF." },
   { icon: Star, title: "Plan Approval Support", desc: "Expert assistance with Paurashava, Union Parishad & municipal clearances." },
   { icon: ShieldCheck, title: "Transparent Pricing", desc: "No hidden charges. Fixed quotation before work begins." },
@@ -147,10 +118,10 @@ export default function HomePage() {
   const router = useRouter();
   const [trackQuery, setTrackQuery] = useState("");
   const [stats, setStats] = useState({
-    happyClients: "0",
-    projectsCompleted: "0",
-    yearsExperience: "10",
-    clientSatisfaction: "100",
+    happyClients: String(SITE_STATS.projectsPlanned),
+    projectsCompleted: String(SITE_STATS.projectsPlanned),
+    yearsExperience: String(SITE_STATS.yearsExperience),
+    clientSatisfaction: String(SITE_STATS.clientSatisfaction),
     hasLoaded: false,
   });
 
@@ -160,12 +131,12 @@ export default function HomePage() {
       try {
         const res = await fetch("/api/stats");
         const json = await res.json();
-        if (active && json?.success && json?.stats) {
+        if (active && json?.stats) {
           setStats({
-            happyClients: String(json.stats.happyClients ?? 0),
-            projectsCompleted: String(json.stats.projectsCompleted ?? 0),
-            yearsExperience: "10",
-            clientSatisfaction: "100",
+            happyClients: String(displayStat(json.stats.happyClients, SITE_STATS.projectsPlanned)),
+            projectsCompleted: String(displayStat(json.stats.projectsPlanned, SITE_STATS.projectsPlanned)),
+            yearsExperience: String(SITE_STATS.yearsExperience),
+            clientSatisfaction: String(SITE_STATS.clientSatisfaction),
             hasLoaded: true,
           });
         }
@@ -196,7 +167,7 @@ export default function HomePage() {
   return (
     <main className="flex flex-col w-full">
       <SEOHead
-        title="HF DESIGN & ENGINEERING SOLUTIONS"
+        title="Home"
         description="Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka."
       />
 
@@ -328,18 +299,18 @@ export default function HomePage() {
               },
               {
                 num: stats.projectsCompleted,
-                label: "Projects Completed",
+                label: "Projects Planned",
                 suffix: "+",
                 href: "/portfolio",
               },
               {
-                num: "10",
+                num: String(SITE_STATS.yearsExperience),
                 label: "Years Experience",
                 suffix: "+",
                 href: "/about",
               },
               {
-                num: "100",
+                num: String(SITE_STATS.clientSatisfaction),
                 label: "Client Satisfaction",
                 suffix: "%",
                 href: "/#testimonials",
@@ -493,7 +464,7 @@ export default function HomePage() {
             >
               <Image
                 src="https://images.unsplash.com/photo-1504307651254-35680f356f12?q=80&w=900&auto=format&fit=crop"
-                alt="HF Engineering on-site supervision"
+                alt="Illustrative photo of on-site construction supervision (stock image)"
                 width={900}
                 height={600}
                 className="w-full h-[420px] object-cover"

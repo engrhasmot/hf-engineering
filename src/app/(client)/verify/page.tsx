@@ -84,7 +84,7 @@ export default function VerifyIndexPage() {
           <div className="p-3.5 bg-card rounded-2xl border border-border shadow-xs">
             <Lock className="w-5 h-5 text-accent mx-auto mb-1.5" />
             <p className="font-bold text-foreground">Authority Verified</p>
-            <p className="text-[10px] text-muted-foreground">Pauroshova &amp; City Corp</p>
+            <p className="text-[10px] text-muted-foreground">Paurashava &amp; City Corp</p>
           </div>
         </div>
 

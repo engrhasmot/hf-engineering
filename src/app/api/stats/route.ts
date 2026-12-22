@@ -7,6 +7,7 @@ import CEPProject from "@/models/cost-estimator-pro/cep-project.model";
 import CEPEstimate from "@/models/cost-estimator-pro/cep-estimate.model";
 import MaterialEstimate from "@/models/material-estimate.model";
 import WorkOrder from "@/models/work-order.model";
+import { SITE_STATS, displayStat } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -59,19 +60,22 @@ export async function GET() {
     const clientsTotal = totalClientUsers + planStatusClients.length;
     const happyClients = projectTotal + estimatesTotal + clientsTotal;
 
-    // On-time delivery rate (Default 98% or calculated)
-    const onTimeDelivery = 98;
+    const onTimeDelivery = SITE_STATS.onTimeDelivery;
 
     return NextResponse.json({
       success: true,
+      // Display values: max(DB subset, SITE_STATS claim) so an empty or
+      // partly-entered DB never shows 0+ / contradicts the public claim.
+      // Raw DB counts stay in `breakdown`.
       stats: {
-        happyClients,
-        projectsCompleted,
-        projectsPlanned,
-        legalApprovals,
-        yearsExperience: 10,
+        happyClients: displayStat(happyClients, SITE_STATS.projectsPlanned),
+        projectsCompleted: displayStat(projectsCompleted, SITE_STATS.projectsPlanned),
+        projectsPlanned: displayStat(projectsPlanned, SITE_STATS.projectsPlanned),
+        legalApprovals: displayStat(legalApprovals, SITE_STATS.legalApprovals),
+        yearsExperience: SITE_STATS.yearsExperience,
         onTimeDelivery,
-        clientSatisfaction: 100,
+        clientSatisfaction: SITE_STATS.clientSatisfaction,
+        source: "live",
         breakdown: {
           projects: projectTotal,
           estimates: estimatesTotal,
@@ -86,15 +90,17 @@ export async function GET() {
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || "Failed to fetch stats",
+        error: "Failed to fetch stats",
+        // Honest fallback: the consistent SITE_STATS claims, never 0+.
         stats: {
-          happyClients: 0,
-          projectsCompleted: 0,
-          projectsPlanned: 0,
-          legalApprovals: 0,
-          yearsExperience: 10,
-          onTimeDelivery: 98,
-          clientSatisfaction: 100,
+          happyClients: SITE_STATS.projectsPlanned,
+          projectsCompleted: SITE_STATS.projectsPlanned,
+          projectsPlanned: SITE_STATS.projectsPlanned,
+          legalApprovals: SITE_STATS.legalApprovals,
+          yearsExperience: SITE_STATS.yearsExperience,
+          onTimeDelivery: SITE_STATS.onTimeDelivery,
+          clientSatisfaction: SITE_STATS.clientSatisfaction,
+          source: "fallback",
         },
       },
       { status: 500 }

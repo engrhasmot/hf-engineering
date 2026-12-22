@@ -15,7 +15,9 @@ export function generateSEOMeta(params: SEOParams): Metadata {
   const url = params.path ? `${siteUrl}${params.path.startsWith('/') ? params.path : `/${params.path}`}` : siteUrl;
 
   return {
-    title: `${params.title} | ${siteName}`,
+    // Bare title: root layout template appends "| HF Design & ...".
+    title: params.title,
+    alternates: { canonical: url },
     description: params.description,
     openGraph: {
       title: `${params.title} | ${siteName}`,

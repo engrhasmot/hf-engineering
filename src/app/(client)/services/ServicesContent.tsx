@@ -16,9 +16,12 @@ import {
   Clock,
   Star,
   Users,
+  ShieldCheck,
+  Layers,
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { SITE_STATS, displayStat } from "@/lib/constants";
 
 const services = [
   {
@@ -127,16 +130,58 @@ const services = [
     ctaHref: "/book-appointment",
     waText: "I am interested in On-site Technical Supervision.",
   },
+  {
+    id: "structural-bnbc",
+    icon: ShieldCheck,
+    title: "Structural & BNBC Analysis",
+    image: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=900&auto=format&fit=crop",
+    badge: "BNBC 2020",
+    badgeColor: "bg-primary text-primary-foreground",
+    description:
+      "Structural load analysis and detailing following BNBC 2020 seismic and wind provisions — column, beam, slab and foundation design checked for safety before construction begins.",
+    scope: [
+      "Structural Load Calculation",
+      "Column & Beam Detailing",
+      "Foundation Design",
+      "Seismic & Wind Check (BNBC 2020)",
+    ],
+    deliveryDays: "7–15 Days",
+    startingPrice: "Contract-based",
+    ctaText: "Book Structural Review",
+    ctaHref: "/book-appointment",
+    waText: "I am interested in Structural & BNBC Analysis.",
+  },
+  {
+    id: "soil-test",
+    icon: Layers,
+    title: "Digital Soil Test & Land Survey",
+    image: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?q=80&w=900&auto=format&fit=crop",
+    badge: "Site Investigation",
+    badgeColor: "bg-teal-600 text-white",
+    description:
+      "Digital land survey and soil investigation support so foundation type and depth are decided from measured ground data, not guesswork — including soil test report coordination for plan approval.",
+    scope: [
+      "Digital Land Survey & Boundary Layout",
+      "Soil Test (SPT) Coordination",
+      "Bearing Capacity Interpretation",
+      "Foundation Recommendation",
+    ],
+    deliveryDays: "3–7 Days",
+    startingPrice: "Contract-based",
+    ctaText: "Request Soil Test & Survey",
+    ctaHref: "/book-appointment",
+    waText: "I am interested in Digital Soil Test & Land Survey.",
+  },
 ];
 
 // Stats are loaded dynamically from /api/stats inside ServicesHero
 
 export function ServicesHero() {
   const [liveStats, setLiveStats] = useState({
-    happyClients: "0",
-    projectsCompleted: "0",
-    yearsExperience: "10",
-    onTimeDelivery: "98",
+    happyClients: String(SITE_STATS.projectsPlanned),
+    projectsCompleted: String(SITE_STATS.projectsPlanned),
+    yearsExperience: String(SITE_STATS.yearsExperience),
+    onTimeDelivery: String(SITE_STATS.onTimeDelivery),
   });
 
   useEffect(() => {
@@ -145,12 +190,12 @@ export function ServicesHero() {
       try {
         const res = await fetch("/api/stats");
         const json = await res.json();
-        if (active && json?.success && json?.stats) {
+        if (active && json?.stats) {
           setLiveStats({
-            happyClients: String(json.stats.happyClients ?? 0),
-            projectsCompleted: String(json.stats.projectsCompleted ?? 0),
-            yearsExperience: "10",
-            onTimeDelivery: String(json.stats.onTimeDelivery ?? 98),
+            happyClients: String(displayStat(json.stats.happyClients, SITE_STATS.projectsPlanned)),
+            projectsCompleted: String(displayStat(json.stats.projectsPlanned, SITE_STATS.projectsPlanned)),
+            yearsExperience: String(SITE_STATS.yearsExperience),
+            onTimeDelivery: String(SITE_STATS.onTimeDelivery),
           });
         }
       } catch (err) {
@@ -166,15 +211,15 @@ export function ServicesHero() {
   const stats = [
     {
       icon: Users,
-      value: parseInt(liveStats.happyClients, 10) > 0 ? `${liveStats.happyClients}+` : "0+",
+      value: `${liveStats.happyClients}+`,
       label: "Happy Clients",
     },
     {
       icon: Building2,
-      value: parseInt(liveStats.projectsCompleted, 10) > 0 ? `${liveStats.projectsCompleted}+` : "0+",
-      label: "Projects Completed",
+      value: `${liveStats.projectsCompleted}+`,
+      label: "Projects Planned",
     },
-    { icon: Star, value: "10+", label: "Years Experience" },
+    { icon: Star, value: `${SITE_STATS.yearsExperience}+`, label: "Years Experience" },
     { icon: Clock, value: `${liveStats.onTimeDelivery}%`, label: "On-time Delivery" },
   ];
 
@@ -309,6 +354,7 @@ export function ServicesList() {
                   </div>
 
                   {/* Overlay */}
+                  <span className="absolute bottom-2 right-2 z-20 px-2 py-0.5 rounded-full bg-black/55 text-white text-[10px] font-medium">Illustrative image</span>
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
                   {/* Hover CTA */}
@@ -322,7 +368,7 @@ export function ServicesList() {
 
                   <Image
                     src={svc.image}
-                    alt={svc.title}
+                    alt={`${svc.title} (illustrative stock image)`}
                     width={900}
                     height={500}
                     className="w-full h-[380px] md:h-[440px] object-cover group-hover:scale-105 transition-transform duration-700"

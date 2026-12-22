@@ -56,3 +56,16 @@ Gemini_Generated_Image_*
 
 .vercel
 .env*
+
+# Local admin/maintenance scripts — NEVER commit (may touch users/passwords/DB).
+# Keep them in scripts/local/ (ignored) and run only against your own DB.
+# NOTE: removing a file does not erase git history; rotate any credential
+# that was ever hard-coded in a committed script.
+/check_users.js
+/reset_admin.js
+/update_admin.js
+/test_bcrypt.js
+/seed-plan.mjs
+/scripts/local/
+*.local.js
+*.local.mjs

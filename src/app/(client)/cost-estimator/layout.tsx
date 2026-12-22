@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { generateSEOMeta } from "@/lib/seo";
+
+// Server-rendered per-page metadata (the page itself is a client component).
+export const metadata: Metadata = generateSEOMeta({
+  title: "Construction Cost Estimator & BOQ Calculator",
+  description: "Estimate rod, cement, sand, brick quantities and construction cost following BNBC 2020 and local building code standards.",
+  path: "/cost-estimator",
+});
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return children;
+}

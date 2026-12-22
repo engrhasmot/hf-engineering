@@ -22,6 +22,12 @@ export async function GET() {
     { loc: `${BASE_URL}/faq`, lastmod: new Date(), changefreq: "monthly", priority: "0.6" },
     { loc: `${BASE_URL}/team`, lastmod: new Date(), changefreq: "monthly", priority: "0.7" },
     { loc: `${BASE_URL}/card`, lastmod: new Date(), changefreq: "monthly", priority: "0.8" },
+    { loc: `${BASE_URL}/portfolio`, lastmod: new Date(), changefreq: "weekly", priority: "0.8" },
+    { loc: `${BASE_URL}/approval-guide`, lastmod: new Date(), changefreq: "monthly", priority: "0.7" },
+    { loc: `${BASE_URL}/notices`, lastmod: new Date(), changefreq: "weekly", priority: "0.5" },
+    { loc: `${BASE_URL}/sketch-upload`, lastmod: new Date(), changefreq: "monthly", priority: "0.6" },
+    { loc: `${BASE_URL}/verify`, lastmod: new Date(), changefreq: "monthly", priority: "0.5" },
+    { loc: `${BASE_URL}/work-order`, lastmod: new Date(), changefreq: "monthly", priority: "0.5" },
   ];
 
   const pages = [...staticPages];
@@ -42,24 +48,7 @@ export async function GET() {
       });
     }
 
-    if (projects.length > 0) {
-      const latest = (projects as any[]).reduce((a, b) =>
-        (a.updatedAt || 0) > (b.updatedAt || 0) ? a : b
-      );
-      pages.push({
-        loc: `${BASE_URL}/portfolio`,
-        lastmod: latest.updatedAt || new Date(),
-        changefreq: "weekly",
-        priority: "0.8",
-      });
-    } else {
-      pages.push({
-        loc: `${BASE_URL}/portfolio`,
-        lastmod: new Date(),
-        changefreq: "weekly",
-        priority: "0.8",
-      });
-    }
+    void projects; // /portfolio is in staticPages above
   } catch {
     // fallback to static only
   }

@@ -79,7 +79,7 @@ export default function ContactPage() {
   return (
     <div className="w-full min-h-screen bg-background">
       <SEOHead
-        title="Contact Us | HF Design & Engineering Solutions"
+        title="Contact Us"
         description="Connect with Engr. Md. Hasmot Ali's engineering team in Savar, Dhaka. Book site visits, plan consultations, or call our direct hotline."
       />
 

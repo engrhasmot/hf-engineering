@@ -33,7 +33,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import SEOHead from "@/components/shared/SEOHead";
-import { SITE_CONFIG } from "@/lib/constants";
+import { SITE_CONFIG, SITE_STATS, displayStat, bengaliNumber } from "@/lib/constants";
 
 // Comprehensive verified FAQs covering all aspects of HF Design & Engineering Solutions
 const DEFAULT_FAQS = [
@@ -85,12 +85,12 @@ const DEFAULT_FAQS = [
     id: "setback-rules",
     category: "Plan Approval & Legal",
     categoryBn: "প্ল্যান অনুমোদন ও কাগজপত্র",
-    question: "সেতব্যাক (Setback) বা জমি ছাড়ার সরকারি নিয়ম কী?",
+    question: "সেটব্যাক (Setback) বা জমি ছাড়ার সরকারি নিয়ম কী?",
     questionEn: "What are the setback and open space rules according to building code?",
     answer:
       "বাংলাদেশ ন্যাশনাল বিল্ডিং কোড (BNBC) ও স্থানীয় বিল্ডিং বাই-ল অনুযায়ী রাস্তার প্রশস্ততা ও ভবনের উচ্চতা ভেদে সামনে, পেছনে ও দুই পাশে নির্দিষ্ট পরিমাণ জায়গা খালি রাখতে হয়।\n\n" +
-      "সাধারণত আবাসিক প্লটে রাস্তার দিক থেকে ন্যূনতম ৫ ফুট এবং পাশ ও পেছনে ন্যূনতম ৩ থেকে ৫ ফুট বা তদূর্ধ্ব ছাড়তে হয়। সঠিক সেতব্যাক রাখলে ভবনে পর্যাপ্ত আলো-বাতাস প্রবেশ করে, অগ্নি-নিরাপত্তা বজায় থাকে এবং আইনি ঝামেলামুক্ত থাকা যায়।",
-    tags: ["সেতব্যাক", "BNBC", "জমি ছাড়া", "আলো বাতাস"],
+      "সাধারণত আবাসিক প্লটে রাস্তার দিক থেকে ন্যূনতম ৫ ফুট এবং পাশ ও পেছনে ন্যূনতম ৩ থেকে ৫ ফুট বা তদূর্ধ্ব ছাড়তে হয়। সঠিক সেটব্যাক রাখলে ভবনে পর্যাপ্ত আলো-বাতাস প্রবেশ করে, অগ্নি-নিরাপত্তা বজায় থাকে এবং আইনি ঝামেলামুক্ত থাকা যায়।",
+    tags: ["সেটব্যাক", "BNBC", "জমি ছাড়া", "আলো বাতাস"],
   },
 
   // ─── 2. Architectural & Structural Design ───
@@ -331,7 +331,7 @@ export default function FaqPage() {
       .then((data) => {
         const s = data?.stats || data;
         if (s && typeof s.projectsPlanned === "number") {
-          setLiveStats({ projectsPlanned: s.projectsPlanned });
+          setLiveStats({ projectsPlanned: displayStat(s.projectsPlanned, SITE_STATS.projectsPlanned) });
         }
       })
       .catch(() => {});
@@ -500,7 +500,7 @@ export default function FaqPage() {
               <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">সাভার ও ঢাকায় অভিজ্ঞতা</p>
             </div>
             <div className="pt-2 md:pt-0">
-              <p className="text-2xl sm:text-3xl font-extrabold font-heading text-accent">{liveStats ? `${liveStats.projectsPlanned}+` : "৫০০+"} প্ল্যান</p>
+              <p className="text-2xl sm:text-3xl font-extrabold font-heading text-accent">{liveStats ? `${liveStats.projectsPlanned}+` : `${bengaliNumber(SITE_STATS.projectsPlanned)}+`} প্ল্যান</p>
               <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">সফল ডিজাইন ও পাস</p>
             </div>
             <div className="pt-2 md:pt-0">

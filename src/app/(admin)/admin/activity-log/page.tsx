@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, Suspense } from "react";
 import { Loader2, History } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -42,7 +42,7 @@ function getActionVariant(action: string) {
   return "bg-gray-500/10 text-gray-600";
 }
 
-export default function ActivityLogPage() {
+function ActivityLogPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
@@ -203,5 +203,15 @@ export default function ActivityLogPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ActivityLogPage() {
+  return (
+    <Suspense
+      fallback={<div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="w-8 h-8 animate-spin" /></div>}
+    >
+      <ActivityLogPageContent />
+    </Suspense>
   );
 }

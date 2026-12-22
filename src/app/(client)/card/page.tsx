@@ -38,7 +38,7 @@ import {
 } from "lucide-react";
 import QRCode from "qrcode";
 import { toast } from "sonner";
-import { SITE_CONFIG, getSiteUrl } from "@/lib/constants";
+import { SITE_CONFIG, getSiteUrl, SITE_STATS } from "@/lib/constants";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import SEOHead from "@/components/shared/SEOHead";
 
@@ -82,7 +82,7 @@ export default function DigitalCardPage() {
       "EMAIL;TYPE=WORK,INTERNET:info@hfengineeringbd.com",
       "URL;TYPE=WORK:https://hfengineeringbd.com",
       "ADR;TYPE=WORK,POSTAL,PARCEL:;;Aysha Monjil, House 14/05, Ward 01, Noyabari;Savar Radio Colony;Dhaka;1340;Bangladesh",
-      "NOTE:Civil Engineer (Diploma in Civil Engineer) | Structural Designer, BNBC Standard Detailing, Architectural 2D/3D Design, Soil Investigation, BOQ Estimation & Municipal Plan Approval in Savar, Dhaka.",
+      "NOTE:Civil Engineer (Diploma in Civil Engineering) | Structural Designer, BNBC Standard Detailing, Architectural 2D/3D Design, Soil Investigation, BOQ Estimation & Municipal Plan Approval in Savar, Dhaka.",
       "END:VCARD",
     ].join("\r\n");
 
@@ -299,7 +299,7 @@ export default function DigitalCardPage() {
                   Founder & Principal Structural Consultant
                 </p>
                 <p className="text-[10px] sm:text-xs text-slate-300 font-medium mt-1 flex items-center gap-1.5">
-                  <span>Diploma in Civil Engineer</span>
+                  <span>Diploma in Civil Engineering</span>
                   <span className="text-slate-500">·</span>
                   <span>BNBC 2020 Compliant Structural Designer</span>
                 </p>
@@ -507,11 +507,11 @@ export default function DigitalCardPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mb-6">
             <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-              <p className="text-xl font-extrabold text-amber-400 font-heading">10+ Years</p>
+              <p className="text-xl font-extrabold text-amber-400 font-heading">{SITE_STATS.yearsExperience}+ Years</p>
               <p className="text-[11px] text-slate-400 mt-0.5">Field Experience</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-              <p className="text-xl font-extrabold text-white font-heading">500+</p>
+              <p className="text-xl font-extrabold text-white font-heading">{SITE_STATS.projectsPlanned}+</p>
               <p className="text-[11px] text-slate-400 mt-0.5">Engineered Plans</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">

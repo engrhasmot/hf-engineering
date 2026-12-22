@@ -273,7 +273,7 @@ function getSmartResponse(userMessage: string, history: ChatMessage[]): { respon
   }
   if (followUp === 'portfolio') {
     return {
-      response: `[Portfolio দেখুন](/portfolio) - আমাদের সম্পন্ন প্রকল্প! 📸\n\n🏗️ ১০০+ সফল প্রকল্প সম্পন্ন!\n✅ Residential, Commercial, Industrial\n✅ 100% Client Satisfaction`,
+      response: `[Portfolio দেখুন](/portfolio) - আমাদের সম্পন্ন প্রকল্প! 📸\n\n🏗️ ৫০০+ সফল প্রকল্প সম্পন্ন!\n✅ Residential, Commercial, Industrial\n✅ 100% Client Satisfaction`,
       followUps: ["নির্মাণ খরচ কত?", "2D Plan করব", "Appointment নিন"],
     };
   }

@@ -9,12 +9,12 @@ import {
 } from "./AboutContent";
 import type { Metadata } from "next";
 import { Phone, MessageCircle, ArrowRight, MapPin } from "lucide-react";
-import { SITE_CONFIG } from "@/lib/constants";
+import { SITE_CONFIG, SITE_STATS } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "About Us | HF Design & Engineering Solutions",
+  title: "About Us",
   description:
-    "Learn about HF Design & Engineering Solutions, founded by Engr. Md. Hasmot Ali in Savar, Dhaka. 10+ years of civil engineering excellence, 800+ projects planned, RAJUK & municipal approvals.",
+    `Learn about HF Design & Engineering Solutions, founded by Engr. Md. Hasmot Ali in Savar, Dhaka. ${SITE_STATS.yearsExperience}+ years of civil engineering excellence, ${SITE_STATS.projectsPlanned}+ projects planned, RAJUK & municipal approvals.`,
   openGraph: {
     title: "About Us | HF Design & Engineering Solutions",
     description:

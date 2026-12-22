@@ -30,20 +30,20 @@ export default function Footer() {
     ? [
         { label: "2D আর্কিটেকচারাল নকশা", href: "/services#2d-plan" },
         { label: "3D এক্সটেরিয়র ও ইন্টেরিয়র", href: "/services#3d-design" },
-        { label: "স্ট্রাকচারাল ও BNBC ডিজাইন", href: "/services#2d-plan" },
+        { label: "স্ট্রাকচারাল ও BNBC ডিজাইন", href: "/services#structural-bnbc" },
         { label: "পৌরসভা ও ইউনিয়ন প্ল্যান পাস", href: "/services#plan-passing" },
         { label: "সাইট সুপারভিশন ও ঢালাই পরীক্ষা", href: "/services#supervision" },
         { label: "নির্মাণ খরচ প্রাক্কলন (BOQ)", href: "/services#boq" },
-        { label: "ডিজিটাল সয়েল টেস্ট ও সার্ভে", href: "/services" },
+        { label: "ডিজিটাল সয়েল টেস্ট ও সার্ভে", href: "/services#soil-test" },
       ]
     : [
         { label: "2D Architectural Drafting", href: "/services#2d-plan" },
         { label: "3D Exterior & Interior Design", href: "/services#3d-design" },
-        { label: "Structural & BNBC Analysis", href: "/services#2d-plan" },
+        { label: "Structural & BNBC Analysis", href: "/services#structural-bnbc" },
         { label: "Municipal & RAJUK Approvals", href: "/services#plan-passing" },
         { label: "Site Supervision & Casting QC", href: "/services#supervision" },
         { label: "BOQ & Construction Costing", href: "/services#boq" },
-        { label: "Digital Soil Test & Land Survey", href: "/services" },
+        { label: "Digital Soil Test & Land Survey", href: "/services#soil-test" },
       ];
 
   const clientTools = isBn
@@ -80,7 +80,7 @@ export default function Footer() {
     : [
         { label: "About Our Firm", href: "/about" },
         { label: "Engineering Team & Leadership", href: "/team" },
-        { label: "Completed Projects Gallery", href: "/portfolio" },
+        { label: "Project Gallery", href: "/portfolio" },
         { label: "Plan Approval Guide & Checklist", href: "/approval-guide" },
         { label: "Official Notice Board", href: "/notices" },
         { label: "Frequently Asked Questions (FAQ)", href: "/faq" },
@@ -286,7 +286,7 @@ export default function Footer() {
         {/* ─── Copyright Bottom ─── */}
         <div className="border-t border-primary-foreground/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3">
           <p className="text-xs text-primary-foreground/60 text-center sm:text-left">
-            &copy; {currentYear} HF Design &amp; Engineering Solutions. All rights reserved.
+            &copy; {currentYear}{" "}HF Design &amp; Engineering Solutions. All rights reserved.
           </p>
           <div className="flex items-center gap-4 text-xs text-primary-foreground/60">
             <Link href="/approval-guide" className="hover:text-accent transition-colors">

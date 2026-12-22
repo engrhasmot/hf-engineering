@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { 
   CreditCard, 
@@ -27,7 +27,7 @@ import Link from "next/link";
 const OFFICIAL_BKASH = "01631186218";
 const OFFICIAL_NAGAD = "01631186218";
 
-export default function OnlinePaymentPage() {
+function OnlinePaymentPageContent() {
   const searchParams = useSearchParams();
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
@@ -378,5 +378,15 @@ export default function OnlinePaymentPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function OnlinePaymentPage() {
+  return (
+    <Suspense
+      fallback={<div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="w-8 h-8 animate-spin" /></div>}
+    >
+      <OnlinePaymentPageContent />
+    </Suspense>
   );
 }

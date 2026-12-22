@@ -22,7 +22,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import SEOHead from "@/components/shared/SEOHead";
-import { SITE_CONFIG } from "@/lib/constants";
+import { SITE_CONFIG, SITE_STATS, bengaliNumber } from "@/lib/constants";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 
 const BookingForm = dynamic(() => import("@/components/booking/BookingForm"), {
@@ -39,7 +39,7 @@ const BookingForm = dynamic(() => import("@/components/booking/BookingForm"), {
 const BOOKING_FAQS = [
   {
     q: "অফিসে এসে ড্রয়িং নিয়ে কথা বলতে কি কোনো কনসালটেশন ফি দিতে হয়?",
-    a: "না, সম্পূর্ণ ফ্রি! সাভার রেডিও কলোনিতে আমাদের অফিসে এসে জমি বা বাড়ি নির্মাণের প্রাথমিক ড্রয়িং, সেতব্যাক ও বাজেট নিয়ে খোলামেলা আলোচনা সম্পূর্ণ বিনামূল্যে করতে পারেন।",
+    a: "না, সম্পূর্ণ ফ্রি! সাভার রেডিও কলোনিতে আমাদের অফিসে এসে জমি বা বাড়ি নির্মাণের প্রাথমিক ড্রয়িং, সেটব্যাক ও বাজেট নিয়ে খোলামেলা আলোচনা সম্পূর্ণ বিনামূল্যে করতে পারেন।",
   },
   {
     q: "অনলাইনে অ্যাপয়েন্টমেন্ট সাবমিট করার পর আপনারা কখন যোগাযোগ করেন?",
@@ -156,7 +156,7 @@ export default function BookAppointmentPage() {
                       ইঞ্জিনিয়ার মোঃ হাসমত আলী
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Diploma in Civil Engineer · ১০+ বছরের অভিজ্ঞতা
+                      Diploma in Civil Engineering · ১০+ বছরের অভিজ্ঞতা
                     </p>
                   </div>
                 </div>
@@ -171,7 +171,7 @@ export default function BookAppointmentPage() {
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     ব্যক্তিগত পরামর্শ নিশ্চিত
                   </span>
-                  <span className="text-accent font-semibold">৫০০+ প্রজেক্ট অভিজ্ঞতা</span>
+                  <span className="text-accent font-semibold">{bengaliNumber(SITE_STATS.projectsPlanned)}+ প্রজেক্ট অভিজ্ঞতা</span>
                 </div>
               </div>
 
@@ -198,7 +198,7 @@ export default function BookAppointmentPage() {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span><strong>খাজনা রশিদ ও মৌজা ম্যাপ</strong> (রাস্তা ও সেতব্যাক যাচাইয়ে)</span>
+                    <span><strong>খাজনা রশিদ ও মৌজা ম্যাপ</strong> (রাস্তা ও সেটব্যাক যাচাইয়ে)</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />

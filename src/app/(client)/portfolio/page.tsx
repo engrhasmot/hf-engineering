@@ -29,7 +29,7 @@ import { Input } from "@/components/ui/input";
 import ImageSlider from "@/components/portfolio/ImageSlider";
 import dynamic from "next/dynamic";
 import SEOHead from "@/components/shared/SEOHead";
-import { SITE_CONFIG } from "@/lib/constants";
+import { SITE_CONFIG, SITE_STATS, displayStat } from "@/lib/constants";
 import Link from "next/link";
 
 const ProjectMap = dynamic(
@@ -66,9 +66,9 @@ export default function PortfolioPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [liveStats, setLiveStats] = useState({
-    projectsPlanned: "0",
-    legalApprovals: "0",
-    projectsCompleted: "0",
+    projectsPlanned: String(SITE_STATS.projectsPlanned),
+    legalApprovals: String(SITE_STATS.legalApprovals),
+    projectsCompleted: String(SITE_STATS.projectsPlanned),
   });
 
   useEffect(() => {
@@ -84,11 +84,11 @@ export default function PortfolioPage() {
           setDbProjects(projJson.data);
         }
         const statsJson = await statsRes.json();
-        if (active && statsJson.success && statsJson.stats) {
+        if (active && statsJson.stats) {
           setLiveStats({
-            projectsPlanned: String(statsJson.stats.projectsPlanned ?? 0),
-            legalApprovals: String(statsJson.stats.legalApprovals ?? 0),
-            projectsCompleted: String(statsJson.stats.projectsCompleted ?? 0),
+            projectsPlanned: String(displayStat(statsJson.stats.projectsPlanned, SITE_STATS.projectsPlanned)),
+            legalApprovals: String(displayStat(statsJson.stats.legalApprovals, SITE_STATS.legalApprovals)),
+            projectsCompleted: String(displayStat(statsJson.stats.projectsPlanned, SITE_STATS.projectsPlanned)),
           });
         }
       } catch (err) {
@@ -133,8 +133,8 @@ export default function PortfolioPage() {
   return (
     <div className="w-full min-h-screen bg-background">
       <SEOHead
-        title="Portfolio | HF Design & Engineering Solutions"
-        description="Explore 800+ completed 2D architectural drawings, 3D exterior/interior renders, structural analysis, and on-site construction projects across Savar and Dhaka."
+        title="Portfolio"
+        description={`Explore ${SITE_STATS.projectsPlanned}+ planned 2D architectural drawings, 3D exterior/interior renders, structural analysis, and on-site construction projects across Savar and Dhaka.`}
       />
 
       {/* ─── HERO SECTION ─── */}
@@ -155,9 +155,7 @@ export default function PortfolioPage() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/30 text-accent text-xs md:text-sm font-semibold mb-6"
           >
             <Sparkles className="w-4 h-4" />
-            {parseInt(liveStats.projectsPlanned, 10) > 0
-              ? `${liveStats.projectsPlanned}+ Structures Planned, Designed & Supervised`
-              : "Structures Planned, Designed & Supervised"}
+            {`${liveStats.projectsPlanned}+ Structures Planned, Designed & Supervised`}
           </motion.div>
 
           <motion.h1
@@ -188,19 +186,19 @@ export default function PortfolioPage() {
           >
             {[
               {
-                val: parseInt(liveStats.projectsPlanned, 10) > 0 ? `${liveStats.projectsPlanned}+` : `${allProjects.length}+`,
+                val: `${liveStats.projectsPlanned}+`,
                 label: "Total Plans",
                 sub: "Designed & Drafted",
               },
               {
-                val: parseInt(liveStats.legalApprovals, 10) > 0 ? `${liveStats.legalApprovals}+` : "Approvals",
+                val: `${liveStats.legalApprovals}+`,
                 label: "Legal Approvals",
                 sub: "RAJUK & Paurashava",
               },
               {
-                val: `${allProjects.length}+`,
-                label: "Live Projects",
-                sub: "In Portfolio Database",
+                val: allProjects.length > 0 ? `${allProjects.length}` : "—",
+                label: "Projects in Gallery",
+                sub: allProjects.length > 0 ? "Published project photos" : "Real photos coming soon",
               },
               { val: "Certified", label: "Structural Safety", sub: "Load & Wind Resilient" },
             ].map((stat, i) => (
@@ -294,7 +292,11 @@ export default function PortfolioPage() {
                 : CATEGORIES.find((c) => c.slug === activeCategory)?.name}
             </h2>
             <p className="text-xs md:text-sm text-muted-foreground">
-              Showing {filteredProjects.length} completed & ongoing architectural works
+              {loading
+                ? "Loading projects…"
+                : filteredProjects.length > 0
+                  ? `Showing ${filteredProjects.length} published project${filteredProjects.length === 1 ? "" : "s"}`
+                  : "No project photos published yet — real project photos are being added. Sample illustrations below are not completed HF projects."}
             </p>
           </div>
           {searchQuery && (
@@ -316,9 +318,13 @@ export default function PortfolioPage() {
         ) : filteredProjects.length === 0 ? (
           <div className="text-center py-24 bg-card rounded-2xl border border-dashed border-border">
             <Building2 className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-foreground">No projects found</h3>
+            <h3 className="text-lg font-bold text-foreground">
+              {allProjects.length === 0 ? "Project photos coming soon" : "No projects found"}
+            </h3>
             <p className="text-sm text-muted-foreground mt-1">
-              Try adjusting your category filter or search query.
+              {allProjects.length === 0
+                ? "We have not published real project photos here yet. Please contact us for references of completed work."
+                : "Try adjusting your category filter or search query."}
             </p>
           </div>
         ) : (
@@ -329,6 +335,7 @@ export default function PortfolioPage() {
                   project.images.find((img) => !img.isBefore)?.url ||
                   project.images[0]?.url ||
                   "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&q=80";
+                const isStockFallback = coverImage.includes("images.unsplash.com");
 
                 return (
                   <motion.div
@@ -359,9 +366,14 @@ export default function PortfolioPage() {
                         </div>
                       )}
 
+                      {isStockFallback && (
+                        <span className="absolute bottom-3 right-3 z-20 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-medium">
+                          Illustrative image
+                        </span>
+                      )}
                       <Image
                         src={coverImage}
-                        alt={project.title}
+                        alt={isStockFallback ? `${project.title} (illustrative stock image)` : project.title}
                         width={800}
                         height={600}
                         className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
@@ -415,13 +427,13 @@ export default function PortfolioPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14 max-w-2xl mx-auto">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/15 text-accent font-bold text-xs uppercase tracking-widest mb-3">
-              <SlidersHorizontal className="w-4 h-4" /> Realistic 3D Visualization
+              <SlidersHorizontal className="w-4 h-4" /> Sample 3D Visualization (Illustrative)
             </div>
             <h2 className="text-3xl md:text-5xl font-bold font-heading text-foreground">
               See the <span className="text-accent">Transformation</span>
             </h2>
             <p className="text-muted-foreground mt-3 text-sm md:text-base leading-relaxed">
-              Drag the interactive slider below to see how our engineers transform raw ideas and basic site sketches into photorealistic 3D architectural landmarks.
+              Drag the interactive slider below for a sample illustration of how a sketch can become a 3D design. These are stock/sample images, not completed HF projects.
             </p>
           </div>
 
@@ -431,12 +443,12 @@ export default function PortfolioPage() {
                 <ImageSlider
                   beforeImage="https://images.unsplash.com/photo-1565183997392-2f6f122e5912?w=800&q=80"
                   afterImage="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80"
-                  beforeAlt="Initial Raw Construction Site"
-                  afterAlt="Final Modern Duplex 3D Render"
+                  beforeAlt="Sample illustration: initial raw construction site (stock image)"
+                  afterAlt="Sample illustration: modern duplex 3D render (stock image)"
                 />
               </div>
               <div className="flex items-center justify-between px-2 text-xs">
-                <span className="font-bold text-foreground">Residential Duplex Villa (Savar)</span>
+                <span className="font-bold text-foreground">Sample: Residential Duplex Villa (illustrative)</span>
                 <span className="text-accent font-medium">← Drag Slider →</span>
               </div>
             </div>
@@ -446,12 +458,12 @@ export default function PortfolioPage() {
                 <ImageSlider
                   beforeImage="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80"
                   afterImage="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80"
-                  beforeAlt="Old Building Structure"
-                  afterAlt="Luxury Modern Facade & Landscape"
+                  beforeAlt="Sample illustration: old building structure (stock image)"
+                  afterAlt="Sample illustration: modern facade and landscape (stock image)"
                 />
               </div>
               <div className="flex items-center justify-between px-2 text-xs">
-                <span className="font-bold text-foreground">Commercial & Apartment Facade (Dhaka)</span>
+                <span className="font-bold text-foreground">Sample: Commercial & Apartment Facade (illustrative)</span>
                 <span className="text-accent font-medium">← Drag Slider →</span>
               </div>
             </div>
@@ -466,7 +478,7 @@ export default function PortfolioPage() {
             <MapPin className="w-4 h-4" /> Geographic Footprint
           </div>
           <h2 className="text-3xl md:text-5xl font-bold font-heading text-foreground">
-            Where We&apos;ve <span className="text-accent">Built</span>
+            Where We <span className="text-accent">Work</span>
           </h2>
           <p className="text-muted-foreground mt-3 text-sm md:text-base">
             From Savar Radio Colony and Ashulia to Uttara, Dhanmondi, and Gazipur — our engineering projects span across Bangladesh.

@@ -3,8 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Globe,
-  MapPin,
   Phone,
   ArrowRight,
   Calculator,
@@ -14,8 +12,8 @@ import {
   Calendar,
   CreditCard,
   ShieldCheck,
-  Building2,
-  BookOpen,
+  ChevronDown,
+  CalendarCheck,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { SITE_CONFIG } from "@/lib/constants";
@@ -25,13 +23,18 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
   const { locale } = useLanguage();
   const isBn = locale === "bn";
+  const waHref = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
+    isBn
+      ? "আসসালামু আলাইকুম, আমি বিল্ডিং ডিজাইন ও প্ল্যান সংক্রান্ত তথ্য জানতে চাই।"
+      : "Hello HF Engineering, I would like to inquire about building design and plan consultancy."
+  )}`;
 
   const services = isBn
     ? [
         { label: "2D আর্কিটেকচারাল নকশা", href: "/services#2d-plan" },
         { label: "3D এক্সটেরিয়র ও ইন্টেরিয়র", href: "/services#3d-design" },
         { label: "স্ট্রাকচারাল ও BNBC ডিজাইন", href: "/services#structural-bnbc" },
-        { label: "পৌরসভা ও ইউনিয়ন প্ল্যান পাস", href: "/services#plan-passing" },
+        { label: "প্ল্যান প্রস্তুতি ও জমা সহায়তা", href: "/services#plan-passing" },
         { label: "সাইট সুপারভিশন ও ঢালাই পরীক্ষা", href: "/services#supervision" },
         { label: "নির্মাণ খরচ প্রাক্কলন (BOQ)", href: "/services#boq" },
         { label: "ডিজিটাল সয়েল টেস্ট ও সার্ভে", href: "/services#soil-test" },
@@ -53,7 +56,7 @@ export default function Footer() {
         { label: "প্ল্যান অনুমোদন ট্র্যাকিং", href: "/track-plan", icon: Search },
         { label: "ক্লায়েন্ট পোর্টাল লগইন", href: "/client-portal", icon: FileCheck2 },
         { label: "অ্যাপয়েন্টমেন্ট ও সাইট ভিজিট", href: "/book-appointment", icon: Calendar },
-        { label: "অনলাইন ফি পেমেন্ট", href: "/pay", icon: CreditCard },
+        { label: "ফি পেমেন্ট", href: "/pay", icon: CreditCard },
         { label: "অনুমোদিত প্ল্যান ও ডকুমেন্ট যাচাই", href: "/verify", icon: ShieldCheck },
       ]
     : [
@@ -62,14 +65,14 @@ export default function Footer() {
         { label: "Track Plan Submission Status", href: "/track-plan", icon: Search },
         { label: "Client Portal Login", href: "/client-portal", icon: FileCheck2 },
         { label: "Book Consultation", href: "/book-appointment", icon: Calendar },
-        { label: "Pay Online (Bill/Fee)", href: "/pay", icon: CreditCard },
+        { label: "Pay Bill/Fee", href: "/pay", icon: CreditCard },
         { label: "Verify Plan & Documents", href: "/verify", icon: ShieldCheck },
       ];
 
   const resources = isBn
     ? [
         { label: "প্রতিষ্ঠান পরিচিতি (About Us)", href: "/about" },
-        { label: "আমাদের ইঞ্জিনিয়ার প্যানেল (Our Team)", href: "/team" },
+        { label: "আমাদের টিম (Our Team)", href: "/team" },
         { label: "সম্পূর্ণ প্রজেক্ট গ্যালারি (Portfolio)", href: "/portfolio" },
         { label: "পৌরসভা প্ল্যান অনুমোদন গাইড", href: "/approval-guide" },
         { label: "অফিসিয়াল নোটিশ বোর্ড", href: "/notices" },
@@ -79,7 +82,7 @@ export default function Footer() {
       ]
     : [
         { label: "About Our Firm", href: "/about" },
-        { label: "Engineering Team & Leadership", href: "/team" },
+        { label: "Our Team", href: "/team" },
         { label: "Project Gallery", href: "/portfolio" },
         { label: "Plan Approval Guide & Checklist", href: "/approval-guide" },
         { label: "Official Notice Board", href: "/notices" },
@@ -88,216 +91,202 @@ export default function Footer() {
         { label: "Contact", href: "/contact" },
       ];
 
+  const linkList = (items: { label: string; href: string }[]) => (
+    <ul className="space-y-2">
+      {items.map((item) => (
+        <li key={item.label}>
+          <Link
+            href={item.href}
+            prefetch={true}
+            className="text-[13px] text-[#c9d6ea] hover:text-amber-400 transition-colors inline-flex items-center gap-1.5 group"
+          >
+            <ArrowRight className="w-3 h-3 text-amber-500/70 group-hover:translate-x-0.5 transition-transform" />
+            {item.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+
+  const toolList = (
+    <ul className="space-y-2">
+      {clientTools.map((item) => {
+        const Icon = item.icon;
+        return (
+          <li key={item.label}>
+            <Link
+              href={item.href}
+              prefetch={true}
+              className="text-[13px] text-[#c9d6ea] hover:text-amber-400 transition-colors inline-flex items-center gap-2"
+            >
+              <Icon className="w-3.5 h-3.5 text-amber-500/80 shrink-0" />
+              {item.label}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  const section = (title: string, content: React.ReactNode) => (
+    <>
+      {/* Desktop column */}
+      <div className="hidden lg:block">
+        <h3 className="text-xs font-extrabold uppercase tracking-[0.13em] text-white mb-4">{title}</h3>
+        {content}
+      </div>
+      {/* Mobile accordion */}
+      <details className="lg:hidden group border-b border-white/10">
+        <summary className="flex items-center justify-between py-3.5 cursor-pointer list-none text-xs font-extrabold uppercase tracking-[0.13em] text-white [&::-webkit-details-marker]:hidden">
+          {title}
+          <ChevronDown className="w-4 h-4 text-amber-400 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="pb-4">{content}</div>
+      </details>
+    </>
+  );
+
   return (
-    <footer className="bg-primary text-primary-foreground pt-16 pb-8 border-t border-primary/20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Main 4-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 mb-12">
-          {/* ─── Column 1: Brand Info & Socials ─── */}
-          <div className="space-y-4">
-            <Link href="/" className="inline-block">
+    <footer className="bg-gradient-to-b from-[#10294e] to-[#0a1e3c] text-[#c9d6ea]">
+      {/* ─── Consultation CTA strip ─── */}
+      <div className="border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col md:flex-row md:items-center gap-4">
+          <div className="flex-1 min-w-0">
+            <p className="text-lg sm:text-xl font-extrabold text-white leading-snug">
+              {isBn ? "আত্মবিশ্বাসের সাথে আপনার প্লটের পরিকল্পনা করুন" : "Plan your plot with confidence"}
+            </p>
+            <p className="text-sm text-[#c9d6ea] mt-1">
+              {isBn
+                ? "প্রথম পরামর্শ ফ্রি — আপনার জমির বিবরণ ও প্রয়োজন জানান।"
+                : "Free first consultation — share your land details and requirements."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <a
+              href="tel:01778506500"
+              className="inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-extrabold hover:bg-white/20 transition-colors"
+            >
+              <Phone className="w-4 h-4 text-amber-400" />
+              01778-506500
+            </a>
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-emerald-600 text-white text-sm font-extrabold hover:bg-emerald-700 transition-colors"
+            >
+              <WhatsAppIcon className="w-4 h-4" />
+              {isBn ? "WhatsApp করুন" : "WhatsApp Us"}
+            </a>
+            <Link
+              href="/book-appointment"
+              className="inline-flex items-center gap-2 h-11 px-4 rounded-xl text-sm font-extrabold text-[#241a00] bg-gradient-to-b from-amber-400 to-amber-500 hover:brightness-105 transition"
+            >
+              <CalendarCheck className="w-4 h-4" />
+              {isBn ? "ফ্রি পরামর্শ" : "Free Consultation"}
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.1fr] gap-2 lg:gap-8">
+          {/* Brand */}
+          <div className="pb-6 lg:pb-0">
+            <Link href="/" className="inline-flex items-center gap-2.5">
               <Image
                 src="/images/logo.png"
                 alt="HF Design & Engineering Solutions logo"
-                width={170}
-                height={170}
-                className="h-14 md:h-16 w-auto object-contain"
+                width={140}
+                height={140}
+                className="h-11 w-auto object-contain"
               />
+              <span className="flex flex-col leading-tight">
+                <span className="text-[15px] font-extrabold text-white whitespace-nowrap">
+                  HF Design &amp; Engineering
+                </span>
+                <span className="text-[10px] font-semibold tracking-wider text-[#93a3ba] uppercase">
+                  Solutions
+                </span>
+              </span>
             </Link>
-            <p className="text-sm font-semibold text-accent">
-              {isBn ? "পরিকল্পিত নকশা, নিরাপদ নির্মাণ।" : "Planned Design, Safe Construction."}
-            </p>
-            <p className="text-xs text-primary-foreground/80 leading-relaxed">
+            <p className="text-[13px] leading-relaxed mt-3 max-w-sm">
               {isBn
-                ? "সাভার ও বৃহত্তর ঢাকায় আধুনিক আর্কিটেকচারাল নকশা, স্ট্রাকচারাল এনালাইসিস, পৌরসভা প্ল্যান পাস এবং সাইট সুপারভিশনের নির্ভরযোগ্য বিশ্বস্ত প্রতিষ্ঠান।"
-                : "Building design and engineering support in Savar & Greater Dhaka, including architectural drafting, structural drawings, plan submission support and site supervision."}
+                ? "অভিজ্ঞতা দিয়ে পরিকল্পিত বিল্ডিং ডিজাইন — 2D/3D ডিজাইন, BOQ প্রাক্কলন, প্ল্যান জমা সহায়তা ও সাইট সুপারভিশন, ধাপে ধাপে আপনার প্লটের জন্য।"
+                : "Building design planned with experience — 2D/3D design, BOQ estimation, plan submission support and site supervision, step by step for your plot."}
             </p>
-
-            {/* Quick Contact Buttons */}
-            <div className="flex flex-wrap gap-2 pt-2">
-              <a
-                href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
-                  isBn
-                    ? "আসসালামু আলাইকুম, আমি বিল্ডিং ডিজাইন ও প্ল্যান সংক্রান্ত তথ্য জানতে চাই।"
-                    : "Hello HF Engineering, I would like to inquire about building design and plan consultancy."
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-xs"
+            <a
+              href="https://www.facebook.com/profile.php?id=61592186641331"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="HF Design & Engineering Solutions Facebook Page"
+              className="mt-4 w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-amber-500 hover:text-[#241a00] transition-colors"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                <WhatsAppIcon className="w-3.5 h-3.5" />
-                <span>{isBn ? "WhatsApp চ্যাট" : "WhatsApp Chat"}</span>
-              </a>
-              <a
-                href="tel:01778506500"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 transition-colors"
-              >
-                <Phone className="w-3.5 h-3.5 text-accent" />
-                <span>01778-506500</span>
-              </a>
-            </div>
-
-            {/* Social Media Links */}
-            <div className="flex space-x-3 pt-3">
-              <a
-                href="https://www.facebook.com/profile.php?id=61592186641331"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="HF Design & Engineering Solutions Facebook Page"
-                className="w-9 h-9 rounded-full bg-primary-foreground/10 flex items-center justify-center hover:bg-accent hover:text-primary transition-colors"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                </svg>
-              </a>
-            </div>
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+              </svg>
+            </a>
           </div>
 
-          {/* ─── Column 2: Our Core Services ─── */}
-          <div>
-            <h3 className="text-base font-bold mb-5 font-heading text-accent flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-accent" />
-              {isBn ? "আমাদের সেবাসমূহ" : "Core Services"}
-            </h3>
-            <ul className="space-y-2.5">
-              {services.map((service) => (
-                <li key={service.label}>
-                  <Link
-                    href={service.href}
-                    prefetch={true}
-                    className="text-xs text-primary-foreground/80 hover:text-accent transition-colors flex items-center group"
-                  >
-                    <ArrowRight className="w-3.5 h-3.5 mr-1.5 opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all text-accent" />
-                    <span>{service.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {section(isBn ? "আমাদের সেবাসমূহ" : "Core Services", linkList(services))}
+          {section(isBn ? "ক্লায়েন্ট সার্ভিস ও ট্র্যাকিং" : "Quick Tools", toolList)}
+          {section(isBn ? "রিসোর্স ও তথ্য" : "Resources & Guides", linkList(resources))}
 
-          {/* ─── Column 3: Client Tools & Tracking ─── */}
-          <div>
-            <h3 className="text-base font-bold mb-5 font-heading text-accent flex items-center gap-2">
-              <Search className="w-4 h-4 text-accent" />
-              {isBn ? "ক্লায়েন্ট সার্ভিস ও ট্র্যাকিং" : "Client Portal & Tools"}
+          {/* Contact — numbers only */}
+          <div className="pt-6 lg:pt-0">
+            <h3 className="text-xs font-extrabold uppercase tracking-[0.13em] text-white mb-4">
+              {isBn ? "যোগাযোগ" : "Contact"}
             </h3>
-            <ul className="space-y-2.5">
-              {clientTools.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <li key={item.label}>
-                    <Link
-                      href={item.href}
-                      prefetch={true}
-                      className="text-xs text-primary-foreground/80 hover:text-accent transition-colors flex items-center gap-2"
-                    >
-                      <Icon className="w-3.5 h-3.5 text-accent/80 shrink-0" />
-                      <span>{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          {/* ─── Column 4: Resources, Team & Support ─── */}
-          <div>
-            <h3 className="text-base font-bold mb-5 font-heading text-accent flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-accent" />
-              {isBn ? "রিসোর্স ও তথ্য" : "Resources & Guides"}
-            </h3>
-            <ul className="space-y-2.5">
-              {resources.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    prefetch={true}
-                    className="text-xs text-primary-foreground/80 hover:text-accent transition-colors flex items-center group"
-                  >
-                    <ArrowRight className="w-3.5 h-3.5 mr-1.5 opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all text-accent" />
-                    <span>{item.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {[
+              { num: "01778-506500", tel: "tel:01778506500" },
+              { num: "01631-186218", tel: "tel:01631186218" },
+            ].map((c) => (
+              <a
+                key={c.num}
+                href={c.tel}
+                className="flex items-center gap-3 bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-3 mb-2.5 min-h-[52px] hover:border-amber-500/50 transition-colors"
+              >
+                <span className="w-8 h-8 rounded-lg bg-amber-500/15 grid place-items-center shrink-0">
+                  <Phone className="w-4 h-4 text-amber-400" />
+                </span>
+                <span className="text-sm font-extrabold text-white">{c.num}</span>
+              </a>
+            ))}
+            <Link
+              href="/contact"
+              className="text-[13px] text-[#c9d6ea] hover:text-amber-400 transition-colors inline-flex items-center gap-1.5 mt-1"
+            >
+              <ArrowRight className="w-3 h-3 text-amber-500/70" />
+              {isBn ? "যোগাযোগ ফর্ম" : "Contact form"} — hf-engineering.vercel.app/contact
+            </Link>
           </div>
         </div>
 
-        {/* ─── Contact Banner ─── */}
-        <div className="border-t border-primary-foreground/15 pt-8 pb-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-primary-foreground/80">
-          <div className="flex items-start gap-2.5">
-            <MapPin className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-            <div>
-              <p className="font-bold text-primary-foreground">
-                {isBn ? "যোগাযোগ" : "Contact"}
-              </p>
-              <p className="mt-0.5 leading-relaxed">
-                01778-506500 · 01631-186218
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2.5">
-            <Phone className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-            <div>
-              <p className="font-bold text-primary-foreground">
-                {isBn ? "সরাসরি কল" : "Direct Phone"}
-              </p>
-              <p className="mt-0.5 space-x-2">
-                <a href="tel:01778506500" className="hover:text-accent transition-colors">
-                  01778-506500
-                </a>
-                <span>·</span>
-                <a href="tel:01631186218" className="hover:text-accent transition-colors">
-                  01631-186218
-                </a>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2.5">
-            <Globe className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-            <div>
-              <p className="font-bold text-primary-foreground">
-                {isBn ? "যোগাযোগ ফর্ম" : "Contact Form"}
-              </p>
-              <p className="mt-0.5">
-                <a
-                  href="/contact"
-                  className="hover:text-accent transition-colors"
-                >
-                  hf-engineering.vercel.app/contact
-                </a>
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* ─── Copyright Bottom ─── */}
-        <div className="border-t border-primary-foreground/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3">
-          <p className="text-xs text-primary-foreground/60 text-center sm:text-left">
-            &copy; {currentYear}{" "}HF Design &amp; Engineering Solutions. All rights reserved.
+        {/* Bottom bar */}
+        <div className="border-t border-white/10 mt-8 pt-5 flex flex-col sm:flex-row justify-between items-center gap-3">
+          <p className="text-xs text-[#93a3ba] text-center sm:text-left">
+            &copy; {currentYear} HF Design &amp; Engineering Solutions. All rights reserved.
           </p>
-          <div className="flex items-center gap-4 text-xs text-primary-foreground/60">
-            <Link href="/approval-guide" className="hover:text-accent transition-colors">
+          <div className="flex items-center gap-4 text-xs text-[#93a3ba]">
+            <Link href="/approval-guide" className="hover:text-amber-400 transition-colors">
               {isBn ? "অনুমোদন গাইড" : "Approval Guide"}
             </Link>
             <span>·</span>
-            <Link href="/faq" className="hover:text-accent transition-colors">
+            <Link href="/faq" className="hover:text-amber-400 transition-colors">
               FAQ
             </Link>
             <span>·</span>
-            <Link href="/contact" className="hover:text-accent transition-colors">
+            <Link href="/contact" className="hover:text-amber-400 transition-colors">
               {isBn ? "যোগাযোগ" : "Contact"}
             </Link>
           </div>

@@ -78,7 +78,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: "রেজিস্ট্রেশন সফল হয়েছে! আপনার প্রজেক্ট ফাইল যুক্ত করতে অফিস থেকে যাচাই করা হবে।",
+      message: "রেজিস্ট্রেশন সফল হয়েছে! আপনার প্রজেক্ট ফাইল যুক্ত করতে আমাদের টিম যাচাই করবে।",
       user: {
         id: newClient._id,
         name: newClient.name,

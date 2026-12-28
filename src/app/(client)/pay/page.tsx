@@ -97,23 +97,23 @@ function OnlinePaymentPageContent() {
   };
 
   return (
-    <div className="min-h-screen bg-muted/20 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-8">
+    <div className="min-h-screen bg-muted/20 py-5 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto space-y-5">
         {/* Header */}
-        <div className="text-center space-y-3">
+        <div className="text-center space-y-3 bg-gradient-to-br from-[#0B2A4A] via-[#0e3358] to-[#153A60] text-white rounded-3xl px-4 py-7 sm:px-8 shadow-md">
           <div className="flex justify-center mb-2">
             <div className="w-16 h-16 rounded-2xl bg-white border border-border/80 shadow-md p-2 flex items-center justify-center">
               <img src="/images/logo.png" alt="HF Design & Engineering Solutions logo" className="w-full h-full object-contain" />
             </div>
           </div>
-          <Badge variant="outline" className="px-3 py-1 bg-emerald-500/10 text-emerald-700 border-emerald-500/20 text-xs font-semibold">
-            <ShieldCheck className="w-3.5 h-3.5 mr-1" /> HF Design &amp; Engineering Solutions — Official Payment Page
+          <Badge variant="outline" className="px-3 py-1 bg-accent text-primary border-accent text-xs font-bold">
+            <ShieldCheck className="w-3.5 h-3.5 mr-1" /> Official Payment Page · Manual bKash / Nagad
           </Badge>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground">
-            অনলাইন ফি ও কিস্তি পরিশোধ
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+            ফি ও কিস্তি পরিশোধ
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
-            বিকাশ ও নগদ এর মাধ্যমে ঘরে বসেই আপনার ড্রয়িং, প্ল্যান অনুমোদন ও কনসালটেন্সির ফি পরিশোধ করুন।
+          <p className="text-sm text-white/80 max-w-xl mx-auto">
+            bKash / Nagad-এ Send Money করে TrxID জমা দিন। এটি কোনো পেমেন্ট গেটওয়ে নয় — প্রতিটি পেমেন্ট আমাদের টিম ম্যানুয়ালি যাচাই করে।
           </p>
         </div>
 
@@ -124,7 +124,7 @@ function OnlinePaymentPageContent() {
               <CheckCircle2 className="w-10 h-10" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold text-foreground">পেমেন্ট সাবমিশন সফল হয়েছে!</h2>
+              <h2 className="text-2xl font-bold text-foreground">যাচাইয়ের জন্য জমা হয়েছে</h2>
               <p className="text-sm text-muted-foreground max-w-md mx-auto">
                 ধন্যবাদ! আপনার <strong>৳{Number(submittedData.amount).toLocaleString("en-IN")}</strong> টাকার পেমেন্ট তথ্য (TrxID: <span className="font-mono font-bold text-accent">{submittedData.transactionId}</span>) আমাদের অ্যাডমিন সিস্টেমে জমা হয়েছে।
               </p>
@@ -135,15 +135,15 @@ function OnlinePaymentPageContent() {
                 <Clock className="w-4 h-4 text-accent" /> পরবর্তী ধাপ ও ভেরিফিকেশন:
               </p>
               <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
-                <li>আমাদের টিম দ্রুত বিকাশ/নগদ স্টেটমেন্ট যাচাই করে আপনার পেমেন্ট অ্যাপ্রুভ করবে।</li>
-                <li>অ্যাপ্রুভ হওয়ার সাথে সাথে আপনার নম্বরে অফিসিয়াল <strong>WhatsApp Money Receipt</strong> পৌঁছে যাবে।</li>
-                <li>আপনার <Link href="/client-portal" className="text-accent underline font-semibold">ক্লায়েন্ট পোর্টাল</Link>-এ বকেয়ার হিসাব আপডেট হয়ে যাবে।</li>
+                <li>আমাদের টিম bKash/Nagad স্টেটমেন্ট যাচাই করে পেমেন্ট নিশ্চিত করবে — এটি তাৎক্ষণিক নিশ্চিতকরণ নয়।</li>
+                <li>যাচাই সম্পন্ন হলে ক্যাশ মেমো / রসিদ আপনার ক্লায়েন্ট পোর্টালে পাওয়া যাবে।</li>
+                <li>যাচাইয়ের পর <Link href="/client-portal" className="text-primary underline font-semibold">ক্লায়েন্ট পোর্টাল</Link>-এ Paid / Due হিসাব আপডেট হবে। TrxIDটি যাচাই শেষ না হওয়া পর্যন্ত সংরক্ষণ করুন।</li>
               </ul>
             </div>
 
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link href="/client-portal">
-                <Button variant="default" className="font-bold bg-accent hover:bg-accent/90">
+                <Button variant="default" className="font-bold bg-accent hover:bg-accent/90 text-primary">
                   ক্লায়েন্ট পোর্টালে যান
                 </Button>
               </Link>
@@ -159,7 +159,7 @@ function OnlinePaymentPageContent() {
             {/* Left Column: Official Payment Numbers & Instructions */}
             <div className="lg:col-span-5 space-y-6">
               {/* bKash Card */}
-              <Card className="border-2 border-pink-500/20 bg-pink-500/5 overflow-hidden">
+              <Card onClick={() => setFormData((p) => ({ ...p, method: "bkash" }))} className={`cursor-pointer border-2 overflow-hidden transition-all ${formData.method === "bkash" ? "border-pink-500 bg-pink-500/10 ring-2 ring-pink-500/30" : "border-pink-500/20 bg-pink-500/5"}`}>
                 <CardHeader className="pb-3 flex flex-row items-center justify-between">
                   <div>
                     <CardTitle className="text-lg font-black text-pink-700 flex items-center gap-2">
@@ -173,7 +173,7 @@ function OnlinePaymentPageContent() {
                   <div className="p-3 bg-white rounded-xl border border-pink-200 flex items-center justify-between">
                     <div>
                       <span className="text-[10px] text-muted-foreground uppercase font-bold block">অফিসিয়াল নম্বর</span>
-                      <span className="font-mono text-base font-black text-slate-900">{OFFICIAL_BKASH}</span>
+                      <span className="font-mono text-base font-black text-slate-900">01631-186218</span>
                     </div>
                     <Button
                       size="sm"
@@ -189,7 +189,7 @@ function OnlinePaymentPageContent() {
               </Card>
 
               {/* Nagad Card */}
-              <Card className="border-2 border-orange-500/20 bg-orange-500/5 overflow-hidden">
+              <Card onClick={() => setFormData((p) => ({ ...p, method: "nagad" }))} className={`cursor-pointer border-2 overflow-hidden transition-all ${formData.method === "nagad" ? "border-orange-500 bg-orange-500/10 ring-2 ring-orange-500/30" : "border-orange-500/20 bg-orange-500/5"}`}>
                 <CardHeader className="pb-3 flex flex-row items-center justify-between">
                   <div>
                     <CardTitle className="text-lg font-black text-orange-700 flex items-center gap-2">
@@ -203,7 +203,7 @@ function OnlinePaymentPageContent() {
                   <div className="p-3 bg-white rounded-xl border border-orange-200 flex items-center justify-between">
                     <div>
                       <span className="text-[10px] text-muted-foreground uppercase font-bold block">অফিসিয়াল নম্বর</span>
-                      <span className="font-mono text-base font-black text-slate-900">{OFFICIAL_NAGAD}</span>
+                      <span className="font-mono text-base font-black text-slate-900">01631-186218</span>
                     </div>
                     <Button
                       size="sm"
@@ -232,7 +232,7 @@ function OnlinePaymentPageContent() {
                   </div>
                   <div className="flex gap-2.5 items-start">
                     <span className="w-5 h-5 rounded-full bg-accent/10 text-accent font-bold flex items-center justify-center shrink-0 text-[11px]">২</span>
-                    <p>প্রাপক নম্বরে <strong>01631186218</strong> লিখুন এবং নির্ধারিত টাকার পরিমাণ পাঠিয়ে কনফার্ম করুন।</p>
+                    <p>প্রাপক নম্বরে <strong>01631-186218</strong> লিখুন এবং নির্ধারিত টাকার পরিমাণ পাঠিয়ে কনফার্ম করুন।</p>
                   </div>
                   <div className="flex gap-2.5 items-start">
                     <span className="w-5 h-5 rounded-full bg-accent/10 text-accent font-bold flex items-center justify-center shrink-0 text-[11px]">৩</span>
@@ -247,10 +247,10 @@ function OnlinePaymentPageContent() {
               <Card className="border-2 shadow-sm">
                 <CardHeader>
                   <CardTitle className="text-xl font-bold flex items-center gap-2">
-                    <CreditCard className="w-5 h-5 text-accent" /> পেমেন্ট সাবমিশন ফর্ম
+                    <CreditCard className="w-5 h-5 text-primary" /> পেমেন্টের তথ্য জমা দিন
                   </CardTitle>
                   <CardDescription>
-                    টাকা পাঠানোর পর নিচের তথ্যগুলো পূরণ করে সাবমিট করুন।
+                    টাকা পাঠানোর পর নিচের তথ্য পূরণ করুন। TrxID যাচাই শেষ না হওয়া পর্যন্ত সংরক্ষণ করুন।
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -355,16 +355,16 @@ function OnlinePaymentPageContent() {
                       <Button
                         type="submit"
                         disabled={submitting}
-                        className="w-full h-12 font-bold text-base bg-accent hover:bg-accent/90 gap-2"
+                        className="w-full h-12 font-bold text-base bg-accent hover:bg-accent/90 text-primary gap-2"
                       >
                         {submitting ? (
                           <>
                             <Loader2 className="w-5 h-5 animate-spin" />
-                            সাবমিট হচ্ছে...
+                            জমা হচ্ছে...
                           </>
                         ) : (
                           <>
-                            পেমেন্ট ভেরিফিকেশনের জন্য পাঠান <ArrowRight className="w-4 h-4" />
+                            ম্যানুয়াল যাচাইয়ের জন্য জমা দিন <ArrowRight className="w-4 h-4" />
                           </>
                         )}
                       </Button>

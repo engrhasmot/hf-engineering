@@ -172,7 +172,7 @@ export default function ClientEstimateViewPage({ params }: Props) {
   return (
     <div className="min-h-screen bg-[#F5F7FA] dark:bg-background text-foreground pb-20 print:bg-white print:p-0">
       {/* Top Engineering Verification Ribbon */}
-      <div className="bg-[#0B2A4A] text-white border-b border-[#F2A900]/30 py-2.5 px-4 sticky top-16 md:top-20 z-30 shadow-md print:hidden">
+      <div className="bg-[#0B2A4A] text-white border-b border-[#F2A900]/30 py-2.5 px-4 sticky top-[106px] lg:top-14 z-30 shadow-md print:hidden">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#F2A900] animate-ping" />

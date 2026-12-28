@@ -66,7 +66,7 @@ export default function BookAppointmentPage() {
       />
 
       {/* ─── HERO SECTION ─── */}
-      <section className="relative bg-primary pt-32 pb-20 overflow-hidden text-primary-foreground border-b border-primary/20">
+      <section className="relative bg-primary pt-28 pb-10 md:pt-32 md:pb-12 overflow-hidden text-primary-foreground border-b border-primary/20">
         {/* Engineering Blueprint Watermark */}
         <div
           className="absolute inset-0 opacity-15 pointer-events-none"
@@ -95,7 +95,7 @@ export default function BookAppointmentPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-4xl sm:text-5xl md:text-6xl font-extrabold font-heading tracking-tight mb-5"
+            className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading tracking-tight mb-5"
           >
             Schedule Your <span className="text-accent">Consultation</span>
           </motion.h1>
@@ -104,7 +104,7 @@ export default function BookAppointmentPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.15 }}
-            className="text-lg md:text-xl text-primary-foreground/85 max-w-3xl mx-auto font-normal leading-relaxed mb-8"
+            className="text-base md:text-lg text-primary-foreground/85 max-w-3xl mx-auto font-normal leading-relaxed mb-8"
           >
             সাভার ও ঢাকার যেকোনো প্রান্তে জমি পরিদর্শন, ড্রয়িং নিয়ে বিস্তারিত আলোচনা, অথবা জরুরি
             ছাদ ঢালাই তদারকির জন্য সরাসরি আমাদের অভিজ্ঞ সিভিল ইঞ্জিনিয়ারের সাথে অ্যাপয়েন্টমেন্ট বুক করুন।
@@ -134,7 +134,7 @@ export default function BookAppointmentPage() {
       </section>
 
       {/* ─── MAIN BOOKING LAYOUT ─── */}
-      <section className="py-16 sm:py-24 bg-background">
+      <section className="py-8 md:py-10 bg-[#f4f7fc]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* ─── LEFT COLUMN: THE BOOKING WIZARD (7 Cols) ─── */}
@@ -145,27 +145,26 @@ export default function BookAppointmentPage() {
             {/* ─── RIGHT COLUMN: TRUST, PREPARATION & DIRECT HOTLINE (5 Cols) ─── */}
             <div className="lg:col-span-5 space-y-6">
               {/* 1. Chief Engineer Spotlight Card */}
-              <div className="bg-card rounded-3xl p-6 sm:p-7 border border-border shadow-xs relative overflow-hidden">
+              <div className="bg-card rounded-2xl p-5 sm:p-6 border border-border shadow-xs relative overflow-hidden">
                 <div className="flex items-start gap-4">
                   <div className="w-14 h-14 rounded-2xl bg-[#0B2A4A] border-2 border-accent flex flex-col items-center justify-center text-accent shrink-0 shadow-md">
                     <Compass className="w-7 h-7" />
                   </div>
                   <div>
                     <span className="text-[11px] font-bold text-accent uppercase tracking-wider block">
-                      Lead Structural Consultant
+                      Founder
                     </span>
                     <h3 className="text-xl font-bold font-heading text-foreground">
                       ইঞ্জিনিয়ার মোঃ হাসমত আলী
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Diploma Engineer (Civil) · ১০+ বছরের অভিজ্ঞতা
+                      ১০+ বছরের বাস্তব কাজের অভিজ্ঞতা
                     </p>
                   </div>
                 </div>
 
                 <p className="text-xs sm:text-sm text-muted-foreground mt-4 leading-relaxed">
-                  আপনার জমির অবস্থান, ড্রয়িং প্ল্যান এবং পৌরসভা বা ইউনিয়ন পরিষদ অনুমোদনের কাগজপত্র নিয়ে সরাসরি প্রধান
-                  ইঞ্জিনিয়ারের সাথে ফোনে আলোচনা করতে পারবেন।
+                  আপনার জমির অবস্থান, ড্রয়িং প্ল্যান এবং পৌরসভা বা ইউনিয়ন পরিষদ অনুমোদনের কাগজপত্র নিয়ে সরাসরি আমাদের সাথে ফোনে আলোচনা করতে পারবেন।
                 </p>
 
                 <div className="mt-4 pt-4 border-t border-border/80 flex items-center justify-between text-xs text-muted-foreground">
@@ -178,7 +177,7 @@ export default function BookAppointmentPage() {
               </div>
 
               {/* 2. "What to Bring" Client Checklist */}
-              <div className="bg-card rounded-3xl p-6 sm:p-7 border border-border shadow-xs">
+              <div className="bg-card rounded-2xl p-5 sm:p-6 border border-border shadow-xs">
                 <div className="flex items-center gap-2 mb-4">
                   <FileText className="w-5 h-5 text-accent" />
                   <h3 className="text-base font-bold font-heading text-foreground">
@@ -250,9 +249,9 @@ export default function BookAppointmentPage() {
       </section>
 
       {/* ─── BOOKING FAQS SECTION ─── */}
-      <section className="py-16 bg-muted/30 border-t border-border">
+      <section className="py-8 md:py-10 bg-muted/30 border-t border-border">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
+          <div className="text-center mb-6">
             <span className="text-accent text-xs font-bold uppercase tracking-wider block mb-2">
               সাধারণ জিজ্ঞাসা
             </span>

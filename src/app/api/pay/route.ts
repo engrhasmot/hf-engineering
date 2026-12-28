@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 import dbConnect from "@/lib/db";
 import PaymentSubmission from "@/models/payment-submission.model";
 import { sendWhatsApp, newPaymentSubmissionWhatsApp } from "@/lib/whatsapp";
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, "public-pay", 10, 3600000);
+  if (limited) return limited;
   try {
     const body = await req.json();
     const {

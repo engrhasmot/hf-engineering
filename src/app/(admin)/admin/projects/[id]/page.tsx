@@ -38,6 +38,7 @@ export default function EditProjectPage() {
     status: "draft",
     coverImageUrl: "",
     coverImagePublicId: "",
+    gallery: [] as { url: string; publicId: string; alt?: string; isBefore?: boolean }[],
   });
 
   useEffect(() => {
@@ -75,6 +76,7 @@ export default function EditProjectPage() {
           status: p.status || "draft",
           coverImageUrl: p.images?.[0]?.url || "",
           coverImagePublicId: p.images?.[0]?.publicId || "",
+          gallery: (p.images || []).slice(1),
         });
         setLoading(false);
       })
@@ -102,9 +104,10 @@ export default function EditProjectPage() {
         tags: form.tags ? form.tags.split(",").map((t) => t.trim()).filter(Boolean) : [],
         status: form.status,
       };
-      if (form.coverImageUrl) {
-        body.images = [{ url: form.coverImageUrl, publicId: form.coverImagePublicId, alt: form.title, isBefore: false }];
-      }
+      body.images = [
+        ...(form.coverImageUrl ? [{ url: form.coverImageUrl, publicId: form.coverImagePublicId, alt: form.title, isBefore: false }] : []),
+        ...form.gallery,
+      ];
       const res = await adminFetch(`/api/admin/projects/${params.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -201,6 +204,22 @@ export default function EditProjectPage() {
               <Image src={form.coverImageUrl} alt="Preview" fill className="object-cover" />
             </div>
           )}
+
+          <div className="space-y-3 pt-2">
+            <Label>Gallery Images (extra views)</Label>
+            <div className="flex flex-wrap gap-3">
+              {form.gallery.map((img, i) => (
+                <div key={i} className="relative w-28 h-20 rounded-lg overflow-hidden border border-border">
+                  <Image src={img.url} alt={img.alt || `Gallery ${i + 1}`} fill className="object-cover" />
+                  <button type="button" aria-label="Remove gallery image"
+                    className="absolute top-1 right-1 bg-black/70 text-white rounded-full px-2 py-0.5 text-xs"
+                    onClick={() => setForm({ ...form, gallery: form.gallery.filter((_, j) => j !== i) })}>✕</button>
+                </div>
+              ))}
+              <UploadWidget onUpload={(r) => setForm((prev: any) => ({ ...prev, gallery: [...prev.gallery, { url: r.url, publicId: r.publicId, alt: prev.title, isBefore: false }] }))} />
+            </div>
+            <p className="text-xs text-muted-foreground">First image above is the cover. Gallery images are kept on edit.</p>
+          </div>
         </div>
 
         <div className="flex justify-end gap-3">

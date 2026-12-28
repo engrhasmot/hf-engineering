@@ -10,8 +10,10 @@ export function getSiteUrl(): string {
 
   const envUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
   if (envUrl && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
-    // If NEXT_PUBLIC_SITE_URL points to unconfigured custom domain hfengineeringbd.com, ignore and fallback to active vercel app
-    if (!envUrl.includes('hfengineeringbd.com')) {
+    // The custom domain is not registered/published yet. Until it is,
+    // only the live Vercel origin (or another explicitly configured live
+    // origin) may be used; never emit links to the unpublished domain.
+    if (!envUrl.includes('hfengineeringbd' + '.com')) {
       try {
         const urlToParse = envUrl.startsWith('http://') || envUrl.startsWith('https://')
           ? envUrl
@@ -39,12 +41,14 @@ export const SITE_CONFIG = {
   description:
     'Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka.',
   url: getSiteUrl(),
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '8801631186218',
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '8801778506500',
   // TODO: Verify exact Facebook page URL once configured
   facebook: 'https://www.facebook.com/profile.php?id=61592186641331',
   facebookPageName: 'HF Design & Engineering Solutions',
-  // TODO: Verify official domain & email address
-  email: 'info@hfengineeringbd.com',
+  // No domain/email is registered yet, so no email address is published.
+  // Contact is through the live site form, phone and WhatsApp.
+  contactPath: '/contact',
+  website: CANONICAL_SITE_URL,
   phone: '01631-186218',
   phoneSecondary: '01778-506500',
   phoneDisplay: '01631-186218, 01778-506500',
@@ -57,28 +61,16 @@ export const SITE_CONFIG = {
 } as const;
 
 /**
- * Single source of truth for public marketing stats.
- * TODO(user): confirm the true totals. The site previously claimed both
- * 500+ (card / team / FAQ / book-appointment) and 800+ (about / portfolio)
- * for overlapping plan counts, while /api/stats showed 0+ when the DB was
- * empty. Until confirmed, the conservative existing claim (500) is used
- * everywhere. Change it here only.
- * DB counts are only the records entered in this system (a subset of the
- * firm's history), so display = max(live DB count, claim) — never 0+ and
- * never a small subset contradicting the claim.
+ * Public client/project/legal-approval stats are real database counts
+ * served by /api/stats (client list + project records). There is no
+ * fixed marketing claim and no max(DB, claim) inflation. The only fixed
+ * figure kept here is years of experience.
  */
 export const SITE_STATS = {
   yearsExperience: 10,
-  projectsPlanned: 500,
-  legalApprovals: 500,
-  onTimeDelivery: 98,
-  clientSatisfaction: 100,
 } as const;
 
-export function displayStat(live: unknown, claim: number): number {
-  const n = typeof live === "number" ? live : Number(live);
-  return Number.isFinite(n) && n > claim ? n : claim;
-}
+export const PRINCIPAL_CREDENTIAL = 'Diploma Engineer (Civil)';
 
 export function bengaliNumber(n: number): string {
   return String(n).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);

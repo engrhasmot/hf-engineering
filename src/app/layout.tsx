@@ -106,7 +106,6 @@ export default function RootLayout({
               description: "Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka.",
               url: getSiteUrl(),
               logo: `${getSiteUrl()}/images/logo.png`,
-              email: "info@hfengineeringbd.com",
               telephone: "+880-1631-186218",
               address: {
                 "@type": "PostalAddress",
@@ -115,7 +114,7 @@ export default function RootLayout({
                 addressCountry: "BD",
               },
               sameAs: [
-                `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801631186218"}`,
+                `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801778506500"}`,
                 "https://www.facebook.com/profile.php?id=61592186641331",
               ],
               knowsAbout: [

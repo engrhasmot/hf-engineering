@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { rateLimit } from "@/lib/rate-limit";
 import dbConnect from '@/lib/db';
 import WorkOrder from '@/models/work-order.model';
 import { sendEmail } from '@/lib/email';
@@ -16,6 +17,8 @@ const workOrderSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const limited = rateLimit(req, "public-work-order", 5, 3600000);
+  if (limited) return limited;
   try {
     const body = await req.json();
     const parsed = workOrderSchema.safeParse(body);
@@ -35,7 +38,7 @@ export async function POST(req: Request) {
     });
 
     sendEmail({
-      to: process.env.ADMIN_EMAIL || 'admin@hfengineeringbd.com',
+      to: process.env.ADMIN_EMAIL || '',
       subject: `New Work Order Request from ${parsed.data.name}`,
       html: `A new work order request has been submitted.\n\nName: ${parsed.data.name}\nPhone: ${parsed.data.phone}\nProject: ${parsed.data.projectTitle}\nLocation: ${parsed.data.projectLocation}\nRequirements:\n${parsed.data.requirements}`,
     }).catch(err => console.error('Email notification failed:', err));

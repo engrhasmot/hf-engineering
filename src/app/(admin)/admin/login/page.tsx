@@ -70,7 +70,7 @@ export default function AdminLogin() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="admin@hfengineeringbd.com"
+                  placeholder="Admin email"
                   className="pl-9"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

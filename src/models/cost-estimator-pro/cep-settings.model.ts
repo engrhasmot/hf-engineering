@@ -48,7 +48,7 @@ const CEPSettingsSchema = new Schema<ICEPSettings>(
     companyName: { type: String, default: "HF Design & Engineering Solutions" },
     companyTagline: { type: String, default: "Civil Engineering, Architecture & Structural Consultancy" },
     companyPhone: { type: String, default: "+880 1778-506500" },
-    companyEmail: { type: String, default: "contact@hf-engineering.com" },
+    companyEmail: { type: String, default: "" },
     companyAddress: { type: String, default: "Aysha Monjil, House 14/05, Ward 01, Noyabari, Savar Radio Colony, Dhaka" },
     disclaimer: { 
       type: String, 

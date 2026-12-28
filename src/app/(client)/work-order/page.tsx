@@ -185,8 +185,8 @@ export default function WorkOrderPage() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-3.5 bg-card rounded-2xl border border-border text-center shadow-xs">
             <ShieldCheck className="w-6 h-6 text-emerald-600 dark:text-emerald-400 mx-auto mb-1.5" />
-            <h4 className="font-bold text-xs text-foreground">IEB Licensed</h4>
-            <p className="text-[10px] text-muted-foreground mt-0.5">M-38530 Signoff</p>
+            <h4 className="font-bold text-xs text-foreground">Diploma Engineer (Civil)</h4>
+            <p className="text-[10px] text-muted-foreground mt-0.5">Principal Engineer Signoff</p>
           </div>
           <div className="p-3.5 bg-card rounded-2xl border border-border text-center shadow-xs">
             <Building2 className="w-6 h-6 text-accent mx-auto mb-1.5" />

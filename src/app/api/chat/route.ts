@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { rateLimit } from "@/lib/rate-limit";
 import dbConnect from '@/lib/db';
 import Inquiry from '@/models/inquiry.model';
 import { sendWhatsApp, newChatLeadWhatsApp } from '@/lib/whatsapp';
@@ -110,15 +111,15 @@ const KB: KBEntry[] = [
   // ── Location / Address ──
   {
     patterns: [/address|ঠিকানা|location|অবস্থান|where|কোথায়|office|অফিস|savar|dhaka|ashulia|জিরাবো|রেডিও|colony|মানজিল/i],
-    response: `**আমাদের অফিস:**\n\n📍 Aysha Monjil, House 14/05, Ward No 1\nNoyabari, Savar Radio Colony, Dhaka\n\n🕐 **অফিস সময়:**\nশনি–বৃহস্পতি: সকাল ৯টা – রাত ৯টা\nশুক্রবার: সকাল ১০টা – সন্ধ্যা ৬টা\n\n📞 **ফোন:** 01631-186218, 01778-506500\n📧 **ইমেইল:** info@hfengineeringbd.com\n\n🗺️ [Google Maps-এ দেখুন](https://maps.app.goo.gl/wdBzkKfqCw4Kbggs7)`,
+    response: `**আমাদের অফিস:**\n\n📍 Aysha Monjil, House 14/05, Ward No 1\nNoyabari, Savar Radio Colony, Dhaka\n\n🕐 **অফিস সময়:**\nশনি–বৃহস্পতি: সকাল ৯টা – রাত ৯টা\nশুক্রবার: সকাল ১০টা – সন্ধ্যা ৬টা\n\n📞 **ফোন:** 01631-186218, 01778-506500\n🌐 **অনলাইন যোগাযোগ:** hf-engineering.vercel.app/contact\n\n🗺️ [Google Maps-এ দেখুন](https://maps.app.goo.gl/wdBzkKfqCw4Kbggs7)`,
     followUps: ["Map দেখুন", "Appointment বুক করুন", "ফোন নম্বর দিন"],
     context: "location",
   },
   // ── Contact / Phone ──
   {
     patterns: [/contact|যোগাযোগ|phone|ফোন|call|কল|number|নম্বর|mobile|মোবাইল|whatsapp/i],
-    response: `**আমাদের সাথে যোগাযোগ করুন:**\n\n📞 **Engineer Hasmot:** 01631-186218\n📞 **Office:** 01778-506500\n📧 **ইমেইল:** info@hfengineeringbd.com\n💬 **WhatsApp:** +8801778506500\n\n👉 [Contact Page](/contact)\n👉 [WhatsApp Chat](https://wa.me/8801778506500)\n\n⏰ সকাল ৯টা – রাত ৯টা পর্যন্ত পাওয়া যায়।`,
-    followUps: ["WhatsApp এ কথা বলুন", "কল করুন", "ইমেইল পাঠান"],
+    response: `**আমাদের সাথে যোগাযোগ করুন:**\n\n📞 **Engineer Hasmot:** 01631-186218\n📞 **Office:** 01778-506500\n🌐 **অনলাইন যোগাযোগ:** hf-engineering.vercel.app/contact\n💬 **WhatsApp:** +8801778506500\n\n👉 [Contact Page](/contact)\n👉 [WhatsApp Chat](https://wa.me/8801778506500)\n\n⏰ সকাল ৯টা – রাত ৯টা পর্যন্ত পাওয়া যায়।`,
+    followUps: ["WhatsApp এ কথা বলুন", "কল করুন", "যোগাযোগ ফর্ম"],
     context: "contact",
   },
   // ── Portfolio / Projects ──
@@ -144,7 +145,7 @@ const KB: KBEntry[] = [
   // ── Complaint / Problem ──
   {
     patterns: [/complaint|অভিযোগ|problem|সমস্যা|issue|বিষয়|bad|খারাপ|worst|সবচেয়ে খারাপ|angry|রাগ|frustrated|হতাশ/i],
-    response: `আমি আপনার হতাশা বুঝতে পারছি। 🙏\n\n**আমাদের সাথে সরাসরি যোগাযোগ করুন:**\n\n📞 **Engineer Hasmot:** 01631-186218\n📞 **Office:** 01778-506500\n📧 **ইমেইল:** info@hfengineeringbd.com\n💬 **WhatsApp:** +8801778506500\n\n⏰ সকাল ৯টা – রাত ৯টা আমরা সাহায্য করতে প্রস্তুত।`,
+    response: `আমি আপনার হতাশা বুঝতে পারছি। 🙏\n\n**আমাদের সাথে সরাসরি যোগাযোগ করুন:**\n\n📞 **Engineer Hasmot:** 01631-186218\n📞 **Office:** 01778-506500\n🌐 **অনলাইন যোগাযোগ:** hf-engineering.vercel.app/contact\n💬 **WhatsApp:** +8801778506500\n\n⏰ সকাল ৯টা – রাত ৯টা আমরা সাহায্য করতে প্রস্তুত।`,
     followUps: ["কল করুন", "WhatsApp এ পাঠান", "ফিরে যান"],
     context: "complaint",
   },
@@ -249,7 +250,7 @@ function modifyWithContext(response: string, sentiment: string, ctx?: string): s
 }
 
 // ─── Default Response ────────────────────────────────────────────────────────
-const DEFAULT_RESPONSE = `ধন্যবাদ আপনার প্রশ্নের জন্য! 🙏\n\nআমি এই বিষয়ে নিশ্চিত নই, তবে আমাদের Engineering Team সরাসরি সাহায্য করতে পারবে:\n\n📞 **01778-506500** (সকাল ৯টা – রাত ৯টা)\n💬 [WhatsApp-এ Message করুন](https://wa.me/8801778506500)\n📧 info@hfengineeringbd.com\n\nঅথবা এই বিষয়গুলো জিজ্ঞেস করতে পারেন:`;
+const DEFAULT_RESPONSE = `ধন্যবাদ আপনার প্রশ্নের জন্য! 🙏\n\nআমি এই বিষয়ে নিশ্চিত নই, তবে আমাদের Engineering Team সরাসরি সাহায্য করতে পারবে:\n\n📞 **01778-506500** (সকাল ৯টা – রাত ৯টা)\n💬 [WhatsApp-এ Message করুন](https://wa.me/8801778506500)\n🌐 hf-engineering.vercel.app/contact\n\nঅথবা এই বিষয়গুলো জিজ্ঞেস করতে পারেন:`;
 
 const DEFAULT_FOLLOWUPS = ["নির্মাণ খরচ কত?", "2D Plan সম্পর্কে বলুন", "যোগাযোগ করুন", "Portfolio দেখুন"];
 
@@ -273,7 +274,7 @@ function getSmartResponse(userMessage: string, history: ChatMessage[]): { respon
   }
   if (followUp === 'portfolio') {
     return {
-      response: `[Portfolio দেখুন](/portfolio) - আমাদের সম্পন্ন প্রকল্প! 📸\n\n🏗️ ৫০০+ সফল প্রকল্প সম্পন্ন!\n✅ Residential, Commercial, Industrial\n✅ 100% Client Satisfaction`,
+      response: `[Portfolio দেখুন](/portfolio) - আমাদের সম্পন্ন প্রকল্প! 📸\n\n🏗️ Residential, Commercial, Industrial প্রকল্প\n✅ Portfolio-তে প্রকাশিত প্রজেক্ট দেখুন`,
       followUps: ["নির্মাণ খরচ কত?", "2D Plan করব", "Appointment নিন"],
     };
   }
@@ -342,6 +343,8 @@ function getSmartResponse(userMessage: string, history: ChatMessage[]): { respon
 
 // ─── API Route ───────────────────────────────────────────────────────────────
 export async function POST(req: Request) {
+  const limited = rateLimit(req, "public-chat", 30, 600000);
+  if (limited) return limited;
   try {
     const body = await req.json();
     const { message, history }: { message: string; history: ChatMessage[] } = body;

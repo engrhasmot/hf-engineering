@@ -26,7 +26,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { SITE_CONFIG, SITE_STATS, displayStat } from "@/lib/constants";
+import { SITE_CONFIG, SITE_STATS } from "@/lib/constants";
+import { formatStat, useSiteStats } from "@/lib/use-site-stats";
 import SEOHead from "@/components/shared/SEOHead";
 import dynamic from "next/dynamic";
 
@@ -42,8 +43,7 @@ const TestimonialCarousel = dynamic(
 );
 
 function AnimatedCounter({ value, suffix = "" }: { value: string; suffix?: string }) {
-  // Render the final value directly. Counting up from 0 made SSR / first
-  // paint (and text fetches) show "0+", contradicting the stats claim.
+  // Render the exact value directly; "—" is the honest loading/empty state.
   const target = parseInt(value.replace(/[^0-9]/g, ""), 10);
   if (isNaN(target)) return <>{value}</>;
   return <span>{target}{suffix}</span>;
@@ -108,8 +108,8 @@ const baseWhyUs = [
     title: "Structural Safety & Building Standards",
     desc: "Engineered for structural durability and safety, properly aligned with relevant building codes and municipal approval standards.",
   },
-  { icon: Clock, title: "On-time Delivery", desc: `We commit to deadlines. ${SITE_STATS.onTimeDelivery}% of our projects are delivered on schedule.` },
-  { icon: Users, title: "Happy Clients", desc: "Homeowners and businesses who built their dreams with HF." },
+  { icon: Clock, title: "On-time Delivery", desc: "We commit to an agreed timeline and keep clients updated through each stage." },
+  { icon: Users, title: "Clients", desc: "Homeowners and businesses who built their dreams with HF." },
   { icon: Star, title: "Plan Approval Support", desc: "Expert assistance with Paurashava, Union Parishad & municipal clearances." },
   { icon: ShieldCheck, title: "Transparent Pricing", desc: "No hidden charges. Fixed quotation before work begins." },
 ];
@@ -117,42 +117,11 @@ const baseWhyUs = [
 export default function HomePage() {
   const router = useRouter();
   const [trackQuery, setTrackQuery] = useState("");
-  const [stats, setStats] = useState({
-    happyClients: String(SITE_STATS.projectsPlanned),
-    projectsCompleted: String(SITE_STATS.projectsPlanned),
-    yearsExperience: String(SITE_STATS.yearsExperience),
-    clientSatisfaction: String(SITE_STATS.clientSatisfaction),
-    hasLoaded: false,
-  });
-
-  useEffect(() => {
-    let active = true;
-    async function loadStats() {
-      try {
-        const res = await fetch("/api/stats");
-        const json = await res.json();
-        if (active && json?.stats) {
-          setStats({
-            happyClients: String(displayStat(json.stats.happyClients, SITE_STATS.projectsPlanned)),
-            projectsCompleted: String(displayStat(json.stats.projectsPlanned, SITE_STATS.projectsPlanned)),
-            yearsExperience: String(SITE_STATS.yearsExperience),
-            clientSatisfaction: String(SITE_STATS.clientSatisfaction),
-            hasLoaded: true,
-          });
-        }
-      } catch (err) {
-        console.error("Failed to load live stats:", err);
-      }
-    }
-    loadStats();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const stats = useSiteStats();
 
   const whyUs = baseWhyUs.map((item) => {
-    if (item.title === "Happy Clients" && stats.hasLoaded && parseInt(stats.happyClients, 10) > 0) {
-      return { ...item, title: `${stats.happyClients}+ Happy Clients` };
+    if (item.title === "Clients" && stats && stats.clients > 0) {
+      return { ...item, title: `${stats.clients} Clients` };
     }
     return item;
   });
@@ -292,15 +261,15 @@ export default function HomePage() {
           <div className="glass-panel rounded-2xl p-8 grid grid-cols-2 md:grid-cols-4 gap-8 text-center shadow-xl">
             {[
               {
-                num: stats.happyClients,
-                label: "Happy Clients",
-                suffix: "+",
+                num: formatStat(stats?.clients),
+                label: "Clients",
+                suffix: "",
                 href: "/client-portal",
               },
               {
-                num: stats.projectsCompleted,
-                label: "Projects Planned",
-                suffix: "+",
+                num: formatStat(stats?.projects),
+                label: "Projects",
+                suffix: "",
                 href: "/portfolio",
               },
               {
@@ -310,10 +279,10 @@ export default function HomePage() {
                 href: "/about",
               },
               {
-                num: String(SITE_STATS.clientSatisfaction),
-                label: "Client Satisfaction",
-                suffix: "%",
-                href: "/#testimonials",
+                num: formatStat(stats?.legalApprovals),
+                label: "Legal Approvals",
+                suffix: "",
+                href: "/portfolio",
               },
             ].map((stat, i) => (
               <motion.div

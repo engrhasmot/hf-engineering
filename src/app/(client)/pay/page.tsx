@@ -107,7 +107,7 @@ function OnlinePaymentPageContent() {
             </div>
           </div>
           <Badge variant="outline" className="px-3 py-1 bg-emerald-500/10 text-emerald-700 border-emerald-500/20 text-xs font-semibold">
-            <ShieldCheck className="w-3.5 h-3.5 mr-1" /> HF Design &amp; Engineering Solutions — Official Payment Gateway
+            <ShieldCheck className="w-3.5 h-3.5 mr-1" /> HF Design &amp; Engineering Solutions — Official Payment Page
           </Badge>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground">
             অনলাইন ফি ও কিস্তি পরিশোধ

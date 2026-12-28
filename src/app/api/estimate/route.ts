@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { rateLimit } from "@/lib/rate-limit";
 import dbConnect from '@/lib/db';
 import Inquiry from '@/models/inquiry.model';
 import { costEstimatorSchema, phoneSchema } from '@/lib/validators';
@@ -21,6 +22,8 @@ const BREAKDOWN = {
 };
 
 export async function POST(req: Request) {
+  const limited = rateLimit(req, "public-estimate", 10, 3600000);
+  if (limited) return limited;
   try {
     const body = await req.json();
     const { name, phone, areaSqFt, floors, quality } = body;
@@ -96,7 +99,7 @@ export async function POST(req: Request) {
     });
 
     sendEmail({
-      to: process.env.ADMIN_EMAIL || 'admin@hfengineeringbd.com',
+      to: process.env.ADMIN_EMAIL || '',
       ...newInquiryEmail({
         name,
         phone,

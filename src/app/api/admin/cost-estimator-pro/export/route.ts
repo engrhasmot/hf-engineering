@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import { checkAdmin } from "@/lib/auth-check";
+import { hasPermission } from "@/lib/permissions";
 import CEPEstimate from "@/models/cost-estimator-pro/cep-estimate.model";
 import CEPFile from "@/models/cost-estimator-pro/cep-file.model";
 import CEPAudit from "@/models/cost-estimator-pro/cep-audit.model";
@@ -10,6 +11,7 @@ import { generateEstimateExcel } from "@/lib/cost-estimator-pro/excel-generator"
 export async function GET(req: NextRequest) {
   const admin = await checkAdmin(req);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!hasPermission(admin.role, "canBackup")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   try {
     const { searchParams } = new URL(req.url);
@@ -114,6 +116,6 @@ export async function GET(req: NextRequest) {
     });
   } catch (err: any) {
     console.error("Export error:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Request failed" }, { status: 500 });
   }
 }

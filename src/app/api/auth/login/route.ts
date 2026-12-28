@@ -49,7 +49,6 @@ export async function POST(req: Request) {
     await dbConnect();
 
     let user = await User.findOne({ email }).select('+password');
-    console.log("LOGIN DB USER:", user ? user.email : "Not found");
 
     if (!user) {
       if (!ADMIN_EMAIL || email !== ADMIN_EMAIL) {
@@ -106,7 +105,7 @@ export async function POST(req: Request) {
   } catch (error: any) {
     console.error('Login Error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Internal server error' },
+      { error: 'Internal server error' },
       { status: 500 }
     );
   }

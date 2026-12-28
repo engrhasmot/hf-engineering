@@ -127,7 +127,7 @@ export default function EstimatePDFExport({ result, clientName, clientPhone }: P
     <div class="company-contact">
       Aysha Monjil, House 14/05, Ward No 1, Noyabari, Savar Radio Colony, Dhaka<br/>
       📞 01631-186218 | 01778-506500<br/>
-      📧 info@hfengineeringbd.com
+      🌐 hf-engineering.vercel.app/contact
     </div>
   </div>
 

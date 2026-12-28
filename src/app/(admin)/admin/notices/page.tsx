@@ -91,7 +91,7 @@ const NOTICE_TEMPLATES = [
 ৪. বিএনবিসি কোড অনুযায়ী স্ট্রাকচারাল ডিজাইন ও সিভিল ইঞ্জিনিয়ারের দায়বদ্ধতা অঙ্গীকারনামা।
 
 আপনার ফাইলের সর্বশেষ অগ্রগতি জানতে ভিজিট করুন:
-🌐 https://hfengineeringbd.com/client-portal`,
+🌐 https://hf-engineering.vercel.app/client-portal`,
   },
   {
     label: "🧪 সয়েল টেস্ট ও সার্ভে অফার",
@@ -464,7 +464,7 @@ export default function AdminNoticesPage() {
                   <span>প্রকাশক: <strong className="text-foreground">{notice.author}</strong></span>
                   <span>তারিখ: {format(new Date(notice.publishedAt || notice.createdAt), "dd MMM yyyy, hh:mm a")}</span>
                   <a
-                    href={`https://wa.me/?text=${encodeURIComponent(`📢 *${notice.title}*\n\n${notice.content}\n\n- ${notice.author}\nএইচএফ ইঞ্জিনিয়ারিং\nhttps://hfengineeringbd.com/client-portal`)}`}
+                    href={`https://wa.me/?text=${encodeURIComponent(`📢 *${notice.title}*\n\n${notice.content}\n\n- ${notice.author}\nএইচএফ ইঞ্জিনিয়ারিং\nhttps://hf-engineering.vercel.app/client-portal`)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-emerald-600 font-bold hover:underline"

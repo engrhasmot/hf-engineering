@@ -29,7 +29,8 @@ import { Input } from "@/components/ui/input";
 import ImageSlider from "@/components/portfolio/ImageSlider";
 import dynamic from "next/dynamic";
 import SEOHead from "@/components/shared/SEOHead";
-import { SITE_CONFIG, SITE_STATS, displayStat } from "@/lib/constants";
+import { SITE_CONFIG } from "@/lib/constants";
+import { formatStat, useSiteStats } from "@/lib/use-site-stats";
 import Link from "next/link";
 
 const ProjectMap = dynamic(
@@ -63,37 +64,31 @@ const CATEGORIES = [
 export default function PortfolioPage() {
   const [dbProjects, setDbProjects] = useState<ProjectItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const [liveStats, setLiveStats] = useState({
-    projectsPlanned: String(SITE_STATS.projectsPlanned),
-    legalApprovals: String(SITE_STATS.legalApprovals),
-    projectsCompleted: String(SITE_STATS.projectsPlanned),
-  });
+  const liveStats = useSiteStats();
 
   useEffect(() => {
     let active = true;
     const fetchProjects = async () => {
+      setLoading(true);
+      setLoadError(false);
       try {
-        const [projRes, statsRes] = await Promise.all([
-          fetch("/api/projects"),
-          fetch("/api/stats"),
-        ]);
-        const projJson = await projRes.json();
-        if (active && projJson.success && Array.isArray(projJson.data)) {
-          setDbProjects(projJson.data);
+        const projRes = await fetch("/api/projects");
+        const projJson = await projRes.json().catch(() => null);
+        if (!projRes.ok || !projJson?.success || !Array.isArray(projJson.data)) {
+          throw new Error("Failed to load projects");
         }
-        const statsJson = await statsRes.json();
-        if (active && statsJson.stats) {
-          setLiveStats({
-            projectsPlanned: String(displayStat(statsJson.stats.projectsPlanned, SITE_STATS.projectsPlanned)),
-            legalApprovals: String(displayStat(statsJson.stats.legalApprovals, SITE_STATS.legalApprovals)),
-            projectsCompleted: String(displayStat(statsJson.stats.projectsPlanned, SITE_STATS.projectsPlanned)),
-          });
-        }
+        if (active) setDbProjects(projJson.data);
       } catch (err) {
         console.error("Failed to load DB portfolio:", err);
+        if (active) {
+          setDbProjects([]);
+          setLoadError(true);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -102,10 +97,17 @@ export default function PortfolioPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
-  // 100% Real Database Projects
+  // Real database projects only. No demo, sample or stock project data.
   const allProjects = dbProjects;
+  const transformations = allProjects
+    .map((project) => ({
+      project,
+      before: project.images.find((img) => img.isBefore),
+      after: project.images.find((img) => !img.isBefore),
+    }))
+    .filter((item) => item.before && item.after && item.before.url !== item.after.url);
 
   // Compute counts per category
   const categoryCounts = useMemo(() => {
@@ -135,7 +137,7 @@ export default function PortfolioPage() {
     <div className="w-full min-h-screen bg-background">
       <SEOHead
         title="Portfolio"
-        description={`Explore ${SITE_STATS.projectsPlanned}+ planned 2D architectural drawings, 3D exterior/interior renders, structural analysis, and on-site construction projects across Savar and Dhaka.`}
+        description="Explore planned 2D architectural drawings, 3D exterior/interior renders, structural analysis, and on-site construction projects across Savar and Dhaka."
       />
 
       {/* ─── HERO SECTION ─── */}
@@ -156,7 +158,7 @@ export default function PortfolioPage() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/30 text-accent text-xs md:text-sm font-semibold mb-6"
           >
             <Sparkles className="w-4 h-4" />
-            {`${liveStats.projectsPlanned}+ Structures Planned, Designed & Supervised`}
+            {liveStats ? `${liveStats.projects} Projects in Our Records` : "Projects Planned, Designed & Supervised"}
           </motion.div>
 
           <motion.h1
@@ -175,7 +177,7 @@ export default function PortfolioPage() {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="text-base md:text-xl text-primary-foreground/80 max-w-3xl mx-auto leading-relaxed mb-10"
           >
-            Explore our curated showcase of AutoCAD working drawings, photorealistic 3D elevations, luxury residential interiors, and verified site supervision projects across Bangladesh.
+            Published projects from our database only — AutoCAD working drawings, 3D elevations, interiors, and site supervision work added by HF.
           </motion.p>
 
           {/* Quick Metrics */}
@@ -187,21 +189,21 @@ export default function PortfolioPage() {
           >
             {[
               {
-                val: `${liveStats.projectsPlanned}+`,
-                label: "Total Plans",
-                sub: "Designed & Drafted",
+                val: formatStat(liveStats?.projects),
+                label: "Projects",
+                sub: "Project Records",
               },
               {
-                val: `${liveStats.legalApprovals}+`,
+                val: formatStat(liveStats?.legalApprovals),
                 label: "Legal Approvals",
                 sub: "RAJUK & Paurashava",
               },
               {
-                val: allProjects.length > 0 ? `${allProjects.length}` : "—",
+                val: loading ? "—" : `${allProjects.length}`,
                 label: "Projects in Gallery",
-                sub: allProjects.length > 0 ? "Published project photos" : "Real photos coming soon",
+                sub: loading ? "Loading published projects" : allProjects.length > 0 ? "Published project photos" : "No published projects yet",
               },
-              { val: "Certified", label: "Structural Safety", sub: "Load & Wind Resilient" },
+              { val: formatStat(liveStats?.clients), label: "Clients", sub: "Client List" },
             ].map((stat, i) => (
               <div
                 key={i}
@@ -297,7 +299,9 @@ export default function PortfolioPage() {
                 ? "Loading projects…"
                 : filteredProjects.length > 0
                   ? `Showing ${filteredProjects.length} published project${filteredProjects.length === 1 ? "" : "s"}`
-                  : "No project photos published yet — real project photos are being added. Sample illustrations below are not completed HF projects."}
+                  : loadError
+                    ? "Projects could not be loaded. Please try again."
+                    : "No published projects yet."}
             </p>
           </div>
           {searchQuery && (
@@ -320,13 +324,20 @@ export default function PortfolioPage() {
           <div className="text-center py-24 bg-card rounded-2xl border border-dashed border-border">
             <Building2 className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
             <h3 className="text-lg font-bold text-foreground">
-              {allProjects.length === 0 ? "Project photos coming soon" : "No projects found"}
+              {loadError ? "Projects could not be loaded" : allProjects.length === 0 ? "No published projects yet" : "No projects found"}
             </h3>
             <p className="text-sm text-muted-foreground mt-1">
-              {allProjects.length === 0
-                ? "We have not published real project photos here yet. Please contact us for references of completed work."
-                : "Try adjusting your category filter or search query."}
+              {loadError
+                ? "Please check your connection and try again."
+                : allProjects.length === 0
+                  ? "Only real projects published from the HF database will appear here."
+                  : "Try adjusting your category filter or search query."}
             </p>
+            {loadError && (
+              <Button className="mt-5" onClick={() => setReloadKey((key) => key + 1)}>
+                Try Again
+              </Button>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -335,8 +346,7 @@ export default function PortfolioPage() {
                 const coverImage =
                   project.images.find((img) => !img.isBefore)?.url ||
                   project.images[0]?.url ||
-                  "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&q=80";
-                const isStockFallback = coverImage.includes("images.unsplash.com");
+                  null;
 
                 return (
                   <motion.div
@@ -367,18 +377,20 @@ export default function PortfolioPage() {
                         </div>
                       )}
 
-                      {isStockFallback && (
-                        <span className="absolute bottom-3 right-3 z-20 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-medium">
-                          Illustrative image
-                        </span>
+                      {coverImage ? (
+                        <Image
+                          src={coverImage}
+                          alt={project.title}
+                          width={800}
+                          height={600}
+                          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
+                          <Building2 className="h-10 w-10" />
+                          <span className="text-xs font-semibold">No project photo published</span>
+                        </div>
                       )}
-                      <Image
-                        src={coverImage}
-                        alt={isStockFallback ? `${project.title} (illustrative stock image)` : project.title}
-                        width={800}
-                        height={600}
-                        className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
-                      />
 
                       <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5">
                         <span className="text-white text-xs font-bold flex items-center gap-1.5 bg-accent px-3 py-1.5 rounded-full shadow">
@@ -423,66 +435,54 @@ export default function PortfolioPage() {
         )}
       </section>
 
-      {/* ─── BEFORE / AFTER TRANSFORMATION SECTION ─── */}
-      <section className="py-24 bg-muted/30 border-y border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14 max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/15 text-accent font-bold text-xs uppercase tracking-widest mb-3">
-              <SlidersHorizontal className="w-4 h-4" /> Sample 3D Visualization (Illustrative)
+      {/* Real before/after images from published DB projects only */}
+      {transformations.length > 0 && (
+        <section className="py-24 bg-muted/30 border-y border-border">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-14 max-w-2xl mx-auto">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/15 text-accent font-bold text-xs uppercase tracking-widest mb-3">
+                <SlidersHorizontal className="w-4 h-4" /> Published Project Transformation
+              </div>
+              <h2 className="text-3xl md:text-5xl font-bold font-heading text-foreground">
+                Before &amp; <span className="text-accent">After</span>
+              </h2>
+              <p className="text-muted-foreground mt-3 text-sm md:text-base leading-relaxed">
+                Real before and after images published with HF projects.
+              </p>
             </div>
-            <h2 className="text-3xl md:text-5xl font-bold font-heading text-foreground">
-              See the <span className="text-accent">Transformation</span>
-            </h2>
-            <p className="text-muted-foreground mt-3 text-sm md:text-base leading-relaxed">
-              Drag the interactive slider below for a sample illustration of how a sketch can become a 3D design. These are stock/sample images, not completed HF projects.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-3">
-              <div className="rounded-2xl overflow-hidden border border-border shadow-xl bg-card">
-                <ImageSlider
-                  beforeImage="https://images.unsplash.com/photo-1565183997392-2f6f122e5912?w=800&q=80"
-                  afterImage="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80"
-                  beforeAlt="Sample illustration: initial raw construction site (stock image)"
-                  afterAlt="Sample illustration: modern duplex 3D render (stock image)"
-                />
-              </div>
-              <div className="flex items-center justify-between px-2 text-xs">
-                <span className="font-bold text-foreground">Sample: Residential Duplex Villa (illustrative)</span>
-                <span className="text-accent font-medium">← Drag Slider →</span>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <div className="rounded-2xl overflow-hidden border border-border shadow-xl bg-card">
-                <ImageSlider
-                  beforeImage="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80"
-                  afterImage="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80"
-                  beforeAlt="Sample illustration: old building structure (stock image)"
-                  afterAlt="Sample illustration: modern facade and landscape (stock image)"
-                />
-              </div>
-              <div className="flex items-center justify-between px-2 text-xs">
-                <span className="font-bold text-foreground">Sample: Commercial & Apartment Facade (illustrative)</span>
-                <span className="text-accent font-medium">← Drag Slider →</span>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {transformations.map(({ project, before, after }) => (
+                <div key={project._id} className="space-y-3">
+                  <div className="rounded-2xl overflow-hidden border border-border shadow-xl bg-card">
+                    <ImageSlider
+                      beforeImage={before!.url}
+                      afterImage={after!.url}
+                      beforeAlt={before!.alt || `${project.title} before`}
+                      afterAlt={after!.alt || `${project.title} after`}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between px-2 text-xs">
+                    <span className="font-bold text-foreground">{project.title}</span>
+                    <span className="text-accent font-medium">← Drag Slider →</span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ─── INTERACTIVE PROJECT MAP ─── */}
       <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12 max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/15 text-accent font-bold text-xs uppercase tracking-widest mb-3">
-            <MapPin className="w-4 h-4" /> Geographic Footprint
+            <MapPin className="w-4 h-4" /> Published Project Locations
           </div>
           <h2 className="text-3xl md:text-5xl font-bold font-heading text-foreground">
-            Where We <span className="text-accent">Work</span>
+            Project <span className="text-accent">Map</span>
           </h2>
           <p className="text-muted-foreground mt-3 text-sm md:text-base">
-            From Savar Radio Colony and Ashulia to Uttara, Dhanmondi, and Gazipur — our engineering projects span across Bangladesh.
+            Only published projects with saved map coordinates are shown. No demo locations are added.
           </p>
         </div>
         <div className="rounded-2xl overflow-hidden border border-border shadow-lg">
@@ -573,15 +573,19 @@ export default function PortfolioPage() {
 
               {/* Left Side: High-res image */}
               <div className="w-full md:w-3/5 h-64 md:h-auto bg-muted relative">
-                <Image
-                  src={
-                    selectedProject.images[0]?.url ||
-                    "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&q=80"
-                  }
-                  alt={selectedProject.title}
-                  fill
-                  className="object-cover"
-                />
+                {selectedProject.images[0]?.url ? (
+                  <Image
+                    src={selectedProject.images[0].url}
+                    alt={selectedProject.title}
+                    fill
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
+                    <Building2 className="h-12 w-12" />
+                    <span className="text-sm font-semibold">No project photo published</span>
+                  </div>
+                )}
                 <div className="absolute top-4 left-4 z-20">
                   <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary text-primary-foreground uppercase tracking-wider shadow">
                     {CATEGORIES.find((c) => c.slug === selectedProject.category)?.name || selectedProject.category.replace(/-/g, " ")}

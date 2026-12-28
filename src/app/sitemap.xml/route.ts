@@ -2,6 +2,7 @@ import dbConnect from "@/lib/db";
 import Blog from "@/models/blog.model";
 import Project from "@/models/project.model";
 import { getSiteUrl } from "@/lib/constants";
+import { DEFAULT_BLOG_POSTS } from "@/lib/default-blogs";
 
 const BASE_URL = getSiteUrl();
 
@@ -21,13 +22,10 @@ export async function GET() {
     { loc: `${BASE_URL}/blog`, lastmod: new Date(), changefreq: "weekly", priority: "0.8" },
     { loc: `${BASE_URL}/faq`, lastmod: new Date(), changefreq: "monthly", priority: "0.6" },
     { loc: `${BASE_URL}/team`, lastmod: new Date(), changefreq: "monthly", priority: "0.7" },
-    { loc: `${BASE_URL}/card`, lastmod: new Date(), changefreq: "monthly", priority: "0.8" },
     { loc: `${BASE_URL}/portfolio`, lastmod: new Date(), changefreq: "weekly", priority: "0.8" },
     { loc: `${BASE_URL}/approval-guide`, lastmod: new Date(), changefreq: "monthly", priority: "0.7" },
     { loc: `${BASE_URL}/notices`, lastmod: new Date(), changefreq: "weekly", priority: "0.5" },
     { loc: `${BASE_URL}/sketch-upload`, lastmod: new Date(), changefreq: "monthly", priority: "0.6" },
-    { loc: `${BASE_URL}/verify`, lastmod: new Date(), changefreq: "monthly", priority: "0.5" },
-    { loc: `${BASE_URL}/work-order`, lastmod: new Date(), changefreq: "monthly", priority: "0.5" },
   ];
 
   const pages = [...staticPages];
@@ -39,7 +37,10 @@ export async function GET() {
       Project.find({ status: "published" }).select("slug updatedAt").lean(),
     ]);
 
+    const seen = new Set<string>();
     for (const b of blogs as any[]) {
+      if (!b.slug || !/^[a-z0-9][a-z0-9-]*$/i.test(b.slug) || seen.has(b.slug)) continue;
+      seen.add(b.slug);
       pages.push({
         loc: `${BASE_URL}/blog/${xmlEscape(b.slug)}`,
         lastmod: b.updatedAt || new Date(),
@@ -48,6 +49,10 @@ export async function GET() {
       });
     }
 
+    for (const b of DEFAULT_BLOG_POSTS) {
+      if (seen.has(b.slug)) continue;
+      pages.push({ loc: `${BASE_URL}/blog/${b.slug}`, lastmod: new Date(), changefreq: "monthly", priority: "0.6" });
+    }
     void projects; // /portfolio is in staticPages above
   } catch {
     // fallback to static only

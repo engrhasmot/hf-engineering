@@ -29,58 +29,25 @@ export async function GET() {
       return NextResponse.json({ authenticated: false }, { status: 200 });
     }
 
-    const cleanPhone = client.phone.replace(/[+\s-]/g, "").replace(/^880/, "0");
-    const fileIds = (client.linkedFiles || []).map((f) => f.toUpperCase());
+    const fileIds = (client.linkedFiles || []).map((f: string) => f.toUpperCase());
+    // Only admin-linked files. Phone auto-matching let an unverified
+    // registrant see the real client's records.
+    const files = fileIds.length
+      ? await PlanStatus.find({ fileId: { $in: fileIds } }).sort({ createdAt: -1 }).limit(50).lean()
+      : [];
 
-    // Fetch all plans / projects matching phone or linked file IDs
-    const plansQuery: Record<string, any> = {
-      $or: [
-        { phone: { $regex: cleanPhone, $options: "i" } },
-        { phone: { $regex: client.phone, $options: "i" } },
-      ],
-    };
-    if (fileIds.length > 0) {
-      plansQuery.$or.push({ fileId: { $in: fileIds } });
-    }
+    const payments = fileIds.length
+      ? await Payment.find({ planFileRef: { $in: fileIds } }).sort({ createdAt: -1 }).limit(100).lean()
+      : [];
 
-    const files = await PlanStatus.find(plansQuery).sort({ createdAt: -1 }).lean();
+    const projectTitles = files.map((f: any) => f.projectTitle).filter(Boolean);
+    const inspections = projectTitles.length
+      ? await Inspection.find({ projectTitle: { $in: projectTitles } }).sort({ inspectionDate: -1 }).limit(100).lean()
+      : [];
 
-    // Fetch payments matching phone or planFileRef
-    const paymentQuery: Record<string, any> = {
-      $or: [
-        { phone: { $regex: cleanPhone, $options: "i" } },
-        { phone: { $regex: client.phone, $options: "i" } },
-      ],
-    };
-    if (fileIds.length > 0) {
-      paymentQuery.$or.push({ planFileRef: { $in: fileIds } });
-    }
-    const payments = await Payment.find(paymentQuery).sort({ createdAt: -1 }).lean();
-
-    // Fetch site inspections
-    const projectTitles = files.map((f) => f.projectTitle).filter(Boolean);
-    const inspectionQuery: Record<string, any> = {
-      $or: [
-        { clientPhone: { $regex: cleanPhone, $options: "i" } },
-        { clientPhone: { $regex: client.phone, $options: "i" } },
-      ],
-    };
-    if (projectTitles.length > 0) {
-      inspectionQuery.$or.push({ projectTitle: { $in: projectTitles } });
-    }
-    const inspections = await Inspection.find(inspectionQuery).sort({ inspectionDate: -1 }).lean();
-
-    // Fetch agreements
-    const agreementQuery: Record<string, any> = {
-      $or: [
-        { clientPhone: { $regex: cleanPhone, $options: "i" } },
-        { clientPhone: { $regex: client.phone, $options: "i" } },
-      ],
-    };
-    if (projectTitles.length > 0) {
-      agreementQuery.$or.push({ projectTitle: { $in: projectTitles } });
-    }
-    const agreements = await Agreement.find(agreementQuery).sort({ createdAt: -1 }).lean();
+    const agreements = projectTitles.length
+      ? await Agreement.find({ projectTitle: { $in: projectTitles } }).sort({ createdAt: -1 }).limit(100).lean()
+      : [];
 
     // Aggregate financial stats
     let totalContract = 0;
@@ -161,6 +128,6 @@ export async function GET() {
     });
   } catch (error: any) {
     console.error("Client Me Error:", error);
-    return NextResponse.json({ authenticated: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ authenticated: false, error: "Failed to load account" }, { status: 500 });
   }
 }

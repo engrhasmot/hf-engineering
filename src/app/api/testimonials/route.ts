@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 import dbConnect from "@/lib/db";
 import Testimonial from "@/models/testimonial.model";
 import { sendWhatsApp, newReviewAdminWhatsApp } from "@/lib/whatsapp";
@@ -8,6 +9,7 @@ export async function GET(_req: NextRequest) {
     await dbConnect();
     const testimonials = await Testimonial.find({ isActive: true })
       .sort({ isFeatured: -1, order: 1, createdAt: -1 })
+      .limit(100)
       .lean();
     return NextResponse.json({ data: testimonials }, { status: 200 });
   } catch {
@@ -16,6 +18,8 @@ export async function GET(_req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, "public-testimonials", 5, 3600000);
+  if (limited) return limited;
   try {
     const body = await req.json();
     const { clientName, designation, company, content, rating } = body;

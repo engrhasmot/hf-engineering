@@ -34,7 +34,7 @@ export async function GET(
         name: "HF Design & Engineering Solutions",
         tagline: "Architecture • Structural Design • Estimation • Supervision",
         hotline: "+880 1711-000000",
-        whatsapp: "8801700000000",
+        whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801778506500",
         email: "hfdesignengineering@gmail.com",
         website: "https://hf-engineering.vercel.app",
         address: "Dhaka, Bangladesh",

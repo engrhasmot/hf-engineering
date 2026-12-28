@@ -62,7 +62,7 @@ function buildWhatsAppMessage(p: Payment): string {
 ⏳ বকেয়া: ৳${p.dueAmount.toLocaleString("en-BD")}
 
 💳 অনলাইনে পেমেন্ট করতে বা TrxID পাঠাতে ভিজিট করুন:
-👉 https://hfengineeringbd.com/pay
+👉 https://hf-engineering.vercel.app/pay
 
 আপনার সুবিধামতো সময়ে পরিশোধ করার অনুরোধ রইলো। যেকোনো প্রয়োজনে আমাদের সাথে সরাসরি যোগাযোগ করুন।
 

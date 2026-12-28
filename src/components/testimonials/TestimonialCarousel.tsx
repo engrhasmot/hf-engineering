@@ -32,6 +32,7 @@ export default function TestimonialCarousel() {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [current, setCurrent] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval>>(undefined);
 
   // Review Dialog State
@@ -43,13 +44,19 @@ export default function TestimonialCarousel() {
   const [submittingReview, setSubmittingReview] = useState(false);
 
   const fetchTestimonials = () => {
+    setLoading(true);
+    setLoadError(false);
     fetch("/api/testimonials")
-      .then((res) => res.json())
-      .then((json) => {
-        setTestimonials(json.data || []);
-        setLoading(false);
+      .then(async (res) => {
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !Array.isArray(json?.data)) throw new Error("Failed to load testimonials");
+        setTestimonials(json.data);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        setTestimonials([]);
+        setLoadError(true);
+      })
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -233,7 +240,12 @@ export default function TestimonialCarousel() {
       {!testimonials.length ? (
         <div className="py-20 text-center text-muted-foreground">
           <Quote className="mx-auto h-12 w-12 mb-4 opacity-30" />
-          <p>No testimonials yet. Be the first to leave a review!</p>
+          <p>{loadError ? "Reviews could not be loaded." : "No approved client reviews yet."}</p>
+          {loadError && (
+            <Button variant="outline" className="mt-5" onClick={fetchTestimonials}>
+              Try Again
+            </Button>
+          )}
         </div>
       ) : (
         <div className="relative px-4 sm:px-12">

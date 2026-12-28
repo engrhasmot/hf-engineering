@@ -17,7 +17,7 @@ const BOT_REPLIES: Record<string, string> = {
   "cost": "You can use our online Cost Estimator tool for a quick budget calculation. Visit /cost-estimator",
   "price": "You can use our online Cost Estimator tool for a quick budget calculation. Visit /cost-estimator",
   "service": "We offer: 2D Plans, 3D Exterior/Interior, Structural Design, BOQ Estimation, Plan Passing, and Site Supervision.",
-  "contact": "You can reach us at 01631-186218 or 01778-506500 or email info@hfengineeringbd.com",
+  "contact": "You can reach us at 01631-186218 or 01778-506500 or use hf-engineering.vercel.app/contact",
   "phone": "Call us: 01631-186218 or 01778-506500",
   "track": "To track your plan status, visit /track-plan and enter your File ID or phone number.",
   "appointment": "Book a free consultation at /book-appointment",

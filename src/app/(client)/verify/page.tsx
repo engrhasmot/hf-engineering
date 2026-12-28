@@ -73,7 +73,7 @@ export default function VerifyIndexPage() {
         <div className="grid grid-cols-3 gap-3 pt-2 text-xs text-muted-foreground">
           <div className="p-3.5 bg-card rounded-2xl border border-border shadow-xs">
             <Award className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mx-auto mb-1.5" />
-            <p className="font-bold text-foreground">IEB Certified</p>
+            <p className="font-bold text-foreground">Diploma Engineer (Civil)</p>
             <p className="text-[10px] text-muted-foreground">Engineer Validation</p>
           </div>
           <div className="p-3.5 bg-card rounded-2xl border border-border shadow-xs">
@@ -83,8 +83,8 @@ export default function VerifyIndexPage() {
           </div>
           <div className="p-3.5 bg-card rounded-2xl border border-border shadow-xs">
             <Lock className="w-5 h-5 text-accent mx-auto mb-1.5" />
-            <p className="font-bold text-foreground">Authority Verified</p>
-            <p className="text-[10px] text-muted-foreground">Paurashava &amp; City Corp</p>
+            <p className="font-bold text-foreground">Record Verified</p>
+            <p className="text-[10px] text-muted-foreground">HF Document Record</p>
           </div>
         </div>
 

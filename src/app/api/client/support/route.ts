@@ -119,7 +119,7 @@ ${message.trim()}`,
 ${message.trim()}
 
 🔗 *অ্যাডমিন প্যানেল:*
-https://hfengineeringbd.com/admin/inquiries`;
+https://hf-engineering.vercel.app/admin/inquiries`;
 
       await sendWhatsApp(ADMIN_NOTIFY_WHATSAPP, adminMsg);
     } catch (waErr) {

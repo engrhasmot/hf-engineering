@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 
 interface Project {
@@ -27,24 +27,29 @@ const LEGEND = [
   { key: "complete-building-design", label: "Complete Building Design" },
 ];
 
-// Default project locations (fallback when DB entries lack coords)
-const DEFAULT_PROJECTS: Project[] = [
-  { title: "Shahin Residence", location: "Ashulia, Savar, Dhaka", lat: 23.8978, lng: 90.2717, category: "3d-exterior" },
-  { title: "Karim Villa", location: "Gazipur, Dhaka", lat: 23.9999, lng: 90.4152, category: "2d-plan" },
-  { title: "Rahman Apartment", location: "Tongi, Gazipur", lat: 23.9826, lng: 90.4013, category: "construction" },
-  { title: "Ahmed Commercial", location: "Uttara, Dhaka", lat: 23.8759, lng: 90.3795, category: "3d-interior" },
-  { title: "Nabil Duplex", location: "Savar, Dhaka", lat: 23.8573, lng: 90.2666, category: "2d-plan" },
-  { title: "Mamun Bungalow", location: "Narayanganj", lat: 23.6238, lng: 90.4996, category: "3d-exterior" },
-];
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[ch] as string));
+}
 
 export default function ProjectMap({ projects }: { projects?: Project[] }) {
   const mapRef = useRef<HTMLDivElement>(null);
   const [hoveredProject, setHoveredProject] = useState<Project | null>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
 
-  const displayProjects = (projects && projects.length > 0)
-    ? projects.filter((p: Project) => p.lat && p.lng)
-    : DEFAULT_PROJECTS;
+  // Real published DB projects with saved coordinates only.
+  const displayProjects = useMemo(
+    () =>
+      (projects || []).filter(
+        (p: Project) => Number.isFinite(p.lat) && Number.isFinite(p.lng)
+      ),
+    [projects]
+  );
 
   useEffect(() => {
     if (!mapRef.current) return;
@@ -78,8 +83,9 @@ export default function ProjectMap({ projects }: { projects?: Project[] }) {
     const initMap = (L: any) => {
       if (!mapRef.current || (mapRef.current as any)._leaflet_id) return;
 
+      const first = displayProjects[0];
       const map = L.map(mapRef.current, {
-        center: [23.88, 90.36],
+        center: [first.lat, first.lng],
         zoom: 10,
         zoomControl: true,
         scrollWheelZoom: false,
@@ -115,8 +121,8 @@ export default function ProjectMap({ projects }: { projects?: Project[] }) {
           .addTo(map)
           .bindPopup(`
             <div style="min-width:180px;font-family:system-ui,sans-serif;">
-              <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${project.title}</div>
-              <div style="font-size:12px;color:#666;margin-bottom:6px;">📍 ${project.location}</div>
+              <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${escapeHtml(project.title)}</div>
+              <div style="font-size:12px;color:#666;margin-bottom:6px;">📍 ${escapeHtml(project.location)}</div>
               <span style="
                 display:inline-block;
                 background:${color}20;
@@ -127,7 +133,7 @@ export default function ProjectMap({ projects }: { projects?: Project[] }) {
                 font-size:11px;
                 font-weight:600;
                 text-transform:uppercase;
-              ">${project.category.replace("-", " ")}</span>
+              ">${escapeHtml(project.category.replace(/-/g, " "))}</span>
             </div>
           `, { maxWidth: 240 });
 
@@ -145,7 +151,19 @@ export default function ProjectMap({ projects }: { projects?: Project[] }) {
         if (L) L.map(mapRef.current).remove?.();
       }
     };
-  }, []);
+  }, [displayProjects]);
+
+  if (displayProjects.length === 0) {
+    return (
+      <div className="flex min-h-[240px] flex-col items-center justify-center bg-muted/40 px-6 text-center">
+        <MapPin className="mb-3 h-10 w-10 text-muted-foreground" />
+        <p className="font-bold text-foreground">No project locations published yet</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Published projects will appear here only after their real map coordinates are saved.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

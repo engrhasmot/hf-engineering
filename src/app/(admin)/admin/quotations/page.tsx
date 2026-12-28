@@ -185,7 +185,7 @@ export default function AdminQuotationsPage() {
       advancePaid > 0 ? `⏳ বর্তমান বকেয়া: *৳${dueAmount.toLocaleString()}*` : null,
       ``,
       `📞 যোগাযোগ: 01778-506500, 01631-186218`,
-      `🌐 https://hfengineeringbd.com`,
+      `🌐 https://hf-engineering.vercel.app`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -367,7 +367,7 @@ export default function AdminQuotationsPage() {
                 House 14/05, Ward 01, Noyabari, Savar Radio Colony, Dhaka
               </p>
               <p className="text-xs text-slate-600">
-                📞 +880 1631-186218, +880 1778-506500 | ✉️ info@hfengineeringbd.com
+                📞 +880 1631-186218, +880 1778-506500 | 🌐 hf-engineering.vercel.app/contact
               </p>
             </div>
           </div>
@@ -583,13 +583,13 @@ export default function AdminQuotationsPage() {
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <img
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(`https://hfengineeringbd.com/verify/${docNumber}`)}`}
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(`https://hf-engineering.vercel.app/verify/${docNumber}`)}`}
                 alt="Scan to Verify Document"
                 className="w-16 h-16 border border-slate-300 p-1 rounded bg-white shadow-xs"
               />
               <div className="text-[10px] text-slate-500 leading-tight">
                 <p className="font-bold text-slate-800 uppercase">Scan to Verify Authenticity</p>
-                <p>HF Digital Seal & IEB Approval</p>
+                <p>HF Digital Seal</p>
                 <p className="font-mono text-blue-900 font-semibold mt-0.5">{docNumber}</p>
               </div>
             </div>
@@ -601,7 +601,7 @@ export default function AdminQuotationsPage() {
             <div className="border-b border-slate-400 pb-1 mb-1 font-semibold text-slate-800 text-sm">
               Engr. Hasmot Ali
             </div>
-            <p className="text-[11px] font-medium text-slate-600">Chief Consultant, Member IEB</p>
+            <p className="text-[11px] font-medium text-slate-600">Chief Consultant, Diploma Engineer (Civil)</p>
             <p className="text-[10px] text-slate-400">HF Design &amp; Engineering Solutions</p>
           </div>
         </div>

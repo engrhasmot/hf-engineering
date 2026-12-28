@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 import dbConnect from "@/lib/db";
 import cloudinary from "@/lib/cloudinary";
 import { sendWhatsApp } from "@/lib/whatsapp";
@@ -267,6 +268,8 @@ function calculateBOQ(
 
 // ─── Main POST Handler ────────────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, "public-blueprint-boq", 5, 3600000);
+  if (limited) return limited;
   try {
     const contentType = req.headers.get("content-type") || "";
     let name = "", phone = "", buildingType = "residential", floorsStr = "1";

@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
 import { setClientMeta } from "@/lib/seo";
 import { DEFAULT_BLOG_POSTS, BlogPost } from "@/lib/default-blogs";
+import { renderBlogContent } from "@/lib/blog-content";
 import { SITE_CONFIG } from "@/lib/constants";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 
@@ -192,7 +193,7 @@ export default function BlogDetailPage() {
             {/* Main Content Body */}
             <div
               className="prose prose-base sm:prose-lg max-w-none text-foreground/85 leading-relaxed space-y-4 [&>h2]:text-2xl [&>h2]:font-bold [&>h2]:font-heading [&>h2]:text-foreground [&>h2]:mt-8 [&>h2]:mb-3 [&>p]:mb-4 [&>p]:leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: blog.content }}
+              dangerouslySetInnerHTML={{ __html: renderBlogContent(blog.content) }}
             />
 
             {/* Author Expert Consultation Box */}

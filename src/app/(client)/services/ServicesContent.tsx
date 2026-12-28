@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import Link from "next/link";
-import { ArrowRight, Award, Calculator, CheckCircle2, Clock, FileCheck2, HardHat, Layers, MessageCircle, PencilRuler, Phone, ShieldCheck, Building2, Wallet } from "lucide-react";
+import { ArrowRight, Calculator, CheckCircle2, Clock, FileCheck2, HardHat, Layers, MessageCircle, PencilRuler, Phone, ShieldCheck, Building2, Wallet } from "lucide-react";
 import { SITE_STATS } from "@/lib/constants";
 import { formatStat, useSiteStats } from "@/lib/use-site-stats";
 
@@ -48,9 +48,8 @@ export function ServicesHero() {
       <div className="absolute inset-0 opacity-60" style={{backgroundImage:"linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px)",backgroundSize:"36px 36px"}}/>
       <div className="relative mx-auto grid max-w-7xl items-center gap-9 px-5 pb-12 pt-32 sm:px-8 lg:grid-cols-[1.15fr_.85fr] lg:px-10">
         <div>
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-accent/45 bg-accent/15 px-3.5 py-1.5 text-[12.5px] font-bold text-[#FFC94D]"><Award className="h-4 w-4"/>Diploma Engineer (Civil) · 10+ Years Work Experience</span>
-          <h1 className="font-heading text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl">Building design &amp; <span className="text-accent">engineering services</span></h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#C7D5E6]">From the first sketch to the final brick — 2D plan, 3D design, structural analysis, BOQ and site supervision, with a clear contractual fee agreed before work begins.</p>
+          <h1 className="font-heading text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl">Building Design, <span className="text-accent">Planned with Experience</span></h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-[#C7D5E6]">10+ years of practical work experience in residential building design—2D plans, 3D views, structural design, BOQ and construction guidance, prepared with care for safety, space and budget.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a href={wa("Assalamu alaikum, I want a free consultation about my building project.")} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-accent px-5 font-extrabold text-[#231A00]"><MessageCircle className="h-5 w-5"/>Free Consultation</a>
             <a href="tel:+8801778506500" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/35 bg-white/10 px-5 font-extrabold"><Phone className="h-5 w-5"/>01778-506500</a>

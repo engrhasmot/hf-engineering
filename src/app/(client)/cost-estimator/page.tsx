@@ -85,7 +85,7 @@ export default function CostEstimatorPage() {
       />
 
       {/* ── Hero ── */}
-      <section className="bg-primary pt-32 pb-20 text-center px-4 relative overflow-hidden">
+      <section className="bg-primary pt-28 pb-10 text-center px-4 relative overflow-hidden">
         <div
           className="absolute inset-0 opacity-10 pointer-events-none"
           style={{
@@ -100,7 +100,7 @@ export default function CostEstimatorPage() {
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 bg-accent/20 text-accent px-4 py-1.5 rounded-full text-sm font-bold mb-4 border border-accent/30"
           >
-            <Sparkles className="w-4 h-4" /> AI-powered BOQ Analyzer — নতুন সুবিধা
+            <Sparkles className="w-4 h-4" /> Free Consultation · 10+ years of practical work experience
           </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -108,9 +108,8 @@ export default function CostEstimatorPage() {
             transition={{ delay: 0.1 }}
             className="text-3xl md:text-5xl font-bold font-heading text-primary-foreground mb-6 leading-tight"
           >
-            নির্মাণ খরচ ও{" "}
-            <span className="text-accent">AI BOQ</span>{" "}
-            বিশ্লেষক
+            Building Cost{" "}
+            <span className="text-accent">Estimator</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0 }}
@@ -118,8 +117,8 @@ export default function CostEstimatorPage() {
             transition={{ delay: 0.2 }}
             className="text-base md:text-xl text-primary-foreground/80 max-w-3xl mx-auto"
           >
-            আপনার ফ্লোর প্ল্যান আপলোড করুন — AI ইঞ্জিন স্বয়ংক্রিয়ভাবে রড, সিমেন্ট, বালি, পাথর ও ইটের পরিমাণ
-            BNBC 2020 ও পৌরসভা/বিল্ডিং কোড মান অনুযায়ী নিমিষেই হিসাব করে দেবে।
+            Estimate your building construction cost in a few steps, or upload a floor plan for a BOQ analysis.
+            The result is an approximate estimate — not a fixed quotation.
           </motion.p>
 
           {/* Trust Badges */}
@@ -193,33 +192,18 @@ export default function CostEstimatorPage() {
         </div>
       </section>
 
-      {/* ── Live Construction Material Benchmark Strip ── */}
-      <section className="bg-muted/40 border-b border-border py-3">
-        <div className="max-w-5xl mx-auto px-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-1.5 font-bold text-foreground">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>কনস্ট্রাকশন মালামালের বাজারদর বেঞ্চমার্ক (সাভার/ঢাকা):</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-muted-foreground">
-            <span>রড (60/72G): <strong className="text-foreground font-semibold">৳৯৪,০০০-৯৮,০০০/টন</strong></span>
-            <span>সিমেন্ট (PCC): <strong className="text-foreground font-semibold">৳৫৩০-৫৭০/ব্যাগ</strong></span>
-            <span>সিলেট বালু: <strong className="text-foreground font-semibold">৳৪৮-৫৮/cft</strong></span>
-            <span>ইট (১ম শ্রেণি): <strong className="text-foreground font-semibold">৳১২.৫০-১৪/টি</strong></span>
-          </div>
-        </div>
-      </section>
 
       {/* ── Content ── */}
-      <section className="py-16 md:py-24 bg-background">
+      <section className="py-10 md:py-14 bg-background">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           {activeTab === "estimator" && (
             <motion.div key="estimator" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <div className="text-center mb-12">
-                <h2 className="text-2xl md:text-4xl font-bold font-heading mb-4">
-                  নির্মাণ খরচ ক্যালকুলেটর
+              <div className="text-center mb-8">
+                <h2 className="text-2xl md:text-4xl font-bold font-heading mb-3">
+                  Construction Cost Calculator
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  আপনার জমির আয়তন ও তলার সংখ্যা দিন — তাৎক্ষণিকভাবে নির্মাণ খরচের বিস্তারিত ব্রেকডাউন পান।
+                  Enter your area, floors and construction quality to get an approximate cost range with a clear breakdown.
                 </p>
               </div>
               <CostEstimator />
@@ -247,13 +231,13 @@ export default function CostEstimatorPage() {
       </section>
 
       {/* ── Bottom CTA ── */}
-      <section className="py-16 bg-muted/30 border-t border-border">
+      <section className="py-10 bg-muted/30 border-t border-border">
         <div className="max-w-3xl mx-auto px-4 text-center space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold font-heading">
-            বিস্তারিত BOQ ও নির্মাণ পরিকল্পনার জন্য
+            Need a detailed BOQ and construction plan?
           </h2>
           <p className="text-muted-foreground">
-            আমাদের অভিজ্ঞ স্ট্রাকচারাল ইঞ্জিনিয়ার টিম বিনামূল্যে সাইট ভিজিট ও পরামর্শ প্রদান করে।
+            Talk to us for a free consultation. A fixed quotation is agreed before work begins — no hidden charges. Call 01631-186218 or WhatsApp 01778-506500.
           </p>
           <a
             href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801778506500"}?text=${encodeURIComponent(
@@ -264,7 +248,7 @@ export default function CostEstimatorPage() {
           >
             <button className="inline-flex items-center gap-3 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold px-8 py-4 rounded-xl text-lg transition-all hover:shadow-lg hover:scale-105">
               <WhatsAppIcon className="w-6 h-6" />
-              ইঞ্জিনিয়ারের সাথে WhatsApp-এ কথা বলুন
+              Chat on WhatsApp
             </button>
           </a>
         </div>

@@ -18,6 +18,7 @@ const DEFAULT_CATEGORIES = [
   { value: "3d-exterior", label: "3D Exterior" },
   { value: "3d-interior", label: "3D Interior" },
   { value: "construction", label: "Construction" },
+  { value: "complete-building-design", label: "Complete Building Design" },
 ];
 
 export default function EditProjectPage() {

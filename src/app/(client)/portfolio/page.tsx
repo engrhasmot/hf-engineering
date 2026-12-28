@@ -40,7 +40,7 @@ const ProjectMap = dynamic(
 interface ProjectItem {
   _id: string;
   title: string;
-  category: "2d-plan" | "3d-exterior" | "3d-interior" | "construction";
+  category: "2d-plan" | "3d-exterior" | "3d-interior" | "construction" | "complete-building-design" | string;
   location: string;
   area?: number | string;
   stories?: string;
@@ -57,6 +57,7 @@ const CATEGORIES = [
   { slug: "2d-plan", name: "2D Plans & Structural", icon: Ruler },
   { slug: "3d-interior", name: "3D Interior", icon: Layers },
   { slug: "construction", name: "Construction & Sites", icon: HardHat },
+  { slug: "complete-building-design", name: "Complete Building Design", icon: Sparkles },
 ] as const;
 
 export default function PortfolioPage() {
@@ -353,7 +354,7 @@ export default function PortfolioPage() {
                       {/* Category Badge */}
                       <div className="absolute top-3 left-3 z-20">
                         <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary/90 text-primary-foreground backdrop-blur-sm shadow border border-white/10 uppercase tracking-wider text-[11px]">
-                          {project.category.replace("-", " ")}
+                          {CATEGORIES.find((c) => c.slug === project.category)?.name || project.category.replace(/-/g, " ")}
                         </span>
                       </div>
 
@@ -583,7 +584,7 @@ export default function PortfolioPage() {
                 />
                 <div className="absolute top-4 left-4 z-20">
                   <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary text-primary-foreground uppercase tracking-wider shadow">
-                    {selectedProject.category.replace("-", " ")}
+                    {CATEGORIES.find((c) => c.slug === selectedProject.category)?.name || selectedProject.category.replace(/-/g, " ")}
                   </span>
                 </div>
               </div>

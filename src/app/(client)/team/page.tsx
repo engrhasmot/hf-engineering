@@ -208,7 +208,7 @@ export default function TeamPage() {
         />
         <div className="relative z-10 mx-auto max-w-3xl">
           <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/20 px-4 py-1.5 text-xs font-semibold text-accent">
-            <Users className="h-4 w-4" /> {members.length} Real Members
+            <Users className="h-4 w-4" /> Our Team
           </span>
           <h1 className="font-heading text-3xl font-extrabold tracking-tight md:text-5xl">
             Meet Our <span className="text-accent">Team</span>

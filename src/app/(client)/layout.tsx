@@ -17,10 +17,12 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         <PageTransitionLoader />
       </Suspense>
       <Navbar />
-      <div className="flex flex-col min-h-screen pt-16 md:pt-20">
+      <div className="flex flex-col min-h-screen pt-[106px] lg:pt-[100px]">
         {children}
       </div>
       <Footer />
+      {/* Spacer so mobile bottom nav never covers footer content */}
+      <div aria-hidden="true" className="lg:hidden" style={{ height: "calc(4.25rem + env(safe-area-inset-bottom, 0px))" }} />
       <FloatingWhatsApp />
       <ChatBot />
       <AnalyticsTracker />

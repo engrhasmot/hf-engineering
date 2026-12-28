@@ -306,7 +306,7 @@ function ClientPortalPageContent() {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        toast.success("অ্যাকাউন্ট তৈরি ও প্রজেক্ট লিংকিং সফল হয়েছে!");
+        toast.success("অ্যাকাউন্ট তৈরি হয়েছে! প্রজেক্ট ফাইল যুক্ত করতে আমাদের টিম যাচাই করবে।");
         await checkAuth();
       } else {
         toast.error(data.error || "রেজিস্ট্রেশনে সমস্যা হয়েছে");
@@ -356,7 +356,7 @@ function ClientPortalPageContent() {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        toast.success("আপনার অনুরোধটি গৃহীত হয়েছে! ইঞ্জিনিয়ার দ্রুত যোগাযোগ করবেন।");
+        toast.success("আপনার অনুরোধটি গৃহীত হয়েছে! আমাদের টিম যোগাযোগ করবে।");
         setSupportSubject("");
         setSupportMessage("");
         setSupportPreferredDate("");
@@ -415,15 +415,15 @@ function ClientPortalPageContent() {
   }
 
   // ==========================================
-  // VIEW 1: AUTHENTICATED VIP CLIENT DASHBOARD
+  // VIEW 1: AUTHENTICATED CLIENT DASHBOARD
   // ==========================================
   if (clientUser) {
     return (
-      <div className="min-h-screen bg-muted/20 py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto space-y-6">
-          {/* Top VIP Client Header Card */}
-          <Card className="border-2 border-accent/20 bg-gradient-to-r from-card via-card to-accent/5 shadow-sm overflow-hidden">
-            <CardContent className="p-6">
+      <div className="min-h-screen bg-muted/20 py-5 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto space-y-4">
+          {/* Top Client Header Card */}
+          <Card className="border-0 bg-gradient-to-br from-[#0B2A4A] via-[#0e3358] to-[#153A60] text-white shadow-md overflow-hidden rounded-3xl">
+            <CardContent className="p-5 sm:p-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-2xl bg-white border-2 border-accent/30 flex items-center justify-center p-1.5 shrink-0 shadow-xs">
@@ -431,14 +431,14 @@ function ClientPortalPageContent() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="text-2xl font-black text-foreground">
+                      <h1 className="text-xl sm:text-2xl font-black text-white">
                         স্বাগতম, {clientUser.name}
                       </h1>
-                      <Badge className="bg-accent/15 text-accent border-accent/30 text-[11px] font-bold gap-1">
-                        <Sparkles className="w-3 h-3" /> HF VIP Client Portal
+                      <Badge className="bg-accent text-primary border-accent text-[11px] font-bold gap-1">
+                        <Sparkles className="w-3 h-3" /> Client Portal
                       </Badge>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground mt-1">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/75 mt-1">
                       <span className="flex items-center gap-1 font-mono">
                         <Phone className="w-3 h-3 text-accent" /> {clientUser.phone}
                       </span>
@@ -460,14 +460,14 @@ function ClientPortalPageContent() {
                     className="inline-flex"
                   >
                     <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs gap-1.5 h-9">
-                      <MessageCircle className="w-4 h-4" /> ইঞ্জিনিয়ার হাসমত আলী
+                      <MessageCircle className="w-4 h-4" /> WhatsApp করুন
                     </Button>
                   </a>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={handleLogout}
-                    className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 gap-1.5 h-9"
+                    className="text-xs font-semibold bg-white/10 border-white/25 text-white hover:bg-white/20 gap-1.5 h-9"
                   >
                     <LogOut className="w-3.5 h-3.5" /> লগআউট
                   </Button>
@@ -475,22 +475,22 @@ function ClientPortalPageContent() {
               </div>
 
               {/* Financial Quick Metrics */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-border/60">
-                <div className="p-3 bg-muted/40 rounded-xl border border-border/50">
-                  <span className="text-[11px] text-muted-foreground font-semibold">আমার প্রজেক্ট</span>
-                  <p className="text-xl font-black text-foreground mt-0.5">{clientStats.activeProjects || 0} টি</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-white/15">
+                <div className="p-3 bg-white/10 rounded-xl border border-white/15">
+                  <span className="text-[11px] text-white/70 font-semibold">আমার প্রজেক্ট</span>
+                  <p className="text-xl font-black text-white mt-0.5">{clientStats.activeProjects || 0} টি</p>
                 </div>
-                <div className="p-3 bg-muted/40 rounded-xl border border-border/50">
-                  <span className="text-[11px] text-muted-foreground font-semibold">মোট চুক্তি ফি</span>
-                  <p className="text-xl font-black text-foreground mt-0.5">{formatBDT(clientStats.totalContract || 0)}</p>
+                <div className="p-3 bg-white/10 rounded-xl border border-white/15">
+                  <span className="text-[11px] text-white/70 font-semibold">মোট চুক্তি ফি</span>
+                  <p className="text-xl font-black text-white mt-0.5">{formatBDT(clientStats.totalContract || 0)}</p>
                 </div>
-                <div className="p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/20">
-                  <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">পরিশোধিত</span>
-                  <p className="text-xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5">{formatBDT(clientStats.totalPaid || 0)}</p>
+                <div className="p-3 bg-emerald-400/15 rounded-xl border border-emerald-300/25">
+                  <span className="text-[11px] text-emerald-200 font-bold">পরিশোধিত</span>
+                  <p className="text-xl font-black text-emerald-200 mt-0.5">{formatBDT(clientStats.totalPaid || 0)}</p>
                 </div>
-                <div className="p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
-                  <span className="text-[11px] text-amber-700 dark:text-amber-400 font-bold">বর্তমান বকেয়া</span>
-                  <p className="text-xl font-black text-amber-700 dark:text-amber-400 mt-0.5">
+                <div className="p-3 bg-accent/15 rounded-xl border border-accent/30">
+                  <span className="text-[11px] text-accent font-bold">বর্তমান বকেয়া</span>
+                  <p className="text-xl font-black text-accent mt-0.5">
                     {clientStats.totalDue > 0 ? formatBDT(clientStats.totalDue) : "৳০ (পরিশোধিত)"}
                   </p>
                 </div>
@@ -504,7 +504,7 @@ function ClientPortalPageContent() {
               onClick={() => setPortalTab("projects")}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
                 portalTab === "projects"
-                  ? "bg-accent text-white shadow-xs"
+                  ? "bg-primary text-white shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -514,7 +514,7 @@ function ClientPortalPageContent() {
               onClick={() => setPortalTab("payments")}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
                 portalTab === "payments"
-                  ? "bg-accent text-white shadow-xs"
+                  ? "bg-primary text-white shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -524,7 +524,7 @@ function ClientPortalPageContent() {
               onClick={() => setPortalTab("inspections")}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
                 portalTab === "inspections"
-                  ? "bg-accent text-white shadow-xs"
+                  ? "bg-primary text-white shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -534,7 +534,7 @@ function ClientPortalPageContent() {
               onClick={() => setPortalTab("agreements")}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
                 portalTab === "agreements"
-                  ? "bg-accent text-white shadow-xs"
+                  ? "bg-primary text-white shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -544,7 +544,7 @@ function ClientPortalPageContent() {
               onClick={() => setPortalTab("support")}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
                 portalTab === "support"
-                  ? "bg-accent text-white shadow-xs"
+                  ? "bg-primary text-white shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -554,7 +554,7 @@ function ClientPortalPageContent() {
               onClick={() => setPortalTab("notices")}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
                 portalTab === "notices"
-                  ? "bg-accent text-white shadow-xs"
+                  ? "bg-primary text-white shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -564,7 +564,7 @@ function ClientPortalPageContent() {
               onClick={() => setPortalTab("profile")}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
                 portalTab === "profile"
-                  ? "bg-accent text-white shadow-xs"
+                  ? "bg-primary text-white shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -588,7 +588,7 @@ function ClientPortalPageContent() {
                         ফাইল আইডি যুক্ত করুন
                       </Button>
                       <Link href="/sketch-upload">
-                        <Button className="text-xs bg-accent text-white font-bold">
+                        <Button className="text-xs bg-accent text-primary font-bold">
                           📐 নতুন প্ল্যান এর জন্য নকশা পাঠান
                         </Button>
                       </Link>
@@ -779,7 +779,7 @@ function ClientPortalPageContent() {
                         <Link
                           href={`/pay?fileId=${payment.planFileRef || ""}&phone=${payment.phone}&name=${encodeURIComponent(payment.clientName)}&title=${encodeURIComponent(payment.projectTitle)}&amount=${payment.dueAmount > 0 ? payment.dueAmount : ""}`}
                         >
-                          <Button size="sm" className="font-bold gap-1.5 bg-accent hover:bg-accent/90 text-white text-xs">
+                          <Button size="sm" className="font-bold gap-1.5 bg-accent hover:bg-accent/90 text-primary text-xs">
                             <CreditCard className="w-4 h-4" /> অনলাইনে পরিশোধ করুন
                           </Button>
                         </Link>
@@ -868,7 +868,7 @@ function ClientPortalPageContent() {
                     <p className="text-sm text-muted-foreground max-w-md mx-auto">
                       সাইটে ইঞ্জিনিয়ার হাসমত আলী রড বাইন্ডিং, শাটারিং বা কাস্টিং চেক করলেই রিয়েল-টাইম রিপোর্ট এখানে দেখতে পাবেন।
                     </p>
-                    <Button onClick={() => setPortalTab("support")} className="text-xs bg-accent text-white font-bold">
+                    <Button onClick={() => setPortalTab("support")} className="text-xs bg-accent text-primary font-bold">
                       পরিদর্শনের আবেদন করুন
                     </Button>
                   </CardContent>
@@ -1055,7 +1055,7 @@ function ClientPortalPageContent() {
                     <Button
                       type="submit"
                       disabled={supportLoading}
-                      className="h-11 px-6 rounded-xl font-bold bg-accent hover:bg-accent/90 text-white gap-2 text-xs sm:text-sm"
+                      className="h-11 px-6 rounded-xl font-bold bg-accent hover:bg-accent/90 text-primary gap-2 text-xs sm:text-sm"
                     >
                       {supportLoading ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -1178,7 +1178,7 @@ function ClientPortalPageContent() {
                   <Button
                     type="submit"
                     disabled={profileUpdating}
-                    className="h-11 px-6 rounded-xl font-bold bg-accent hover:bg-accent/90 text-white gap-2 text-xs sm:text-sm"
+                    className="h-11 px-6 rounded-xl font-bold bg-accent hover:bg-accent/90 text-primary gap-2 text-xs sm:text-sm"
                   >
                     {profileUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Settings className="w-4 h-4" />}
                     প্রোফাইল আপডেট সংরক্ষণ করুন
@@ -1230,7 +1230,7 @@ function ClientPortalPageContent() {
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             {notice.isPinned && (
-                              <Badge className="bg-accent text-white font-bold text-[10px] gap-1">
+                              <Badge className="bg-accent text-primary font-bold text-[10px] gap-1">
                                 <Pin className="w-3 h-3" /> Pinned
                               </Badge>
                             )}
@@ -1336,7 +1336,7 @@ function ClientPortalPageContent() {
                     <Button variant="outline" onClick={() => setSelectedReceipt(null)}>
                       Close
                     </Button>
-                    <Button className="gap-2 bg-accent hover:bg-accent/90 text-white font-bold" onClick={() => window.print()}>
+                    <Button className="gap-2 bg-accent hover:bg-accent/90 text-primary font-bold" onClick={() => window.print()}>
                       <Printer className="w-4 h-4" /> Print Receipt
                     </Button>
                   </div>
@@ -1354,32 +1354,32 @@ function ClientPortalPageContent() {
   // (Login / Register / Quick Search)
   // ==========================================
   return (
-    <div className="min-h-screen bg-muted/20 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-8">
+    <div className="min-h-screen bg-muted/20 py-5 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto space-y-5">
         {/* Header */}
-        <div className="text-center space-y-4">
+        <div className="text-center space-y-4 bg-gradient-to-br from-[#0B2A4A] via-[#0e3358] to-[#153A60] text-white rounded-3xl px-4 py-7 sm:px-8 shadow-md">
           <div className="flex justify-center mb-2">
             <div className="w-16 h-16 rounded-2xl bg-white border border-border/80 shadow-md p-2 flex items-center justify-center">
               <img src="/images/logo.png" alt="HF Design & Engineering Solutions logo" className="w-full h-full object-contain" />
             </div>
           </div>
-          <Badge variant="outline" className="px-3 py-1 bg-accent/10 text-accent border-accent/20 text-xs font-semibold">
+          <Badge variant="outline" className="px-3 py-1 bg-accent text-primary border-accent text-xs font-bold">
             <ShieldCheck className="w-3.5 h-3.5 mr-1" /> HF Design &amp; Engineering Solutions — Client Portal
           </Badge>
-          <h1 className="text-3xl sm:text-4xl font-black text-foreground tracking-tight">
-            ক্লায়েন্ট সেলফ-সার্ভিস ও প্রজেক্ট ট্র্যাকার
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            Client Portal — প্রজেক্ট, পেমেন্ট ও ডকুমেন্ট
           </h1>
-          <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto">
-            আপনার চলমান প্রজেক্টের লাইভ স্ট্যাটাস, অনুমোদিত ড্রয়িং ডাউনলোড, পেমেন্ট রসিদ এবং সাইট পরিদর্শনের রিপোর্ট দেখতে লগইন বা রেজিস্ট্রেশন করুন।
+          <p className="text-white/80 text-sm max-w-2xl mx-auto">
+            আপনার প্রজেক্টের অবস্থা, ড্রয়িং ডাউনলোড, পেমেন্ট রসিদ ও সাইট পরিদর্শনের রিপোর্ট এক জায়গায় দেখতে লগইন করুন।
           </p>
 
           {/* Mode Switcher Buttons */}
-          <div className="inline-flex p-1.5 bg-card border rounded-2xl shadow-xs gap-1 max-w-md mx-auto">
+          <div className="inline-flex p-1.5 bg-white border border-white/20 rounded-2xl shadow-xs gap-1 max-w-full mx-auto overflow-x-auto">
             <button
               onClick={() => setAuthMode("login")}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all ${
                 authMode === "login"
-                  ? "bg-accent text-white shadow-xs"
+                  ? "bg-primary text-white shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -1389,7 +1389,7 @@ function ClientPortalPageContent() {
               onClick={() => setAuthMode("register")}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all ${
                 authMode === "register"
-                  ? "bg-accent text-white shadow-xs"
+                  ? "bg-primary text-white shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -1399,7 +1399,7 @@ function ClientPortalPageContent() {
               onClick={() => setAuthMode("search")}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all ${
                 authMode === "search"
-                  ? "bg-accent text-white shadow-xs"
+                  ? "bg-primary text-white shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -1445,7 +1445,7 @@ function ClientPortalPageContent() {
                 <Button
                   type="submit"
                   disabled={loginLoading}
-                  className="w-full h-11 rounded-xl font-bold bg-accent hover:bg-accent/90 text-white gap-2"
+                  className="w-full h-11 rounded-xl font-bold bg-accent hover:bg-accent/90 text-primary gap-2"
                 >
                   {loginLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
                   লগইন করুন
@@ -1471,7 +1471,7 @@ function ClientPortalPageContent() {
             <CardHeader className="text-center pb-4">
               <CardTitle className="text-xl font-bold">নতুন ক্লায়েন্ট রেজিস্ট্রেশন</CardTitle>
               <CardDescription className="text-xs">
-                রেজিস্ট্রেশন করলেই আপনার মোবাইল নম্বরের সাথে যুক্ত সব ড্রয়িং ও ফাইল স্বয়ংক্রিয়ভাবে লিংক হয়ে যাবে
+                রেজিস্ট্রেশনের পর আমাদের টিম যাচাই করে আপনার প্রজেক্ট ফাইল যুক্ত করে দেবে
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -1549,7 +1549,7 @@ function ClientPortalPageContent() {
                 <Button
                   type="submit"
                   disabled={regLoading}
-                  className="w-full h-11 rounded-xl font-bold bg-accent hover:bg-accent/90 text-white gap-2"
+                  className="w-full h-11 rounded-xl font-bold bg-accent hover:bg-accent/90 text-primary gap-2"
                 >
                   {regLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
                   রেজিস্ট্রেশন সম্পন্ন করুন

@@ -197,7 +197,7 @@ function TrackPlanContent() {
       )}
 
       {/* Header */}
-      <div className="bg-primary/5 border-b border-border p-6 md:p-8">
+      <div className="bg-primary/5 border-b border-border p-5 md:p-6">
         <div className="flex flex-col md:flex-row justify-between gap-4">
           <div>
             <h2 className="text-2xl font-bold text-foreground font-heading">{plan.projectTitle}</h2>
@@ -216,9 +216,9 @@ function TrackPlanContent() {
       </div>
 
       {/* Status Timeline */}
-      <div className="p-6 md:p-10">
-        <h3 className="text-lg font-bold font-heading mb-6">ফাইলের অবস্থা</h3>
-        <div className="relative border-l-2 border-muted ml-4 md:ml-6 space-y-12">
+      <div className="p-5 md:p-6">
+        <h3 className="text-lg font-bold font-heading mb-5">ফাইলের অবস্থা</h3>
+        <div className="relative border-l-2 border-muted ml-4 md:ml-6 space-y-6">
           {statusFlow.map((status, index) => {
             if (status === 'rejected' && plan.currentStatus !== 'rejected') return null;
             
@@ -389,35 +389,35 @@ function TrackPlanContent() {
   return (
     <div className="w-full min-h-screen bg-background">
       <SEOHead title="Track Plan Status" description="আপনার File ID অথবা ফোন নম্বর দিয়ে প্ল্যানের অবস্থা ট্র্যাক করুন।" />
-      <section className="bg-primary pt-32 pb-16 text-center px-4">
-        <h1 className="text-4xl md:text-5xl font-bold font-heading text-primary-foreground mb-4">
+      <section className="bg-gradient-to-br from-[#0B2A4A] via-[#0e3358] to-[#153A60] pt-10 pb-10 text-center px-4">
+        <h1 className="text-3xl md:text-4xl font-bold font-heading text-primary-foreground mb-3">
           Track <span className="text-accent">Plan Status</span>
         </h1>
-        <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto">
+        <p className="text-sm sm:text-base text-primary-foreground/80 max-w-2xl mx-auto">
           আপনার File ID অথবা ফোন নম্বর দিয়ে প্ল্যানের অবস্থা জানুন।
         </p>
       </section>
 
-      <section className="py-12 max-w-3xl mx-auto px-4 sm:px-6">
+      <section className="py-6 max-w-3xl mx-auto px-4 sm:px-6">
         {/* Search Bar */}
-        <div className="glass-panel p-2 rounded-2xl shadow-xl flex items-center bg-card mb-12 border border-border">
+        <div className="glass-panel p-2 rounded-2xl shadow-xl flex items-center bg-card mb-6 border border-border">
           <Search className="w-6 h-6 text-muted-foreground ml-4" />
           <input 
             type="text" 
             placeholder="File ID (e.g. HF-20261101-0001) অথবা ফোন নম্বর" 
-            className="flex-grow h-14 bg-transparent border-none focus:ring-0 px-4 text-lg outline-none text-foreground"
+            className="flex-grow min-w-0 h-12 bg-transparent border-none focus:ring-0 px-3 text-base outline-none text-foreground"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch(query)}
           />
-          <Button onClick={() => handleSearch(query)} className="h-12 px-8 bg-accent hover:bg-accent/90 text-primary-foreground font-bold rounded-xl" disabled={loading}>
+          <Button onClick={() => handleSearch(query)} className="h-11 px-5 sm:px-8 bg-accent hover:bg-accent/90 text-primary font-bold rounded-xl shrink-0" disabled={loading}>
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Track"}
           </Button>
         </div>
 
         {/* No results */}
         {searched && !loading && results.length === 0 && (
-          <div className="text-center py-16 bg-muted/30 rounded-3xl border border-dashed border-border">
+          <div className="text-center py-10 bg-muted/30 rounded-3xl border border-dashed border-border">
             <FileText className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" />
             <h3 className="text-xl font-bold text-foreground mb-2">কোনো ফাইল পাওয়া যায়নি</h3>
             <p className="text-muted-foreground">আপনার দেওয়া তথ্য দিয়ে কোনো ফাইল পাওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।</p>

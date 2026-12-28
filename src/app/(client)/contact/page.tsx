@@ -2,22 +2,13 @@
 
 import { useState } from "react";
 import {
-  MapPin,
   Phone,
-  Globe,
-  Clock,
-  CalendarDays,
   CheckCircle2,
   X,
   MessageCircle,
-  ExternalLink,
-  Navigation,
-  Compass,
-  HardHat,
-  ShieldCheck,
-  Sparkles,
   ArrowRight,
-  Contact2,
+  ChevronDown,
+  HardHat,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,14 +16,49 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import SEOHead from "@/components/shared/SEOHead";
 import Link from "next/link";
-import { SITE_CONFIG } from "@/lib/constants";
+
+const SERVICES = [
+  "2D Floor Plan",
+  "3D Design",
+  "Structural Design (BNBC)",
+  "BOQ / Cost Estimate",
+  "Soil Test & Survey",
+  "Construction Supervision",
+  "Plan Preparation & Submission Support",
+  "Complete Building Design",
+];
+
+const STEPS = [
+  { n: "1", title: "Send your details", text: "Fill the short form, or call / WhatsApp us directly." },
+  { n: "2", title: "We call you back", text: "We call your mobile number to confirm a convenient time." },
+  { n: "3", title: "Discussion / site visit", text: "Free discussion first — site visit by agreement if needed." },
+];
+
+const FAQS = [
+  {
+    q: "Is the first consultation really free?",
+    a: "Yes. The first consultation has no initial fee. You only pay when you decide to start work with us.",
+  },
+  {
+    q: "What happens after I send the request?",
+    a: "We call your mobile number to confirm the discussion time. Nothing is charged for this call.",
+  },
+  {
+    q: "Urgent casting or foundation work?",
+    a: "Do not wait for a callback — call us directly at 01778-506500 for urgent casting / foundation matters.",
+  },
+];
+
+const inputCls =
+  "h-11 rounded-xl border-[1.5px] bg-[#fbfcfe] px-3 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-accent/40";
+const labelCls = "text-xs font-extrabold text-foreground mb-1.5 block";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
     email: "",
-    appointmentType: "site-visit",
+    service: "",
     date: "",
     timeSlot: "",
     location: "",
@@ -40,34 +66,45 @@ export default function ContactPage() {
   });
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
   const [minDate] = useState(() => format(new Date(Date.now() + 86400000), "yyyy-MM-dd"));
+
+  const set = (key: keyof typeof formData) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setFormData({ ...formData, [key]: e.target.value });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formData.service) {
+      toast.error("Please select a service.");
+      return;
+    }
     setLoading(true);
-
     try {
       const res = await fetch("/api/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          phone: formData.phone.trim(),
+          email: formData.email.trim() || undefined,
+          appointmentType: "consultation",
+          date: formData.date,
+          timeSlot: formData.timeSlot,
+          location: formData.location.trim(),
+          notes: [`Service needed: ${formData.service}`, formData.notes.trim()]
+            .filter(Boolean)
+            .join(" | "),
+        }),
       });
       const json = await res.json();
-
       if (res.ok && json.success) {
         setShowSuccess(true);
         setFormData({
-          name: "",
-          phone: "",
-          email: "",
-          appointmentType: "site-visit",
-          date: "",
-          timeSlot: "",
-          location: "",
-          notes: "",
+          name: "", phone: "", email: "", service: "",
+          date: "", timeSlot: "", location: "", notes: "",
         });
       } else {
-        toast.error(json.error || "Failed to book appointment");
+        toast.error(json.error || "Failed to send request");
       }
     } catch {
       toast.error("Something went wrong. Please try again.");
@@ -77,367 +114,228 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-background">
+    <div className="w-full min-h-screen bg-[#f4f7fc]">
       <SEOHead
         title="Contact Us"
-        description="Contact Engr. Md. Hasmot Ali by phone, WhatsApp or contact form."
+        description="Contact HF Engineering by phone, WhatsApp or contact form. First consultation is free."
       />
 
-      {/* ─── HERO SECTION ─── */}
-      <section className="relative bg-primary pt-32 pb-24 text-center px-4 overflow-hidden">
-        {/* Blueprint background grid */}
+      {/* ─── HERO + FORM ─── */}
+      <section className="relative bg-primary text-primary-foreground overflow-hidden">
         <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
+          className="absolute inset-0 opacity-[0.13] pointer-events-none [mask-image:linear-gradient(115deg,#000_30%,transparent_85%)]"
           style={{
             backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
+              "linear-gradient(rgba(140,175,230,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(140,175,230,.5) 1px, transparent 1px)",
+            backgroundSize: "34px 34px",
           }}
         />
+        <div className="absolute -top-24 right-0 w-[480px] h-[260px] bg-accent/20 blur-[110px] rounded-full pointer-events-none" />
 
-        <div className="relative z-10 max-w-5xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/30 text-accent text-xs md:text-sm font-semibold mb-6">
-            <Sparkles className="w-4 h-4" />
-            Phone · WhatsApp · Contact Form
-          </div>
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-10 md:pt-32 md:pb-12 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          <div>
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent/15 border border-accent/50 text-accent text-xs font-extrabold">
+              <span className="w-2 h-2 rounded-full bg-accent" />
+              Free Consultation — no initial fee
+            </span>
+            <h1 className="text-4xl md:text-[44px] font-extrabold font-heading leading-[1.08] tracking-tight mt-4 mb-3">
+              Talk to us about<br />your <span className="text-accent">building</span>
+            </h1>
+            <p className="text-[15px] text-primary-foreground/80 font-semibold leading-relaxed max-w-[46ch]">
+              Plot, floor plan, structure or full building design — first discussion is{" "}
+              <b className="text-white">completely free</b>. Tell us what you want to build,
+              we will guide you on the next step.
+            </p>
 
-          <h1 className="text-4xl md:text-6xl font-extrabold font-heading text-primary-foreground leading-tight mb-6">
-            Get In Touch With <br />
-            <span className="text-accent">Our Engineering Team</span>
-          </h1>
+            <div className="flex items-center gap-4 my-5">
+              <span className="text-4xl font-extrabold text-accent leading-none">10+</span>
+              <span className="text-xs font-bold text-primary-foreground/75 leading-relaxed border-l border-white/20 pl-4">
+                Years of practical work experience<br />in building design &amp; construction
+              </span>
+            </div>
 
-          <p className="text-base md:text-xl text-primary-foreground/80 max-w-3xl mx-auto leading-relaxed mb-10">
-            Whether you need a complete architectural drawing, plan preparation and submission support, or on-site concrete casting supervision — we are ready to guide your project.
-          </p>
-
-          {/* Quick Metrics */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-            {[
-              { val: "01778-506500", label: "WhatsApp", sub: "Send Project Details" },
-              { val: "01631-186218", label: "Phone", sub: "Call to Discuss" },
-              { val: "Dhaka", label: "Service Area", sub: "Bangladesh" },
-              { val: "Free", label: "First Consultation", sub: "No Initial Fee" },
-            ].map((stat, i) => (
-              <div
-                key={i}
-                className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/15 text-center"
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-[520px]">
+              <a
+                href="tel:+8801631186218"
+                className="flex items-center gap-3 bg-white text-primary rounded-2xl px-4 py-3.5 hover:-translate-y-0.5 transition-transform"
               >
-                <p className="text-xl md:text-2xl font-extrabold text-accent font-heading">
-                  {stat.val}
-                </p>
-                <p className="text-sm font-bold text-primary-foreground mt-0.5">
-                  {stat.label}
-                </p>
-                <p className="text-xs text-primary-foreground/70">{stat.sub}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Diagonal Bottom Cut */}
-        <div
-          className="absolute bottom-0 w-full h-12 bg-background"
-          style={{ clipPath: "polygon(0 100%, 100% 0, 100% 100%)" }}
-        />
-      </section>
-
-      {/* ─── 4 CHANNELS CARDS ─── */}
-      <section className="py-12 -mt-10 relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Card 1: Direct Hotline */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-4">
-                <Phone className="w-6 h-6 text-accent" />
-              </div>
-              <h3 className="font-bold text-lg text-foreground mb-1">Call</h3>
-              <p className="text-xs text-muted-foreground mb-4">
-                Speak directly with Engr. Md. Hasmot Ali
-              </p>
-              <div className="space-y-1 text-sm font-mono font-semibold text-foreground">
-                <p>+880 1778-506500</p>
-                <p>+880 1631-186218</p>
-              </div>
-            </div>
-            <div className="pt-5 mt-4 border-t border-border">
-              <a href="tel:+8801778506500" className="w-full block">
-                <Button size="sm" className="w-full font-bold">
-                  <Phone className="w-4 h-4 mr-1.5" /> Call Now
-                </Button>
+                <span className="w-10 h-10 rounded-xl bg-primary/10 grid place-items-center shrink-0">
+                  <Phone className="w-5 h-5" />
+                </span>
+                <span>
+                  <small className="block text-[11px] font-extrabold uppercase tracking-widest opacity-80">Call us</small>
+                  <b className="font-mono text-base">01631-186218</b>
+                </span>
               </a>
-            </div>
-          </div>
-
-          {/* Card 2: WhatsApp */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 mb-4">
-                <MessageCircle className="w-6 h-6 text-emerald-600" />
-              </div>
-              <h3 className="font-bold text-lg text-foreground mb-1">WhatsApp</h3>
-              <p className="text-xs text-muted-foreground mb-4">
-                Send sketches, land details or inquiries
-              </p>
-              <p className="text-sm font-mono font-semibold text-emerald-600">
-                +880 1778-506500
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">Send sketches and project details</p>
-            </div>
-            <div className="pt-5 mt-4 border-t border-border">
               <a
                 href={`https://wa.me/8801778506500?text=${encodeURIComponent(
-                  "আসসালামুয়ালাইকুম ইঞ্জিনিয়ার মোঃ হাসমত আলী সাহেব, আমি আপনার ওয়েবসাইটের কন্টাক্ট পেজ থেকে যোগাযোগ করছি। আমার জমির ড্রয়িং ও প্ল্যান নিয়ে আলোচনা করতে চাই।"
+                  "আসসালামু আলাইকুম, আমি ওয়েবসাইট থেকে যোগাযোগ করছি। আমার জমির ড্রয়িং ও প্ল্যান নিয়ে আলোচনা করতে চাই।"
                 )}`}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full block"
+                className="flex items-center gap-3 bg-[#22b45e] text-white rounded-2xl px-4 py-3.5 shadow-lg shadow-emerald-600/30 hover:-translate-y-0.5 transition-transform"
               >
-                <Button size="sm" className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold">
-                  <MessageCircle className="w-4 h-4 mr-1.5" /> Chat on WhatsApp
-                </Button>
+                <span className="w-10 h-10 rounded-xl bg-white/20 grid place-items-center shrink-0">
+                  <MessageCircle className="w-5 h-5" />
+                </span>
+                <span>
+                  <small className="block text-[11px] font-extrabold uppercase tracking-widest opacity-90">WhatsApp</small>
+                  <b className="font-mono text-base">01778-506500</b>
+                </span>
               </a>
             </div>
+            <p className="mt-3.5 text-xs font-bold text-primary-foreground/60">
+              Site visits in <b className="text-primary-foreground/90">Dhaka &amp; nearby areas</b>, by agreement.
+            </p>
           </div>
 
-          {/* Card 4: Contact Form */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-600 mb-4">
-                <Globe className="w-6 h-6 text-purple-600" />
-              </div>
-              <h3 className="font-bold text-lg text-foreground mb-1">Contact Form</h3>
-              <p className="text-xs text-muted-foreground mb-4">
-                Send an inquiry through the form below
-              </p>
-              <p className="text-xs font-mono font-semibold text-foreground truncate">
-                hf-engineering.vercel.app/contact
-              </p>
-              <p className="text-xs text-muted-foreground mt-2">
-                Facebook: HF Design &amp; Engineering
-              </p>
-            </div>
-            <div className="pt-5 mt-4 border-t border-border">
-              <Link href="/card" className="w-full block">
-                <Button size="sm" variant="secondary" className="w-full font-bold">
-                  <Contact2 className="w-4 h-4 mr-1.5" /> Engineer Smart Card
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── MAIN 2-COLUMN SECTION: CONTACT + FORM ─── */}
-      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column: Contact (5 cols) */}
-          <div className="lg:col-span-5 space-y-8">
-            <div>
-              <span className="inline-flex items-center gap-2 text-accent font-bold text-xs uppercase tracking-widest mb-3">
-                <span className="h-px w-8 bg-accent" />
-                Contact
-              </span>
-              <h2 className="text-3xl font-bold font-heading text-foreground mb-3">
-                Call or WhatsApp
-              </h2>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                Share your plot size, location and requirements by phone or WhatsApp, or send the form.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-card border border-border shadow-sm space-y-4">
-              <a href="tel:+8801778506500" className="flex items-center gap-3 font-semibold text-foreground hover:text-accent">
-                <Phone className="w-5 h-5 text-accent" /> +880 1778-506500
-              </a>
-              <a href="tel:+8801631186218" className="flex items-center gap-3 font-semibold text-foreground hover:text-accent">
-                <Phone className="w-5 h-5 text-accent" /> +880 1631-186218
-              </a>
-              <a
-                href="https://wa.me/8801778506500"
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-3 font-semibold text-emerald-600 hover:text-emerald-700"
-              >
-                <MessageCircle className="w-5 h-5" /> WhatsApp: 01778-506500
-              </a>
-              <p className="pt-3 border-t border-border text-xs text-muted-foreground">
-                Service area: Dhaka, Bangladesh. Site visit, if needed, is arranged by agreement.
-              </p>
-            </div>
-          </div>
-
-          {/* Right Column: Booking Form (7 cols) */}
-          <div className="lg:col-span-7">
-            <div className="bg-card p-8 md:p-10 rounded-3xl shadow-xl border border-border">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-accent/15 flex items-center justify-center">
-                  <CalendarDays className="w-5 h-5 text-accent" />
-                </div>
-                <div>
-                  <h3 className="text-2xl font-bold font-heading text-foreground">
-                    Book an Engineering Appointment
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    Send your project details. We will call back to discuss the next step.
-                  </p>
-                </div>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label className="text-xs font-bold text-foreground mb-2 block">
-                      Full Name *
-                    </label>
-                    <Input
-                      required
-                      placeholder="e.g. Md. Anisur Rahman"
-                      className="h-12 bg-muted/40"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-foreground mb-2 block">
-                      Phone Number *
-                    </label>
-                    <Input
-                      required
-                      placeholder="017XXXXXXXX"
-                      className="h-12 bg-muted/40 font-mono"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label className="text-xs font-bold text-foreground mb-2 block">
-                      Email Address (Optional)
-                    </label>
-                    <Input
-                      type="email"
-                      placeholder="name@example.com"
-                      className="h-12 bg-muted/40"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-foreground mb-2 block">
-                      Appointment Purpose *
-                    </label>
-                    <select
-                      className="flex h-12 w-full rounded-md border border-input bg-muted/40 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      value={formData.appointmentType}
-                      onChange={(e) =>
-                        setFormData({ ...formData, appointmentType: e.target.value })
-                      }
-                    >
-                      <option value="site-visit">On-site Survey &amp; Land Inspection</option>
-                      <option value="consultation">Drawing Consultation</option>
-                      <option value="plan-passing">Plan Preparation & Submission Support</option>
-                      <option value="soil-test">Soil Test &amp; Foundation Advice</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label className="text-xs font-bold text-foreground mb-2 block">
-                      Preferred Date *
-                    </label>
-                    <Input
-                      type="date"
-                      required
-                      min={minDate}
-                      className="h-12 bg-muted/40"
-                      value={formData.date}
-                      onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-foreground mb-2 block">
-                      Preferred Time Slot *
-                    </label>
-                    <select
-                      required
-                      className="flex h-12 w-full rounded-md border border-input bg-muted/40 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      value={formData.timeSlot}
-                      onChange={(e) => setFormData({ ...formData, timeSlot: e.target.value })}
-                    >
-                      <option value="">Select a time...</option>
-                      <option value="10:00 AM">10:00 AM (Morning)</option>
-                      <option value="11:30 AM">11:30 AM (Late Morning)</option>
-                      <option value="02:30 PM">02:30 PM (Afternoon)</option>
-                      <option value="04:30 PM">04:30 PM (Evening)</option>
-                      <option value="06:30 PM">06:30 PM (Night)</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-bold text-foreground mb-2 block">
-                    Project Location / Plot Address *
-                  </label>
-                  <Input
-                    placeholder="e.g. Savar, Dhaka"
-                    className="h-12 bg-muted/40"
-                    value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-bold text-foreground mb-2 block">
-                    Project Details &amp; Requirements (Optional)
-                  </label>
-                  <textarea
-                    className="flex w-full rounded-md border border-input bg-muted/40 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-h-[110px]"
-                    placeholder="Tell us about your plot size (decimal/katha), how many floors you plan to build, or your current construction stage..."
-                    value={formData.notes}
-                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full h-14 text-base font-bold bg-accent hover:bg-accent/90 text-primary-foreground shadow-lg shadow-accent/20"
-                  disabled={loading}
-                >
-                  {loading ? "Submitting Booking..." : "Confirm Appointment Request"}
-                </Button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── EMERGENCY CONCRETE CASTING BANNER ─── */}
-      <section className="py-14 bg-muted/40 border-t border-border">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-card rounded-2xl p-8 border border-border shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center shrink-0">
-                <HardHat className="w-7 h-7 text-amber-600" />
+          {/* Form card */}
+          <div className="bg-white text-foreground rounded-[20px] p-5 sm:p-6 shadow-2xl shadow-black/40">
+            <h2 className="text-lg font-extrabold tracking-tight">Request a free consultation</h2>
+            <p className="text-[13px] text-muted-foreground font-semibold mt-1 mb-4">
+              Short form — takes under a minute.{" "}
+              <b className="text-emerald-600">First consultation is free.</b>
+            </p>
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className={labelCls} htmlFor="c-name">Your name *</label>
+                <Input id="c-name" required autoComplete="name" placeholder="e.g. Md. Rahim"
+                  className={inputCls} value={formData.name} onChange={set("name")} />
               </div>
               <div>
-                <h4 className="font-bold text-lg text-foreground">
-                  Roof or Foundation Casting Scheduled?
-                </h4>
-                <p className="text-xs md:text-sm text-muted-foreground mt-0.5">
-                  Need an expert engineer on-site to inspect rod spacing, cover blocks, and concrete slump test?
-                </p>
+                <label className={labelCls} htmlFor="c-phone">Mobile number *</label>
+                <Input id="c-phone" required type="tel" inputMode="tel" autoComplete="tel"
+                  placeholder="01XXXXXXXXX" className={`${inputCls} font-mono`}
+                  value={formData.phone} onChange={set("phone")} />
+              </div>
+              <div>
+                <label className={labelCls} htmlFor="c-service">Service needed *</label>
+                <select id="c-service" required value={formData.service} onChange={set("service")}
+                  className="flex h-11 w-full rounded-xl border-[1.5px] border-input bg-[#fbfcfe] px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+                  <option value="">Select a service</option>
+                  {SERVICES.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className={labelCls} htmlFor="c-date">Preferred date *</label>
+                <Input id="c-date" required type="date" min={minDate} className={inputCls}
+                  value={formData.date} onChange={set("date")} />
+              </div>
+              <div>
+                <label className={labelCls} htmlFor="c-time">Preferred time *</label>
+                <select id="c-time" required value={formData.timeSlot} onChange={set("timeSlot")}
+                  className="flex h-11 w-full rounded-xl border-[1.5px] border-input bg-[#fbfcfe] px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+                  <option value="">Select a time…</option>
+                  <option value="10:00 AM">10:00 AM (Morning)</option>
+                  <option value="11:30 AM">11:30 AM (Late Morning)</option>
+                  <option value="02:30 PM">02:30 PM (Afternoon)</option>
+                  <option value="04:30 PM">04:30 PM (Evening)</option>
+                  <option value="06:30 PM">06:30 PM (Night)</option>
+                </select>
+              </div>
+              <div>
+                <label className={labelCls} htmlFor="c-location">Project location *</label>
+                <Input id="c-location" required placeholder="e.g. Uttara, Dhaka" className={inputCls}
+                  value={formData.location} onChange={set("location")} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className={labelCls} htmlFor="c-email">
+                  Email <span className="text-muted-foreground font-bold">(optional)</span>
+                </label>
+                <Input id="c-email" type="email" autoComplete="email" placeholder="name@example.com"
+                  className={inputCls} value={formData.email} onChange={set("email")} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className={labelCls} htmlFor="c-notes">
+                  Short message <span className="text-muted-foreground font-bold">(plot size / floors)</span>
+                </label>
+                <textarea id="c-notes" rows={2}
+                  placeholder="e.g. 3 katha plot, want G+5 building design"
+                  className="flex w-full rounded-xl border-[1.5px] border-input bg-[#fbfcfe] px-3 py-2.5 text-sm font-semibold placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 resize-none"
+                  value={formData.notes} onChange={set("notes")} />
+              </div>
+              <Button type="submit" disabled={loading}
+                className="sm:col-span-2 h-12 rounded-xl bg-accent hover:bg-accent/90 text-primary font-extrabold text-[15px] shadow-lg shadow-accent/30 gap-2">
+                {loading ? "Sending…" : <>Request Free Consultation <ArrowRight className="w-4 h-4" /></>}
+              </Button>
+              <p className="sm:col-span-2 text-center text-xs font-bold text-muted-foreground">
+                We will call your mobile to confirm the time.
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── PROCESS + FAQ + FEE ─── */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          {STEPS.map((s) => (
+            <div key={s.n} className="bg-white border border-border rounded-2xl p-4 flex gap-3">
+              <span className="w-9 h-9 shrink-0 rounded-[11px] bg-primary text-accent grid place-items-center font-extrabold">
+                {s.n}
+              </span>
+              <div>
+                <b className="text-sm font-extrabold block">{s.title}</b>
+                <p className="text-xs text-muted-foreground font-semibold leading-relaxed mt-0.5">{s.text}</p>
               </div>
             </div>
-            <div className="flex items-center gap-3 w-full md:w-auto">
-              <a href="tel:+8801778506500" className="flex-1 md:flex-initial">
-                <Button className="w-full font-bold bg-accent hover:bg-accent/90 text-primary-foreground">
-                  <Phone className="w-4 h-4 mr-2" /> Call
-                </Button>
-              </a>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_.75fr] gap-3.5 mt-3.5 items-start">
+          <div className="bg-white border border-border rounded-2xl overflow-hidden">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-primary px-5 pt-4 pb-1">
+              Common questions
+            </h3>
+            {FAQS.map((f, i) => (
+              <div key={f.q} className={i > 0 ? "border-t border-border" : ""}>
+                <button
+                  type="button"
+                  aria-expanded={openFaq === i}
+                  onClick={() => setOpenFaq(openFaq === i ? -1 : i)}
+                  className="w-full flex items-center gap-2 text-left px-5 py-3.5 text-sm font-extrabold"
+                >
+                  {f.q}
+                  <ChevronDown
+                    className={`w-4 h-4 ml-auto shrink-0 text-muted-foreground transition-transform ${openFaq === i ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {openFaq === i && (
+                  <p className="px-5 pb-4 text-[13px] text-muted-foreground font-semibold leading-relaxed">{f.a}</p>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground p-5">
+            <div
+              className="absolute inset-0 opacity-[0.12] pointer-events-none [mask-image:linear-gradient(120deg,#000,transparent_80%)]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(rgba(140,175,230,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(140,175,230,.5) 1px, transparent 1px)",
+                backgroundSize: "26px 26px",
+              }}
+            />
+            <div className="relative">
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-accent">Fee</h3>
+              <p className="mt-2 text-sm font-semibold leading-relaxed text-primary-foreground/85">
+                <b className="text-white">Contractual</b> — fixed quotation before work,
+                no hidden charges, advance before work.
+              </p>
+              <div className="mt-4 pt-4 border-t border-white/15 flex items-center gap-3">
+                <HardHat className="w-6 h-6 text-accent shrink-0" />
+                <p className="text-xs font-semibold text-primary-foreground/80 leading-relaxed">
+                  Roof or foundation casting scheduled?{" "}
+                  <a href="tel:+8801778506500" className="text-accent font-extrabold hover:underline">
+                    Call 01778-506500
+                  </a>
+                </p>
+              </div>
+              <Link href="/book-appointment" className="inline-block mt-4 text-xs font-extrabold text-accent hover:underline">
+                Book an appointment with date &amp; time →
+              </Link>
             </div>
           </div>
         </div>
@@ -446,26 +344,25 @@ export default function ContactPage() {
       {/* ─── SUCCESS MODAL ─── */}
       {showSuccess && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
-          <div className="bg-card rounded-3xl shadow-2xl p-8 md:p-10 max-w-md w-full text-center border border-border animate-in fade-in zoom-in duration-300 relative">
+          <div className="bg-card rounded-3xl shadow-2xl p-8 max-w-md w-full text-center border border-border relative">
             <button
               onClick={() => setShowSuccess(false)}
+              aria-label="Close"
               className="absolute top-4 right-4 p-2 rounded-full hover:bg-muted transition-colors"
             >
               <X className="w-5 h-5 text-muted-foreground" />
             </button>
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle2 className="w-10 h-10 text-green-600" />
+            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-5">
+              <CheckCircle2 className="w-8 h-8 text-emerald-600" />
             </div>
-            <h2 className="text-2xl font-bold font-heading mb-2">Appointment Request Received!</h2>
-            <p className="text-muted-foreground mb-3 text-sm">
-              আপনার অ্যাপয়েন্টমেন্ট সফলভাবে গ্রহণ করা হয়েছে।
-            </p>
-            <p className="text-muted-foreground text-xs mb-8 leading-relaxed">
-              আমাদের ইঞ্জিনিয়ার টিম শীঘ্রই আপনার নম্বরে কল করে সময় ও লোকেশন নিশ্চিত করবে।
+            <h2 className="text-xl font-extrabold font-heading mb-2">Request received</h2>
+            <p className="text-muted-foreground text-sm leading-relaxed mb-6">
+              আপনার অনুরোধ সফলভাবে গ্রহণ করা হয়েছে। আমরা আপনার মোবাইল নম্বরে কল করে
+              ফ্রি পরামর্শের সময় নিশ্চিত করব।
             </p>
             <Button
               onClick={() => setShowSuccess(false)}
-              className="w-full h-12 bg-accent hover:bg-accent/90 text-primary-foreground font-bold"
+              className="w-full h-11 bg-accent hover:bg-accent/90 text-primary font-extrabold"
             >
               ঠিক আছে
             </Button>

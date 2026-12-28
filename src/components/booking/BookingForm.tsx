@@ -192,7 +192,7 @@ export default function BookingForm() {
   };
 
   return (
-    <div className="bg-card text-card-foreground shadow-xl rounded-3xl p-6 sm:p-9 border border-border transition-all">
+    <div className="bg-card text-card-foreground shadow-xl rounded-2xl p-5 sm:p-7 border border-border transition-all">
       {/* ─── SUCCESS SCREEN ─── */}
       {success ? (
         <div className="py-6 text-center animate-in fade-in zoom-in-95 duration-400">
@@ -209,8 +209,7 @@ export default function BookingForm() {
           </h3>
 
           <p className="text-muted-foreground text-sm sm:text-base max-w-lg mx-auto mb-8 leading-relaxed">
-            আপনার অ্যাপয়েন্টমেন্টের অনুরোধটি আমাদের ইঞ্জিনিয়ারিং টিমের কাছে পৌঁছেছে। আমাদের প্রধান ইঞ্জিনিয়ার
-            জনাব মোঃ হাসমত আলী অথবা প্রতিনিধি আপনার ফোনে কল করে সময়টি নিশ্চিত করবেন।
+            আপনার অ্যাপয়েন্টমেন্টের অনুরোধটি আমাদের ইঞ্জিনিয়ারিং টিমের কাছে পৌঁছেছে। আমরা আপনার ফোনে কল করে সময়টি নিশ্চিত করবেন।
           </p>
 
           {/* Appointment Summary Box */}
@@ -272,7 +271,7 @@ export default function BookingForm() {
         /* ─── MULTI-STEP BOOKING FORM ─── */
         <div>
           {/* Form Header */}
-          <div className="mb-8">
+          <div className="mb-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-accent flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -315,9 +314,9 @@ export default function BookingForm() {
                       <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3">
                         <Building2 className="w-4 h-4" />
                       </div>
-                      <p className="text-sm font-bold text-foreground">অফিস কনসালটেশন</p>
+                      <p className="text-sm font-bold text-foreground">ফোন / WhatsApp পরামর্শ</p>
                       <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                        সাভার রেডিও কলোনি অফিসে বসে ড্রয়িং ও বাজেট আলোচনা।
+                        ফোন বা WhatsApp-এ ড্রয়িং ও বাজেট আলোচনা।
                       </p>
                     </div>
                     <span className="mt-3 inline-block text-[11px] font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-md self-start">
@@ -418,7 +417,7 @@ export default function BookingForm() {
                   <Input
                     id="location"
                     type="text"
-                    placeholder="e.g. রেডিও কলোনি, সাভার / আশুলিয়া"
+                    placeholder="e.g. সাভার / আশুলিয়া, ঢাকা"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     className="h-12 rounded-xl bg-background border-border"

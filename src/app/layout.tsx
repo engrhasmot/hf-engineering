@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     "3D design",
     "construction",
     "3D rendering",
-    "RAJUK plan approval",
+    "plan submission support",
     "plan approval Bangladesh",
     "structural design Bangladesh",
     "cost estimator",

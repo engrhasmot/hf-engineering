@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
 
     if (projectId && projectId !== "all") {
       if (projectId === "general-office") {
-        filter.$or = [{ projectId: null }, { projectId: { $exists: false } }, { projectName: "General / Office Overhead" }];
+        filter.$or = [{ projectId: null }, { projectId: { $exists: false } }, { projectName: "General Overhead" }];
       } else if (mongoose.Types.ObjectId.isValid(projectId)) {
         filter.projectId = new mongoose.Types.ObjectId(projectId);
       }
@@ -126,7 +126,7 @@ export async function GET(req: NextRequest) {
     const projectCostMap: Record<string, { totalCost: number; count: number; name: string }> = {};
     allExpenses.forEach((e: any) => {
       const pid = e.projectId ? e.projectId.toString() : "general-office";
-      const pName = e.projectName || (pid === "general-office" ? "General / Office Overhead" : "Unknown Project");
+      const pName = e.projectName || (pid === "general-office" ? "General Overhead" : "Unknown Project");
       if (!projectCostMap[pid]) {
         projectCostMap[pid] = { totalCost: 0, count: 0, name: pName };
       }
@@ -176,13 +176,13 @@ export async function GET(req: NextRequest) {
     });
 
     // General Office Ledger entry
-    const officeCost = projectCostMap["general-office"] || { totalCost: 0, count: 0, name: "General / Office Overhead" };
+    const officeCost = projectCostMap["general-office"] || { totalCost: 0, count: 0, name: "General Overhead" };
     const officeFund = projectFundMap["general-office"] || 0;
     projectLedger.unshift({
       projectId: "general-office",
-      title: "General / Office Overhead",
+      title: "General Overhead",
       category: "Office / Administration",
-      location: "Head Office",
+      location: "General",
       totalCost: officeCost.totalCost,
       expenseCount: officeCost.count,
       collectedRevenue: 0,
@@ -196,7 +196,7 @@ export async function GET(req: NextRequest) {
     const currentFunds = allFunds.filter((f: any) => {
       if (projectId && projectId !== "all") {
         if (projectId === "general-office") {
-          return !f.projectId || f.projectName === "General / Office Overhead";
+          return !f.projectId || f.projectName === "General Overhead";
         }
         return f.projectId?.toString() === projectId;
       }
@@ -248,7 +248,7 @@ export async function POST(req: NextRequest) {
         if (!item.title || !item.amount || isNaN(Number(item.amount))) continue;
 
         let resolvedProjectId = null;
-        let resolvedProjectName = item.projectName || "General / Office Overhead";
+        let resolvedProjectName = item.projectName || "General Overhead";
 
         if (item.projectId && item.projectId !== "general-office" && mongoose.Types.ObjectId.isValid(item.projectId)) {
           resolvedProjectId = new mongoose.Types.ObjectId(item.projectId);
@@ -312,7 +312,7 @@ export async function POST(req: NextRequest) {
     }
 
     let resolvedProjectId = null;
-    let resolvedProjectName = projectName || "General / Office Overhead";
+    let resolvedProjectName = projectName || "General Overhead";
 
     if (projectId && projectId !== "general-office" && mongoose.Types.ObjectId.isValid(projectId)) {
       resolvedProjectId = new mongoose.Types.ObjectId(projectId);
@@ -387,7 +387,7 @@ export async function PUT(req: NextRequest) {
     }
 
     let resolvedProjectId = null;
-    let resolvedProjectName = projectName || "General / Office Overhead";
+    let resolvedProjectName = projectName || "General Overhead";
 
     if (projectId && projectId !== "general-office" && mongoose.Types.ObjectId.isValid(projectId)) {
       resolvedProjectId = new mongoose.Types.ObjectId(projectId);
@@ -462,10 +462,10 @@ export async function DELETE(req: NextRequest) {
             $or: [
               { projectId: null },
               { projectId: { $exists: false } },
-              { projectName: "General / Office Overhead" },
+              { projectName: "General Overhead" },
             ],
           };
-          targetDesc = "General / Office Overhead expenses";
+          targetDesc = "General Overhead expenses";
         } else if (mongoose.Types.ObjectId.isValid(projectId)) {
           query = { projectId: new mongoose.Types.ObjectId(projectId) };
           targetDesc = `Expenses for Project ID: ${projectId}`;

@@ -153,7 +153,7 @@ export default function AdminExpensesPage() {
   const initialBalanceFormState = {
     title: "",
     projectId: "general-office",
-    projectName: "General / Office Overhead",
+    projectName: "General Overhead",
     amount: "",
     date: new Date().toISOString().split("T")[0],
     source: "owner-equity",
@@ -176,7 +176,7 @@ export default function AdminExpensesPage() {
   const initialSingleFormState = {
     title: "",
     projectId: "general-office",
-    projectName: "General / Office Overhead",
+    projectName: "General Overhead",
     category: "civil-materials",
     subCategory: "",
     customSubCategory: "",
@@ -230,7 +230,7 @@ export default function AdminExpensesPage() {
   const activeProjectInfo = useMemo(() => {
     if (projectFilter === "all") return null;
     if (projectFilter === "general-office") {
-      return { id: "general-office", title: "General / Office Overhead", location: "Head Office" };
+      return { id: "general-office", title: "General Overhead", location: "General" };
     }
     const p = projects.find((proj) => proj._id === projectFilter);
     return p ? { id: p._id, title: p.title, location: p.location } : null;
@@ -242,7 +242,7 @@ export default function AdminExpensesPage() {
     const pName =
       pId !== "general-office"
         ? projects.find((p) => p._id === pId)?.title || "Project"
-        : "General / Office Overhead";
+        : "General Overhead";
 
     setBalanceForm({
       ...initialBalanceFormState,
@@ -313,7 +313,7 @@ export default function AdminExpensesPage() {
     setProjectFilter(pId);
     setProjectSelectModalOpen(false);
 
-    let pName = "General / Office Overhead";
+    let pName = "General Overhead";
     if (pId !== "general-office") {
       const p = projects.find((proj) => proj._id === pId);
       if (p) pName = p.title;
@@ -361,7 +361,7 @@ export default function AdminExpensesPage() {
     setFormData({
       title: item.title || "",
       projectId: item.projectId ? item.projectId.toString() : "general-office",
-      projectName: item.projectName || "General / Office Overhead",
+      projectName: item.projectName || "General Overhead",
       category: item.category || "civil-materials",
       subCategory: hasPredefinedSub ? item.subCategory : item.subCategory ? "custom" : "",
       customSubCategory: hasPredefinedSub ? "" : item.subCategory || "",
@@ -406,7 +406,7 @@ export default function AdminExpensesPage() {
       attachmentUrl: formData.attachmentUrl,
       notes: formData.notes,
       projectId: selectedProj ? selectedProj._id : null,
-      projectName: selectedProj ? selectedProj.title : "General / Office Overhead",
+      projectName: selectedProj ? selectedProj.title : "General Overhead",
     };
 
     setSubmittingSingle(true);
@@ -492,7 +492,7 @@ export default function AdminExpensesPage() {
     const currentPName =
       currentPId !== "general-office"
         ? projects.find((p) => p._id === currentPId)?.title || "Project"
-        : "General / Office Overhead";
+        : "General Overhead";
 
     setExcelRows((prev) => {
       const newRows: ExcelRow[] = [];
@@ -525,7 +525,7 @@ export default function AdminExpensesPage() {
           return {
             ...r,
             projectId: value,
-            projectName: p ? p.title : "General / Office Overhead",
+            projectName: p ? p.title : "General Overhead",
           };
         }
         if (field === "category") {
@@ -560,7 +560,7 @@ export default function AdminExpensesPage() {
         const pName =
           pId !== "general-office"
             ? projects.find((p) => p._id === pId)?.title || "Project"
-            : "General / Office Overhead";
+            : "General Overhead";
         return [
           {
             id: Math.random().toString(36).substring(2, 9),
@@ -630,7 +630,7 @@ export default function AdminExpensesPage() {
       "Notes",
     ];
 
-    const currentPName = activeProjectInfo?.title || projects[0]?.title || "General / Office Overhead";
+    const currentPName = activeProjectInfo?.title || projects[0]?.title || "General Overhead";
 
     const sampleRows = [
       [
@@ -659,7 +659,7 @@ export default function AdminExpensesPage() {
       ],
       [
         "2026-09-22",
-        "General / Office Overhead",
+        "General Overhead",
         "sanitary-materials",
         "cpvc-ppr-pipes",
         "PPR Pipes 1 inch 10 Pcs",
@@ -731,7 +731,7 @@ export default function AdminExpensesPage() {
           if (!titleVal && !amountVal) continue;
 
           let matchedProjId = projectFilter !== "all" ? projectFilter : "general-office";
-          let matchedProjName = activeProjectInfo?.title || projVal || "General / Office Overhead";
+          let matchedProjName = activeProjectInfo?.title || projVal || "General Overhead";
 
           const found = projects.find(
             (p) => p.title.toLowerCase().trim() === (projVal || "").toLowerCase().trim()
@@ -876,7 +876,7 @@ export default function AdminExpensesPage() {
               {projectFilter === "all"
                 ? "All Projects & General Office"
                 : projectFilter === "general-office"
-                ? "General / Office Overhead"
+                ? "General Overhead"
                 : projects.find((p) => p._id === projectFilter)?.title || "Project Expenses"}
             </p>
             <p className="text-slate-500 font-medium">
@@ -919,7 +919,7 @@ export default function AdminExpensesPage() {
               }}
             >
               <option value="all">🌐 All Projects & Office</option>
-              <option value="general-office">🏢 General / Office Overhead</option>
+              <option value="general-office">🏢 General Overhead</option>
               <optgroup label="Active Projects">
                 {projects.map((p) => (
                   <option key={p._id} value={p._id}>
@@ -1257,7 +1257,7 @@ export default function AdminExpensesPage() {
                   Active Project Auto-Filled For All Rows:
                 </span>
                 <h4 className="text-base font-black text-foreground flex items-center gap-2">
-                  {activeProjectInfo?.title || "General / Office Overhead"}
+                  {activeProjectInfo?.title || "General Overhead"}
                   {activeProjectInfo?.location && (
                     <Badge variant="outline" className="text-xs font-normal">
                       📍 {activeProjectInfo.location}
@@ -1593,7 +1593,7 @@ export default function AdminExpensesPage() {
                   Active Project Auto-Selected:
                 </span>
                 <h4 className="text-base font-black text-foreground flex items-center gap-2">
-                  {formData.projectName || activeProjectInfo?.title || "General / Office Overhead"}
+                  {formData.projectName || activeProjectInfo?.title || "General Overhead"}
                   {activeProjectInfo?.location && (
                     <Badge variant="outline" className="text-xs font-normal">
                       📍 {activeProjectInfo.location}
@@ -1665,11 +1665,11 @@ export default function AdminExpensesPage() {
                           setFormData((prev) => ({
                             ...prev,
                             projectId: pId,
-                            projectName: p ? p.title : "General / Office Overhead",
+                            projectName: p ? p.title : "General Overhead",
                           }));
                         }}
                       >
-                        <option value="general-office">🏢 General / Office Overhead</option>
+                        <option value="general-office">🏢 General Overhead</option>
                         <optgroup label="Active Projects">
                           {projects.map((p) => (
                             <option key={p._id} value={p._id}>
@@ -2338,11 +2338,11 @@ export default function AdminExpensesPage() {
                   setBalanceForm((prev) => ({
                     ...prev,
                     projectId: pId,
-                    projectName: p ? p.title : "General / Office Overhead",
+                    projectName: p ? p.title : "General Overhead",
                   }));
                 }}
               >
-                <option value="general-office">🏢 General / Office Overhead</option>
+                <option value="general-office">🏢 General Overhead</option>
                 <optgroup label="Active Projects">
                   {projects.map((p) => (
                     <option key={p._id} value={p._id}>
@@ -2505,7 +2505,7 @@ export default function AdminExpensesPage() {
                   <Building2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-foreground">🏢 General / Office Overhead</h4>
+                  <h4 className="text-sm font-bold text-foreground">🏢 General Overhead</h4>
                   <p className="text-[11px] text-muted-foreground">অফিস ইউটিলিটি, সাধারণ বেতন ও বিবিধ খরচ</p>
                 </div>
               </div>

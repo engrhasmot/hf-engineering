@@ -80,7 +80,7 @@ export default function ContactPage() {
     <div className="w-full min-h-screen bg-background">
       <SEOHead
         title="Contact Us"
-        description="Connect with Engr. Md. Hasmot Ali's engineering team in Savar, Dhaka. Book site visits, plan consultations, or call our direct hotline."
+        description="Contact Engr. Md. Hasmot Ali by phone, WhatsApp or contact form."
       />
 
       {/* ─── HERO SECTION ─── */}
@@ -98,7 +98,7 @@ export default function ContactPage() {
         <div className="relative z-10 max-w-5xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/30 text-accent text-xs md:text-sm font-semibold mb-6">
             <Sparkles className="w-4 h-4" />
-            Direct Engineering Hotline & Office Consultation
+            Phone · WhatsApp · Contact Form
           </div>
 
           <h1 className="text-4xl md:text-6xl font-extrabold font-heading text-primary-foreground leading-tight mb-6">
@@ -107,15 +107,15 @@ export default function ContactPage() {
           </h1>
 
           <p className="text-base md:text-xl text-primary-foreground/80 max-w-3xl mx-auto leading-relaxed mb-10">
-            Whether you need a complete architectural drawing, RAJUK/Municipal plan approval, or on-site concrete casting supervision — we are ready to guide your project.
+            Whether you need a complete architectural drawing, plan preparation and submission support, or on-site concrete casting supervision — we are ready to guide your project.
           </p>
 
           {/* Quick Metrics */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
             {[
-              { val: "Instant", label: "WhatsApp Support", sub: "Quick Project Guidance" },
-              { val: "Savar", label: "Head Office", sub: "Radio Colony, Dhaka" },
-              { val: "Sat – Thu", label: "Visiting Hours", sub: "9:00 AM – 8:00 PM" },
+              { val: "01778-506500", label: "WhatsApp", sub: "Send Project Details" },
+              { val: "01631-186218", label: "Phone", sub: "Call to Discuss" },
+              { val: "Dhaka", label: "Service Area", sub: "Bangladesh" },
               { val: "Free", label: "First Consultation", sub: "No Initial Fee" },
             ].map((stat, i) => (
               <div
@@ -143,14 +143,14 @@ export default function ContactPage() {
 
       {/* ─── 4 CHANNELS CARDS ─── */}
       <section className="py-12 -mt-10 relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Card 1: Direct Hotline */}
           <div className="bg-card rounded-2xl p-6 border border-border shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
             <div>
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-4">
                 <Phone className="w-6 h-6 text-accent" />
               </div>
-              <h3 className="font-bold text-lg text-foreground mb-1">Direct Call Hotline</h3>
+              <h3 className="font-bold text-lg text-foreground mb-1">Call</h3>
               <p className="text-xs text-muted-foreground mb-4">
                 Speak directly with Engr. Md. Hasmot Ali
               </p>
@@ -168,20 +168,20 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Card 2: Instant WhatsApp */}
+          {/* Card 2: WhatsApp */}
           <div className="bg-card rounded-2xl p-6 border border-border shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
             <div>
               <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 mb-4">
                 <MessageCircle className="w-6 h-6 text-emerald-600" />
               </div>
-              <h3 className="font-bold text-lg text-foreground mb-1">Instant WhatsApp</h3>
+              <h3 className="font-bold text-lg text-foreground mb-1">WhatsApp</h3>
               <p className="text-xs text-muted-foreground mb-4">
                 Send sketches, land details or inquiries
               </p>
               <p className="text-sm font-mono font-semibold text-emerald-600">
                 +880 1778-506500
               </p>
-              <p className="text-xs text-muted-foreground mt-1">Available 7 days a week</p>
+              <p className="text-xs text-muted-foreground mt-1">Send sketches and project details</p>
             </div>
             <div className="pt-5 mt-4 border-t border-border">
               <a
@@ -199,51 +199,15 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Card 3: Office Address & Hours */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-600 mb-4">
-                <Clock className="w-6 h-6 text-blue-600" />
-              </div>
-              <h3 className="font-bold text-lg text-foreground mb-1">Office Hours</h3>
-              <p className="text-xs text-muted-foreground mb-3">
-                Visit our design studio in Savar
-              </p>
-              <div className="text-xs text-muted-foreground space-y-1.5">
-                <p>
-                  <strong className="text-foreground">Sat – Thu:</strong> 9:00 AM – 8:00 PM
-                </p>
-                <p>
-                  <strong className="text-foreground">Friday:</strong> By Appointment
-                </p>
-                <p className="text-[11px] text-accent font-semibold pt-1">
-                  Near Savar Radio Colony Bus Stand
-                </p>
-              </div>
-            </div>
-            <div className="pt-5 mt-4 border-t border-border">
-              <a
-                href="https://maps.app.goo.gl/wdBzkKfqCw4Kbggs7"
-                target="_blank"
-                rel="noreferrer"
-                className="w-full block"
-              >
-                <Button size="sm" variant="outline" className="w-full font-bold">
-                  <Navigation className="w-4 h-4 mr-1.5" /> Get Directions
-                </Button>
-              </a>
-            </div>
-          </div>
-
-          {/* Card 4: Online Contact & Social */}
+          {/* Card 4: Contact Form */}
           <div className="bg-card rounded-2xl p-6 border border-border shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
             <div>
               <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-600 mb-4">
                 <Globe className="w-6 h-6 text-purple-600" />
               </div>
-              <h3 className="font-bold text-lg text-foreground mb-1">Online Contact & Social</h3>
+              <h3 className="font-bold text-lg text-foreground mb-1">Contact Form</h3>
               <p className="text-xs text-muted-foreground mb-4">
-                Send inquiries through our contact form or WhatsApp
+                Send an inquiry through the form below
               </p>
               <p className="text-xs font-mono font-semibold text-foreground truncate">
                 hf-engineering.vercel.app/contact
@@ -263,82 +227,42 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* ─── MAIN 2-COLUMN SECTION: OFFICE INFO + BOOKING FORM ─── */}
+      {/* ─── MAIN 2-COLUMN SECTION: CONTACT + FORM ─── */}
       <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column: Office Details & Map (5 cols) */}
+          {/* Left Column: Contact (5 cols) */}
           <div className="lg:col-span-5 space-y-8">
             <div>
               <span className="inline-flex items-center gap-2 text-accent font-bold text-xs uppercase tracking-widest mb-3">
                 <span className="h-px w-8 bg-accent" />
-                Office Presence
+                Contact
               </span>
               <h2 className="text-3xl font-bold font-heading text-foreground mb-3">
-                Visit Our Design Studio
+                Call or WhatsApp
               </h2>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                We warmly welcome you to visit our office with your land deed, mutation khatian, and rough sketches. Our engineers will sit down with you over tea to review feasibility.
+                Share your plot size, location and requirements by phone or WhatsApp, or send the form.
               </p>
             </div>
 
-            {/* Address Banner */}
             <div className="p-6 rounded-2xl bg-card border border-border shadow-sm space-y-4">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-accent/15 flex items-center justify-center shrink-0 mt-0.5">
-                  <MapPin className="w-5 h-5 text-accent" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-foreground text-base">Head Office Address</h4>
-                  <p className="text-sm text-foreground font-medium mt-1">
-                    আয়শা মঞ্জিল, বাড়ি ১৪/০৫, ওয়ার্ড নং ১
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    নয়াবাড়ি, সাভার রেডিও কলোনি, ঢাকা
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1 font-mono">
-                    Aysha Monjil, House 14/05, Noyabari, Savar Radio Colony, Dhaka
-                  </p>
-                </div>
-              </div>
-
-              {/* Landmark Guidance */}
-              <div className="pt-4 border-t border-border text-xs text-muted-foreground space-y-2">
-                <div className="flex items-center gap-2">
-                  <Navigation className="w-4 h-4 text-accent shrink-0" />
-                  <span>
-                    <strong>Landmark:</strong> সাভার রেডিও কলোনি বাসস্ট্যান্ড থেকে পূর্বে মাত্র ২ মিনিটের দূরত্ব।
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
-                  <span>
-                    <strong>Service Area:</strong> সাভার, আশুলিয়া, ধামরাই, ঢাকা সিটি ও গাজীপুর।
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Google Maps Embed */}
-            <div className="h-80 rounded-2xl overflow-hidden shadow-md border border-border relative group">
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3650.8!2d90.2624181!3d23.8609885!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755e92add9847fd%3A0xdc7dc2fa86128021!2sAyasha%20Manzil!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen={true}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="transition-all duration-300 group-hover:scale-102"
-              />
-              <a
-                href="https://maps.app.goo.gl/wdBzkKfqCw4Kbggs7"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="absolute bottom-3 right-3 bg-primary text-primary-foreground px-4 py-2 rounded-xl text-xs font-bold shadow-lg hover:bg-primary/90 transition-colors flex items-center gap-1.5"
-              >
-                <MapPin className="w-3.5 h-3.5 text-accent" />
-                Open Google Maps <ExternalLink className="w-3 h-3 ml-1" />
+              <a href="tel:+8801778506500" className="flex items-center gap-3 font-semibold text-foreground hover:text-accent">
+                <Phone className="w-5 h-5 text-accent" /> +880 1778-506500
               </a>
+              <a href="tel:+8801631186218" className="flex items-center gap-3 font-semibold text-foreground hover:text-accent">
+                <Phone className="w-5 h-5 text-accent" /> +880 1631-186218
+              </a>
+              <a
+                href="https://wa.me/8801778506500"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-3 font-semibold text-emerald-600 hover:text-emerald-700"
+              >
+                <MessageCircle className="w-5 h-5" /> WhatsApp: 01778-506500
+              </a>
+              <p className="pt-3 border-t border-border text-xs text-muted-foreground">
+                Service area: Dhaka, Bangladesh. Site visit, if needed, is arranged by agreement.
+              </p>
             </div>
           </div>
 
@@ -354,7 +278,7 @@ export default function ContactPage() {
                     Book an Engineering Appointment
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    Reserve an office meeting or request an engineer visit to your construction site.
+                    Send your project details. We will call back to discuss the next step.
                   </p>
                 </div>
               </div>
@@ -412,8 +336,8 @@ export default function ContactPage() {
                       }
                     >
                       <option value="site-visit">On-site Survey &amp; Land Inspection</option>
-                      <option value="consultation">Office Blueprint Consultation</option>
-                      <option value="plan-passing">RAJUK / Municipal Plan Passing</option>
+                      <option value="consultation">Drawing Consultation</option>
+                      <option value="plan-passing">Plan Preparation & Submission Support</option>
                       <option value="soil-test">Soil Test &amp; Foundation Advice</option>
                     </select>
                   </div>
@@ -458,7 +382,7 @@ export default function ContactPage() {
                     Project Location / Plot Address *
                   </label>
                   <Input
-                    placeholder="e.g. Noyabari, Savar / Zirabo, Ashulia"
+                    placeholder="e.g. Savar, Dhaka"
                     className="h-12 bg-muted/40"
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
@@ -511,7 +435,7 @@ export default function ContactPage() {
             <div className="flex items-center gap-3 w-full md:w-auto">
               <a href="tel:+8801778506500" className="flex-1 md:flex-initial">
                 <Button className="w-full font-bold bg-accent hover:bg-accent/90 text-primary-foreground">
-                  <Phone className="w-4 h-4 mr-2" /> Urgent Site Hotline
+                  <Phone className="w-4 h-4 mr-2" /> Call
                 </Button>
               </a>
             </div>

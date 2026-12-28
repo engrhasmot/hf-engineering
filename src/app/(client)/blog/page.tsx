@@ -176,12 +176,24 @@ export default function BlogPage() {
               <div>
                 {/* Cover Image */}
                 <Link href={`/blog/${blog.slug}`} className="block relative aspect-[16/10] overflow-hidden bg-muted">
-                  <Image
-                    src={blog.coverImage?.url || "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?q=80&w=1200&auto=format&fit=crop"}
-                    alt={blog.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                  {blog.coverImage?.url ? (
+                    <Image
+                      src={blog.coverImage.url}
+                      alt={blog.title}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-primary"
+                      style={{
+                        backgroundImage:
+                          "linear-gradient(rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.14) 1px, transparent 1px)",
+                        backgroundSize: "32px 32px",
+                      }}
+                    />
+                  )}
                   <div className="absolute top-3 left-3">
                     <Badge className="bg-primary/90 text-primary-foreground backdrop-blur-sm text-[11px] font-semibold border-none">
                       {blog.category}

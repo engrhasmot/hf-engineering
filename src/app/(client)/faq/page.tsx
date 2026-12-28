@@ -184,7 +184,7 @@ const DEFAULT_FAQS = [
     questionEn: "What is the approximate building construction cost per sq ft in Savar/Dhaka?",
     answer:
       "মালামালের বর্তমান বাজারদর অনুযায়ী স্ট্যান্ডার্ড কোয়ালিটির আরসিসি ফ্রেম ভবনে ফিনিশিংসহ প্রতি বর্গফুটে আনুমানিক ১,৯০০ থেকে ২,৩০০ টাকা খরচ হয়। প্রিমিয়াম ফিনিশিং বা লিফটসহ বহুতল ভবনে ২,৬০০ থেকে ৩,২০০+ টাকা হতে পারে।\n\n" +
-      "আমাদের ওয়েবসাইটের 'Cost Estimator' টুলটি ব্যবহার করে অথবা আপনার জমির মাপ নিয়ে অফিসে এসে সম্পূর্ণ বিনামূল্যে বিস্তারিত খরচের প্রাথমিক হিসাব নিতে পারেন।",
+      "আমাদের ওয়েবসাইটের 'Cost Estimator' টুলটি ব্যবহার করে অথবা জমির মাপ WhatsApp-এ পাঠিয়ে প্রাথমিক খরচের ধারণা নিতে পারেন।",
     tags: ["স্কয়ার ফুট", "খরচ", "বাজেট", "সাভার"],
   },
   {
@@ -194,8 +194,8 @@ const DEFAULT_FAQS = [
     question: "এইচএফ ইঞ্জিনিয়ারিংয়ের ডিজাইন ও ড্রয়িং ফি কীভাবে নির্ধারণ করা হয়?",
     questionEn: "How are your architectural and structural design fees calculated?",
     answer:
-      "আমাদের ডিজাইন ফি ভবনের মোট আয়তন (Total Square Feet), তলার সংখ্যা এবং প্রয়োজনীয় সেবার পরিধির ওপর নির্ভর করে অত্যন্ত সাশ্রয়ী ও প্রতিযোগিতামূলক হারে নির্ধারিত হয়।\n\n" +
-      "আমরা লিখিত অ্যাগ্রিমেন্টের মাধ্যমে ফিক্সড কোটেশন প্রদান করি। কোনো গোপন চার্জ বা অনাকাঙ্ক্ষিত বাড়তি খরচ নেই।",
+      "সব সার্ভিস ফি চুক্তিভিত্তিক (contractual)। ভবনের মোট আয়তন, তলার সংখ্যা এবং প্রয়োজনীয় সেবার পরিধি ঠিক হওয়ার পর ফি নির্ধারণ করা হয়।\n\n" +
+      "কাজ শুরুর আগে লিখিত অ্যাগ্রিমেন্টে ফিক্সড কোটেশন দেওয়া হয়। কোনো গোপন চার্জ নেই।",
     tags: ["ফি", "রেট", "কোটেশন", "খরচ"],
   },
 
@@ -229,15 +229,14 @@ const DEFAULT_FAQS = [
 
   // ─── 6. Working Process & Methodology ───
   {
-    id: "office-consultation-free",
+    id: "initial-consultation",
     category: "Process & Consultation",
     categoryBn: "কাজের প্রক্রিয়া ও পরামর্শ",
-    question: "আপনাদের সাভার অফিসে এসে ড্রয়িং নিয়ে পরামর্শ করা কি ফ্রি?",
-    questionEn: "Is the initial office consultation free of charge?",
+    question: "প্রাথমিক ড্রয়িং পরামর্শ কীভাবে নেব?",
+    questionEn: "How do I get an initial drawing consultation?",
     answer:
-      "হ্যাঁ, সম্পূর্ণ ফ্রি! সাভার রেডিও কলোনিতে আমাদের অফিসে জমির খসড়া মাপ বা কাগজপত্র নিয়ে সরাসরি চলে আসতে পারেন।\n\n" +
-      "আমাদের প্রিন্সিপাল ইঞ্জিনিয়ার জনাব মোঃ হাসমত আলীর সাথে খোলামেলা আলোচনা করে আপনার বাজেট ও স্বপ্নের বাড়ির জন্য উপযুক্ত পরামর্শ গ্রহণ করতে কোনো ফি দিতে হবে না।",
-    tags: ["ফ্রি পরামর্শ", "অফিস ভিজিট", "রেডিও কলোনি", "হাসমত আলী"],
+      "ফোন বা WhatsApp-এ জমির মাপ ও প্রয়োজন জানান। কাজের ধরন অনুযায়ী পরবর্তী ধাপ ও খরচ আগে জানিয়ে দেওয়া হবে।",
+    tags: ["পরামর্শ", "ফোন", "WhatsApp", "হাসমত আলী"],
   },
   {
     id: "delivery-timeline",
@@ -256,11 +255,8 @@ const DEFAULT_FAQS = [
     question: "পেমেন্ট কীভাবে পরিশোধ করতে হয়? কিস্তির সুবিধা আছে কি?",
     questionEn: "What are your payment terms and milestone installments?",
     answer:
-      "হ্যাঁ, ক্লায়েন্টের সুবিধার্থে আমাদের পেমেন্ট প্রক্রিয়া ৩-৪টি সহজ ধাপে বিভক্ত:\n\n" +
-      "১. প্রাথমিক বুকিং ও জমি ভিজিট (অ্যাডভান্স)\n" +
-      "২. আর্কিটেকচারাল ফ্লোর প্ল্যান ও 3D ফাইনাল করার পর দ্বিতীয় ধাপ\n" +
-      "৩. স্ট্রাকচারাল ও ডিটেইল্ড ইঞ্জিনিয়ারিং ড্রয়িং চলাকালীন তৃতীয় ধাপ\n" +
-      "৪. চূড়ান্ত ড্রয়িং বই ও অনুমোদন ফাইল হস্তান্তরের সময় বাকি অংশ।",
+      "সব ফি চুক্তিভিত্তিক এবং কাজের পরিধি ঠিক হওয়ার পর ফিক্সড কোটেশনে জানানো হয় — কোনো গোপন চার্জ নেই।\n\n" +
+      "কাজ শুরুর আগে অ্যাডভান্স পরিশোধ করতে হয়। বাকি টাকা লিখিত অ্যাগ্রিমেন্টে ঠিক করা ধাপ (milestone) অনুযায়ী চূড়ান্ত ডেলিভারি পর্যন্ত পরিশোধ করা হয়। পেমেন্ট বিকাশ ও নগদে নেওয়া হয়।",
     tags: ["পেমেন্ট", "কিস্তি", "বুকিং", "স্বচ্ছতা"],
   },
 ];
@@ -494,11 +490,11 @@ export default function FaqPage() {
             </div>
             <div className="pt-2 md:pt-0">
               <p className="text-xl sm:text-2xl font-extrabold font-heading text-primary">Diploma Engineer (Civil)</p>
-              <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">স্ট্রাকচারাল সেফটি নিশ্চিত</p>
+              <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">সিভিল ইঞ্জিনিয়ারিং অভিজ্ঞতা</p>
             </div>
             <div className="pt-2 md:pt-0">
               <p className="text-2xl sm:text-3xl font-extrabold font-heading text-emerald-600">ফ্রি কনসালটেশন</p>
-              <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">অফিস ভিজিটে ফ্রি পরামর্শ</p>
+              <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">ফোন / WhatsApp-এ আলোচনা</p>
             </div>
           </div>
         </div>
@@ -740,19 +736,19 @@ export default function FaqPage() {
                 >
                   WhatsApp-এ চ্যাট করুন
                 </a>
-                <p className="text-center text-xs text-muted-foreground mt-2">সাধারণত ১০ মিনিটের মধ্যে উত্তর দেওয়া হয়</p>
+                <p className="text-center text-xs text-muted-foreground mt-2">মেসেজ পাঠান, উত্তর দেওয়া হবে</p>
               </div>
             </div>
 
-            {/* 3. Office Visit */}
+            {/* 3. Consultation */}
             <div className="bg-card rounded-2xl p-7 border border-border shadow-xs hover:border-accent/40 transition-all flex flex-col justify-between">
               <div>
                 <div className="w-12 h-12 rounded-xl bg-accent/20 text-accent flex items-center justify-center mb-5">
                   <MapPin className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold font-heading text-foreground mb-2">অফিসে ফ্রি কনসালটেশন</h3>
+                <h3 className="text-xl font-bold font-heading text-foreground mb-2">ফোনে পরামর্শ</h3>
                 <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-                  জমির কাগজপত্র সাথে নিয়ে সরাসরি আমাদের সাভার অফিসে এসে সামনাসামনি ড্রয়িং নিয়ে আলোচনা করুন।
+                  জমির তথ্য WhatsApp-এ পাঠান অথবা সরাসরি ফোনে ড্রয়িং নিয়ে আলোচনা করুন।
                 </p>
               </div>
               <div>
@@ -760,10 +756,10 @@ export default function FaqPage() {
                   href="/contact"
                   className="block w-full py-3 px-4 rounded-xl text-center text-sm font-bold border border-border bg-background hover:bg-muted text-foreground transition-colors"
                 >
-                  অফিস লোকেশন ও ম্যাপ দেখুন
+                  যোগাযোগ করুন
                 </Link>
                 <p className="text-center text-xs text-muted-foreground mt-2">
-                  রেডিও কলোনি নয়াবাড়ি, সাভার, ঢাকা
+                  01778-506500 · 01631-186218
                 </p>
               </div>
             </div>

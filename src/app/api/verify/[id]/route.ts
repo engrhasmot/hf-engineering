@@ -47,7 +47,7 @@ export async function GET(
         status: plan.currentStatus,
         certifiedBy: "Engr. Hasmot Ali",
         designation: "Chief Structural Consultant, Diploma Engineer (Civil)",
-        authority: "HF Design & Engineering Solutions (RAJUK & Pourashava Enlisted)",
+        authority: "HF Design & Engineering Solutions",
       });
     }
 

@@ -1293,7 +1293,7 @@ function ClientPortalPageContent() {
                       </div>
                       <div className="text-right text-xs text-slate-600">
                         <p className="font-semibold">+880 1778-506500</p>
-                        <p>Savar Radio Colony, Dhaka</p>
+                        <p>Dhaka, Bangladesh</p>
                       </div>
                     </div>
 

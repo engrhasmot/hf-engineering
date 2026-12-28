@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -70,7 +69,7 @@ export function AboutHero() {
           transition={{ duration: 0.7, delay: 0.2 }}
           className="text-lg md:text-xl text-primary-foreground/80 max-w-3xl mx-auto leading-relaxed mb-10"
         >
-          <span className="font-semibold text-accent">HF Design & Engineering Solutions</span> is a trusted civil engineering consultancy in Bangladesh. From the initial 2D floor sketch to final structural approval and site pouring, we guarantee compliance, safety, and architectural brilliance.
+          <span className="font-semibold text-accent">HF Design & Engineering Solutions</span> provides building design and engineering support in Bangladesh, from the initial 2D floor sketch through structural drawings, submission support and site supervision.
         </motion.p>
 
         {/* Stats Strip */}
@@ -81,7 +80,7 @@ export function AboutHero() {
           className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto"
         >
           {[
-            { value: `${SITE_STATS.yearsExperience}+`, label: "Years Experience", sub: "Serving Greater Dhaka" },
+            { value: `${SITE_STATS.yearsExperience}+`, label: "Years Work Experience", sub: "Real Work Experience" },
             {
               value: formatStat(liveStats?.projects),
               label: "Projects",
@@ -89,8 +88,8 @@ export function AboutHero() {
             },
             {
               value: formatStat(liveStats?.legalApprovals),
-              label: "Legal Approvals",
-              sub: "RAJUK & Paurashava",
+              label: "Approved Plans",
+              sub: "Authority Submissions",
             },
             { value: formatStat(liveStats?.clients), label: "Clients", sub: "Client List" },
           ].map((stat, i) => (
@@ -133,14 +132,20 @@ export function AboutStory() {
             className="relative"
           >
             <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-border">
-              <Image
-                src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=900&auto=format&fit=crop"
-                alt="Illustrative architectural blueprint drafting photo (stock image)"
-                width={800}
-                height={500}
-                className="w-full h-[420px] object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-transparent to-transparent" />
+              <div
+                aria-hidden="true"
+                className="relative h-[420px] bg-primary"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.14) 1px, transparent 1px)",
+                  backgroundSize: "36px 36px",
+                }}
+              >
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 pb-20 text-center text-primary-foreground">
+                  <Building2 className="h-20 w-20 text-accent" />
+                  <p className="text-2xl font-bold font-heading">Design · Drawing · Supervision</p>
+                </div>
+              </div>
               <div className="absolute bottom-6 left-6 right-6 text-white">
                 <span className="text-xs uppercase tracking-widest text-accent font-bold">
                   Our Legacy
@@ -186,7 +191,7 @@ export function AboutStory() {
             </div>
 
             <p className="text-muted-foreground leading-relaxed text-base md:text-lg">
-              Headquartered in Savar, Dhaka, <strong>HF Design & Engineering Solutions</strong> was founded with a singular purpose: to deliver world-class architectural drafting, rigorous structural calculations, and seamless building approval services to property owners across Bangladesh.
+              <strong>HF Design & Engineering Solutions</strong> provides practical architectural drafting, structural drawings, and plan submission support for property owners in Dhaka and other areas by agreement.
             </p>
 
             <p className="text-muted-foreground leading-relaxed">
@@ -212,7 +217,7 @@ export function AboutStory() {
                 <p className="text-accent font-black text-xl font-heading">S</p>
                 <p className="font-bold text-sm text-foreground mt-1">Solutions</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  End-to-end service from 2D to approval.
+                  Support from 2D design to plan submission.
                 </p>
               </div>
             </div>
@@ -236,7 +241,7 @@ export function AboutLeadership() {
             Meet the Principal Engineer
           </h2>
           <p className="text-muted-foreground">
-            The visionary mind steering engineering precision, client trust, and architectural excellence at HF.
+            Building design, drawing and project support at HF.
           </p>
         </div>
 
@@ -280,11 +285,11 @@ export function AboutLeadership() {
                 </div>
                 <div className="flex items-center gap-2.5">
                   <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
-                  <span>RAJUK & Municipal Plan Passing Specialist</span>
+                  <span>Plan Preparation & Submission Support</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <MapPin className="w-4 h-4 text-accent shrink-0" />
-                  <span>Savar Radio Colony, Dhaka</span>
+                  <span>Dhaka, Bangladesh</span>
                 </div>
               </div>
             </div>
@@ -308,13 +313,13 @@ export function AboutLeadership() {
                 </span>
               </div>
               <blockquote className="text-xl md:text-2xl font-serif italic text-foreground leading-relaxed mb-6">
-                &ldquo;A home is often a family&apos;s lifetime dream and largest investment. Our mission is to ensure that every pillar, beam, and blueprint is engineered with zero compromise on safety, longevity, and legal certainty.&rdquo;
+                &ldquo;A home is often a family&apos;s lifetime dream and largest investment. Our mission is to ensure that every pillar, beam, and blueprint is engineered with zero compromise on safety, longevity, and clear documentation.&rdquo;
               </blockquote>
               <p className="text-muted-foreground text-sm md:text-base leading-relaxed mb-4">
-                With a decade of hands-on structural design, foundation engineering, and municipal coordination experience, Engr. Md. Hasmot Ali supervises residential and commercial building plans throughout Savar, Manikganj, Gazipur, and Dhaka city.
+                With a decade of hands-on structural design, foundation engineering, and plan preparation and submission-support experience, Engr. Md. Hasmot Ali supervises residential and commercial building plans throughout Savar, Manikganj, Gazipur, and Dhaka city.
               </p>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                He personally oversees structural drawings, soil test interpretation, and authority liaison to ensure our clients enjoy a seamless journey from municipal filing to finished roof-casting.
+                He personally oversees structural drawings, soil test interpretation, and document preparation to support clients from submission through roof-casting.
               </p>
             </div>
 
@@ -355,7 +360,7 @@ export function AboutWhyChoose() {
     {
       icon: Compass,
       title: "End-to-End Civil Engineering",
-      desc: "From initial soil testing and 2D/3D architectural drafts to municipal passing and on-site pouring inspection — all under one unified roof.",
+      desc: "From initial soil testing and 2D/3D architectural drafts to plan submission support and on-site pouring inspection — through one contact point.",
     },
     {
       icon: ShieldCheck,
@@ -364,8 +369,8 @@ export function AboutWhyChoose() {
     },
     {
       icon: FileCheck2,
-      title: "Guaranteed Plan Approval Assistance",
-      desc: "No bureaucratic headaches. We coordinate directly with Union Parishad, Paurashava, and RAJUK authorities to secure legal building permits.",
+      title: "Plan Submission Support",
+      desc: "We help prepare drawings and documents for Union Parishad, Paurashava, RAJUK or the relevant authority. The approval decision remains with the authority.",
     },
     {
       icon: Layers,
@@ -380,7 +385,7 @@ export function AboutWhyChoose() {
     {
       icon: Users,
       title: "Client-Centric Integrity",
-      desc: "No hidden charges, no sudden price surprises. We provide signed contracts, fixed budgets, and prompt milestone updates.",
+      desc: "Scope and the contractual fee are confirmed in a fixed quotation before work begins, with no hidden charges. Any change is confirmed before additional work.",
     },
   ];
 
@@ -396,7 +401,7 @@ export function AboutWhyChoose() {
             The Pillars of Our Excellence
           </h2>
           <p className="text-muted-foreground text-base md:text-lg">
-            Why homeowners, property developers, and builders trust HF with their foundation and future.
+            Practical support for homeowners, property developers and builders.
           </p>
         </div>
 
@@ -450,7 +455,7 @@ export function AboutCTA({ children }: { children?: React.ReactNode }) {
           Let&apos;s Build Your Dream Structure Together
         </h2>
         <p className="text-base md:text-lg text-primary-foreground/80 max-w-2xl mx-auto leading-relaxed">
-          Book a free consultation with our engineering team or visit our office in Savar. We will guide you from paperwork to key handover.
+          Call or WhatsApp to discuss your project, drawings and required documents.
         </p>
         <div className="pt-4">{children}</div>
       </div>

@@ -117,7 +117,7 @@ export default function DocumentVerificationPage({
                   </h2>
                   <p className="text-xs font-bold text-accent uppercase tracking-wider">Civil Engineering &amp; Consultancy</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Civil Engineering · Structural Design · Municipality &amp; Planning Authority Approvals
+                    Civil Engineering · Structural Design · Plan Submission Support
                   </p>
                 </div>
               </div>

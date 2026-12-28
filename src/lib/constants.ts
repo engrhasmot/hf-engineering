@@ -39,7 +39,7 @@ export const SITE_CONFIG = {
   slogan: 'পরিকল্পিত নকশা, নিরাপদ নির্মাণ',
   sloganEn: 'Planned Design, Safe Construction',
   description:
-    'Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka.',
+    'Building design, 3D elevation, structural drawing, BOQ and plan submission support in Dhaka, Bangladesh.',
   url: getSiteUrl(),
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '8801778506500',
   // TODO: Verify exact Facebook page URL once configured
@@ -52,8 +52,6 @@ export const SITE_CONFIG = {
   phone: '01631-186218',
   phoneSecondary: '01778-506500',
   phoneDisplay: '01631-186218, 01778-506500',
-  address: 'আয়শা মঞ্জিল, বাড়ি ১৪/০৫, ওয়ার্ড নং ১, নয়াবাড়ি, সাভার রেডিও কলোনি, ঢাকা',
-  addressEn: 'Aysha Monjil, House 14/05, Ward No 1, Noyabari, Savar Radio Colony, Dhaka',
   colors: {
     navy: '#0B2A4A',
     gold: '#F2A900',
@@ -111,9 +109,9 @@ export const SERVICES = [
   },
   {
     id: 'plan-passing',
-    title: 'Plan Passing & Approval',
+    title: 'Plan Preparation & Submission Support',
     description:
-      'End-to-end assistance with RAJUK and local authority plan submission and approval process.',
+      'Drawing and document preparation support for RAJUK and local authority plan submission; approval is decided by the authority.',
     icon: 'FileCheck',
   },
   {
@@ -127,7 +125,7 @@ export const SERVICES = [
     id: 'consultation',
     title: 'Engineering Consultation',
     description:
-      'Expert advice on structural feasibility, material selection, and construction planning.',
+      'Advice on structural feasibility, material selection, and construction planning.',
     icon: 'MessageSquare',
   },
 ] as const;

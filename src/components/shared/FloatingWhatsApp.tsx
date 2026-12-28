@@ -16,11 +16,11 @@ interface QuickAction {
 
 const QUICK_ACTIONS: QuickAction[] = [
   {
-    id: "pricing",
+    id: "contractual-fee",
     icon: Compass,
-    labelBn: "প্ল্যান ড্রাফটিং ও নকশার খরচ",
-    labelEn: "Building Design & Estimation Cost",
-    message: "আসসালামু আলাইকুম, আমি আমার বাড়ির আর্কিটেকচারাল ২D/৩D প্ল্যান ও ড্রাফটিংয়ের খরচ সম্পর্কে বিস্তারিত জানতে চাই।",
+    labelBn: "চুক্তিভিত্তিক ফি ও ফ্রি পরামর্শ",
+    labelEn: "Contractual Fee & Free Consultation",
+    message: "আসসালামু আলাইকুম, আমি ফ্রি পরামর্শ নিতে চাই এবং আমার বাড়ির আর্কিটেকচারাল ২D/৩D ডিজাইন কাজের পরিধি অনুযায়ী চুক্তিভিত্তিক ফি সম্পর্কে জানতে চাই।",
   },
   {
     id: "site-visit",

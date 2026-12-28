@@ -82,8 +82,7 @@ export default function DigitalCardPage() {
       "TEL;TYPE=CELL,VOICE,pref:+8801778506500",
       "TEL;TYPE=WORK,VOICE:+8801631186218",
       "URL;TYPE=WORK:https://hf-engineering.vercel.app",
-      "ADR;TYPE=WORK,POSTAL,PARCEL:;;Aysha Monjil, House 14/05, Ward 01, Noyabari;Savar Radio Colony;Dhaka;1340;Bangladesh",
-      "NOTE:Diploma Engineer (Civil) | Structural Designer, BNBC Standard Detailing, Architectural 2D/3D Design, Soil Investigation, BOQ Estimation & Municipal Plan Approval in Savar, Dhaka.",
+      "NOTE:Diploma Engineer (Civil) | Structural Designer, BNBC Standard Detailing, Architectural 2D/3D Design, Soil Investigation, BOQ Estimation & Plan Submission Support in Savar, Dhaka.",
       "END:VCARD",
     ].join("\r\n");
 
@@ -398,12 +397,6 @@ export default function DigitalCardPage() {
                       hf-engineering.vercel.app/contact
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 text-slate-300">
-                    <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-                    <span className="text-[10px] sm:text-[11px] text-slate-400 leading-tight">
-                      Aysha Monjil, House 14/05, Ward 01, Noyabari, Savar Radio Colony, Dhaka 1340
-                    </span>
-                  </div>
                 </div>
               </div>
 
@@ -436,7 +429,7 @@ export default function DigitalCardPage() {
         </div>
 
         {/* ─── QUICK INTERACTION GRID (4 LARGE GLASS CARDS) ─── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 no-print">
+        <div className="grid grid-cols-3 gap-3 mb-6 no-print">
           {/* Direct Call */}
           <a
             href="tel:+8801778506500"
@@ -460,7 +453,7 @@ export default function DigitalCardPage() {
               <WhatsAppIcon className="w-5 h-5" />
             </div>
             <span className="text-xs font-bold">WhatsApp</span>
-            <span className="text-[10px] text-emerald-400/80 mt-0.5">Quick Reply</span>
+            <span className="text-[10px] text-emerald-400/80 mt-0.5">Message</span>
           </a>
 
           {/* Contact form */}
@@ -475,19 +468,6 @@ export default function DigitalCardPage() {
             <span className="text-[10px] text-slate-400 mt-0.5">Send Inquiry</span>
           </a>
 
-          {/* Location Map */}
-          <a
-            href="https://maps.app.goo.gl/wdBzkKfqCw4Kbggs7"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-rose-400/50 text-slate-200 hover:text-rose-400 transition-all shadow-md group"
-          >
-            <div className="w-12 h-12 rounded-xl bg-rose-500/10 group-hover:bg-rose-500/20 flex items-center justify-center mb-2 text-rose-400 transition-colors">
-              <MapPin className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-bold">Directions</span>
-            <span className="text-[10px] text-slate-400 mt-0.5">Savar Office</span>
-          </a>
         </div>
 
         {/* ─── EXECUTIVE CREDENTIALS CARD ─── */}
@@ -501,7 +481,7 @@ export default function DigitalCardPage() {
                 Professional Credentials
               </h3>
               <p className="text-xs text-slate-400">
-                A decade of trusted engineering practice in Savar & Dhaka
+                Building design and engineering practice in Savar & Dhaka
               </p>
             </div>
           </div>
@@ -509,7 +489,7 @@ export default function DigitalCardPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mb-6">
             <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
               <p className="text-xl font-extrabold text-amber-400 font-heading">{SITE_STATS.yearsExperience}+ Years</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Field Experience</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">Real Work Experience</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
               <p className="text-xl font-extrabold text-white font-heading">{formatStat(liveStats?.projects)}</p>
@@ -537,7 +517,7 @@ export default function DigitalCardPage() {
                 "Photorealistic 3D Exterior & Interior",
                 "BNBC 2020 Structural Load Calculation",
                 "Earthquake & Cyclone Resilient Design",
-                "Paurashava & Union Parishad Plan Passing",
+                "Plan Preparation & Submission Support",
                 "Soil Investigation & Deep Foundation",
                 "Plumbing & Electrical (MEP) Layouts",
                 "Accurate BOQ & Material Estimation",
@@ -574,7 +554,7 @@ export default function DigitalCardPage() {
                   <p className="text-xs font-bold text-white group-hover:text-amber-400 transition-colors">
                     Book Consultation
                   </p>
-                  <p className="text-[10px] text-slate-400">Schedule office or site appointment</p>
+                  <p className="text-[10px] text-slate-400">Request a consultation</p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors" />
@@ -610,7 +590,7 @@ export default function DigitalCardPage() {
                   <p className="text-xs font-bold text-white group-hover:text-blue-400 transition-colors">
                     Track Plan Status
                   </p>
-                  <p className="text-[10px] text-slate-400">Live approval file tracker</p>
+                  <p className="text-[10px] text-slate-400">Plan submission file tracker</p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-blue-400 transition-colors" />
@@ -628,42 +608,11 @@ export default function DigitalCardPage() {
                   <p className="text-xs font-bold text-white group-hover:text-purple-400 transition-colors">
                     Project Portfolio
                   </p>
-                  <p className="text-[10px] text-slate-400">Browse completed buildings</p>
+                  <p className="text-[10px] text-slate-400">View published projects</p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-purple-400 transition-colors" />
             </Link>
-          </div>
-        </div>
-
-        {/* ─── CHAMBER / OFFICE LOCATION DETAILS ─── */}
-        <div className="bg-slate-900/85 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-xl mb-6 no-print">
-          <div className="space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-white">Chamber & Head Office</p>
-                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                  Aysha Monjil, House 14/05, Ward No. 01, Noyabari, Savar Radio Colony, Savar, Dhaka - 1340, Bangladesh.
-                </p>
-                <a
-                  href="https://maps.app.goo.gl/wdBzkKfqCw4Kbggs7"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 hover:underline mt-2"
-                >
-                  <span>Open in Google Maps Navigation</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-slate-800/80 flex items-center gap-3 text-xs text-slate-300">
-              <Clock className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>Office Hours: Saturday – Thursday: 9:00 AM – 8:00 PM (Friday by appointment)</span>
-            </div>
           </div>
         </div>
 

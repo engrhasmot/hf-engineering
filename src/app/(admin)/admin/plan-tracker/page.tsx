@@ -1416,7 +1416,7 @@ export default function AdminPlanTrackerPage() {
                       Architectural, Structural Design, Soil Testing &amp; Digital Land Survey
                     </p>
                     <p className="text-[11px] text-gray-500">
-                      Head Office: Savar Radio Colony, Dhaka | Helpline: 01778-506500 | Web: hf-engineering.vercel.app
+                      Phone: 01778-506500 | Web: hf-engineering.vercel.app
                     </p>
                   </div>
                 </div>

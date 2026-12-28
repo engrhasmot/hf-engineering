@@ -125,7 +125,7 @@ export default function EstimatePDFExport({ result, clientName, clientPhone }: P
       <div class="company-slogan">পরিকল্পিত নকশা, নিরাপদ নির্মাণ • Planned Design, Safe Construction</div>
     </div>
     <div class="company-contact">
-      Aysha Monjil, House 14/05, Ward No 1, Noyabari, Savar Radio Colony, Dhaka<br/>
+      Dhaka, Bangladesh<br/>
       📞 01631-186218 | 01778-506500<br/>
       🌐 hf-engineering.vercel.app/contact
     </div>
@@ -221,7 +221,7 @@ export default function EstimatePDFExport({ result, clientName, clientPhone }: P
   <div class="footer">
     <div class="footer-left">
       <div class="footer-brand">HF Design & Engineering Solutions</div>
-      Aysha Monjil, House 14/05, Ward No 1, Noyabari, Savar Radio Colony, Dhaka, Bangladesh
+      Dhaka, Bangladesh, Bangladesh
     </div>
     <div class="footer-right">
       Ref: ${refNo} • ${today}<br/>

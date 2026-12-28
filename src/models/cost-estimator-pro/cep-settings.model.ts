@@ -49,7 +49,7 @@ const CEPSettingsSchema = new Schema<ICEPSettings>(
     companyTagline: { type: String, default: "Civil Engineering, Architecture & Structural Consultancy" },
     companyPhone: { type: String, default: "+880 1778-506500" },
     companyEmail: { type: String, default: "" },
-    companyAddress: { type: String, default: "Aysha Monjil, House 14/05, Ward 01, Noyabari, Savar Radio Colony, Dhaka" },
+    companyAddress: { type: String, default: "" },
     disclaimer: { 
       type: String, 
       default: "This document is a professional engineering Bill of Quantities (BOQ) and cost estimation prepared by HF Design & Engineering Solutions. Actual construction expenditure may fluctuate based on real-time market material variations, soil geotechnical discoveries, and client-requested architectural alterations." 

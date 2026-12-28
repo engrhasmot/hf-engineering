@@ -305,7 +305,6 @@ function OnlinePaymentPageContent() {
                         >
                           <option value="bkash">bKash (বিকাশ)</option>
                           <option value="nagad">Nagad (নগদ)</option>
-                          <option value="bank">Bank Transfer (ব্যাংক)</option>
                         </select>
                       </div>
                       <div className="space-y-1.5">

@@ -39,16 +39,16 @@ const BookingForm = dynamic(() => import("@/components/booking/BookingForm"), {
 
 const BOOKING_FAQS = [
   {
-    q: "অফিসে এসে ড্রয়িং নিয়ে কথা বলতে কি কোনো কনসালটেশন ফি দিতে হয়?",
-    a: "না, সম্পূর্ণ ফ্রি! সাভার রেডিও কলোনিতে আমাদের অফিসে এসে জমি বা বাড়ি নির্মাণের প্রাথমিক ড্রয়িং, সেটব্যাক ও বাজেট নিয়ে খোলামেলা আলোচনা সম্পূর্ণ বিনামূল্যে করতে পারেন।",
+    q: "প্রাথমিক ড্রয়িং পরামর্শে কি কোনো ফি দিতে হয়?",
+    a: "প্রাথমিক আলোচনার জন্য ফোন বা WhatsApp করুন। কাজের ধরন অনুযায়ী পরবর্তী ধাপ ও খরচ আগে জানিয়ে দেওয়া হবে।",
   },
   {
     q: "অনলাইনে অ্যাপয়েন্টমেন্ট সাবমিট করার পর আপনারা কখন যোগাযোগ করেন?",
-    a: "অ্যাপয়েন্টমেন্ট রিকোয়েস্ট পাওয়ার সাধারণত ২ ঘণ্টার মধ্যে আমাদের প্রধান ইঞ্জিনিয়ার বা কারিগরি টিম আপনার মোবাইল নম্বরে ফোন করে সাক্ষাত বা সাইট পরিদর্শনের চূড়ান্ত সময় লক করে নেন।",
+    a: "রিকোয়েস্ট পাওয়ার পর আপনার মোবাইল নম্বরে ফোন করে আলোচনা বা প্রয়োজন হলে সাইট পরিদর্শনের সময় ঠিক করা হবে।",
   },
   {
     q: "জরুরি ছাদ ঢালাই বা ফাউন্ডেশনের জন্য কি সাথে সাথে ইঞ্জিনিয়ার পাওয়া সম্ভব?",
-    a: "হ্যাঁ! জরুরি ছাদ ঢালাই বা গভীর ফাউন্ডেশন পরিদর্শনের জন্য ফর্ম পূরণের চেয়ে সরাসরি আমাদের জরুরি হটলাইনে (01778-506500) কল করার অনুরোধ করা হচ্ছে। একই দিনে সাইট ভিজিটের ব্যবস্থা রয়েছে।",
+    a: "জরুরি ছাদ ঢালাই বা ফাউন্ডেশন পরিদর্শনের জন্য সরাসরি 01778-506500 নম্বরে কল করুন। সাইট ভিজিট সময় ও এলাকার ওপর নির্ভর করবে।",
   },
   {
     q: "আপনারা কোন কোন এলাকায় সাইট ভিজিটে যান?",
@@ -119,7 +119,7 @@ export default function BookAppointmentPage() {
           >
             <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-1.5 rounded-full border border-white/15">
               <Building2 className="w-4 h-4 text-accent" />
-              ১০০% ফ্রি অফিস কনসালটেশন
+              ফোন / WhatsApp পরামর্শ
             </span>
             <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-1.5 rounded-full border border-white/15">
               <ShieldCheck className="w-4 h-4 text-accent" />
@@ -127,7 +127,7 @@ export default function BookAppointmentPage() {
             </span>
             <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-1.5 rounded-full border border-white/15">
               <Clock className="w-4 h-4 text-accent" />
-              ২ ঘণ্টার মধ্যে নিশ্চিতকরণ কল
+              রিকোয়েস্টের পর কল করে নিশ্চিতকরণ
             </span>
           </motion.div>
         </div>
@@ -165,13 +165,13 @@ export default function BookAppointmentPage() {
 
                 <p className="text-xs sm:text-sm text-muted-foreground mt-4 leading-relaxed">
                   আপনার জমির অবস্থান, ড্রয়িং প্ল্যান এবং পৌরসভা বা ইউনিয়ন পরিষদ অনুমোদনের কাগজপত্র নিয়ে সরাসরি প্রধান
-                  ইঞ্জিনিয়ারের সাথে মুখোমুখি আলোচনা করতে পারবেন।
+                  ইঞ্জিনিয়ারের সাথে ফোনে আলোচনা করতে পারবেন।
                 </p>
 
                 <div className="mt-4 pt-4 border-t border-border/80 flex items-center justify-between text-xs text-muted-foreground">
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    ব্যক্তিগত পরামর্শ নিশ্চিত
+                    সরাসরি আলোচনা
                   </span>
                   <span className="text-accent font-semibold">{liveStats ? bengaliNumber(liveStats.projects) : "—"} প্রজেক্ট রেকর্ড</span>
                 </div>
@@ -182,11 +182,11 @@ export default function BookAppointmentPage() {
                 <div className="flex items-center gap-2 mb-4">
                   <FileText className="w-5 h-5 text-accent" />
                   <h3 className="text-base font-bold font-heading text-foreground">
-                    অফিস সাক্ষাতে সাথে কী কী আনবেন?
+                    আলোচনার আগে কী কী তথ্য রাখবেন?
                   </h3>
                 </div>
                 <p className="text-xs text-muted-foreground mb-4 leading-relaxed">
-                  সঠিক ও নিখুঁত পরামর্শ পাওয়ার জন্য সম্ভব হলে নিচের নথিপত্রের ফটোকপি বা ছবি সাথে নিয়ে আসুন:
+                  সম্ভব হলে নিচের নথিপত্রের ছবি WhatsApp-এ পাঠান বা আলোচনার সময় হাতে রাখুন:
                 </p>
 
                 <ul className="space-y-2.5 text-xs sm:text-sm text-foreground/90">
@@ -219,8 +219,7 @@ export default function BookAppointmentPage() {
                   আজ বা কাল সকালেই ইঞ্জিনিয়ার প্রয়োজন?
                 </h3>
                 <p className="text-xs text-muted-foreground mb-5 leading-relaxed">
-                  ঢালাই চলাকালে কোনো ভুল হলে সারা জীবনের ক্ষতি। জরুরি ভিত্তিতে একই দিনে সাইট ভিজিট ও রড-সাটারিং
-                  ইন্সপেকশনের জন্য সরাসরি আমাদের হটলাইনে ফোন দিন।
+                  ঢালাই চলাকালে কোনো ভুল হলে সারা জীবনের ক্ষতি। সাইট ভিজিটের সম্ভাবনা জানতে সরাসরি ফোন দিন। সময় ও এলাকা অনুযায়ী সিদ্ধান্ত হবে।
                 </p>
 
                 <div className="space-y-2">
@@ -245,32 +244,6 @@ export default function BookAppointmentPage() {
                 </div>
               </div>
 
-              {/* 4. Chamber Address & Visiting Hours */}
-              <div className="bg-muted/40 rounded-3xl p-6 border border-border text-xs space-y-3">
-                <div className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-foreground text-sm">চেম্বার ও প্রধান কার্যালয়:</p>
-                    <p className="text-muted-foreground mt-0.5 leading-relaxed">
-                      আয়শা মঞ্জিল, বাড়ি ১৪/০৫, ওয়ার্ড নং ১, নয়াবাড়ি, সাভার রেডিও কলোনি, ঢাকা।
-                    </p>
-                    <a
-                      href="https://maps.app.goo.gl/wdBzkKfqCw4Kbggs7"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-accent font-semibold hover:underline mt-1.5"
-                    >
-                      <span>গুগল ম্যাপসে লোকেশন দেখুন</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                </div>
-
-                <div className="pt-2.5 border-t border-border flex items-center gap-2 text-muted-foreground">
-                  <Clock className="w-3.5 h-3.5 text-accent shrink-0" />
-                  <span>শনিবার – বৃহস্পতিবার: সকাল ৯:০০ – রাত ৮:০০ (শুক্রবার অ্যাপয়েন্টমেন্ট সাপেক্ষে)</span>
-                </div>
-              </div>
             </div>
           </div>
         </div>

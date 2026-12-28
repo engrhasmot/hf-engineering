@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -73,8 +72,8 @@ const services = [
   },
   {
     icon: FileCheck2,
-    title: "Municipal Plan Passing Approvals",
-    desc: "We handle RAJUK, Paurashava & Union Parishad paperwork — hassle-free approvals.",
+    title: "Plan Preparation & Submission Support",
+    desc: "We prepare drawings and documents and support submission to the relevant authority. Approval is decided by the authority.",
     href: "/services#plan-passing",
     color: "bg-blue-50 text-blue-700 border-blue-100",
   },
@@ -97,21 +96,21 @@ const services = [
 const processSteps = [
   { step: "01", title: "Free Consultation", desc: "Share your land details and building requirements with our engineers." },
   { step: "02", title: "Design & Drawing", desc: "We create your 2D plan and 3D rendering within the agreed timeline." },
-  { step: "03", title: "Plan Approval", desc: "Our team handles all government authority paperwork for legal clearance." },
+  { step: "03", title: "Plan Submission Support", desc: "We help prepare the drawing and document set for submission to the relevant authority." },
   { step: "04", title: "Site Supervision", desc: "Engineers visit your site to ensure quality construction throughout." },
 ];
 
 const baseWhyUs = [
-  { icon: Award, title: `${SITE_STATS.yearsExperience}+ Years Experience`, desc: "A decade of trusted engineering solutions across Savar and Dhaka." },
+  { icon: Award, title: `${SITE_STATS.yearsExperience}+ Years Work Experience`, desc: "Practical building design and engineering support across Savar and Dhaka." },
   {
     icon: CheckCircle2,
     title: "Structural Safety & Building Standards",
-    desc: "Engineered for structural durability and safety, properly aligned with relevant building codes and municipal approval standards.",
+    desc: "Drawings are prepared with relevant building-code and authority submission requirements in mind.",
   },
-  { icon: Clock, title: "On-time Delivery", desc: "We commit to an agreed timeline and keep clients updated through each stage." },
+  { icon: Clock, title: "Agreed Timeline", desc: "Timeline is agreed before work begins and updated if scope or documents change." },
   { icon: Users, title: "Clients", desc: "Homeowners and businesses who built their dreams with HF." },
-  { icon: Star, title: "Plan Approval Support", desc: "Expert assistance with Paurashava, Union Parishad & municipal clearances." },
-  { icon: ShieldCheck, title: "Transparent Pricing", desc: "No hidden charges. Fixed quotation before work begins." },
+  { icon: Star, title: "Plan Submission Support", desc: "Drawing and document preparation support for Paurashava, Union Parishad and other relevant authorities." },
+  { icon: ShieldCheck, title: "Contractual Fee", desc: "No hidden charges. Fixed quotation after scope is agreed, before work begins." },
 ];
 
 export default function HomePage() {
@@ -137,21 +136,11 @@ export default function HomePage() {
     <main className="flex flex-col w-full">
       <SEOHead
         title="Home"
-        description="Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka."
+        description="Building design, 3D elevation, structural drawing, BOQ and plan submission support in Savar, Dhaka."
       />
 
       {/* ─── HERO ─── */}
       <section className="relative w-full min-h-[92vh] flex items-center justify-center overflow-hidden bg-primary">
-        {/* Background image */}
-        <div className="absolute inset-0">
-          <Image
-            src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=1800&auto=format&fit=crop"
-            alt="Engineering Blueprint"
-            fill
-            className="object-cover object-center opacity-10"
-            priority
-          />
-        </div>
         {/* Blueprint grid */}
         <div
           className="absolute inset-0 opacity-15 pointer-events-none"
@@ -170,7 +159,7 @@ export default function HomePage() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/30 text-accent text-sm font-medium mb-8"
           >
             <MapPin className="w-4 h-4" />
-            Savar Radio Colony, Dhaka
+            Dhaka, Bangladesh
           </motion.div>
 
           <motion.h1
@@ -189,7 +178,7 @@ export default function HomePage() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-lg md:text-xl text-primary-foreground/80 mb-10 max-w-3xl mx-auto"
           >
-            Expert 2D/3D Design, BOQ Estimation, Plan Passing & Site Supervision.
+            2D/3D Design, BOQ Estimation, Plan Submission Support & Site Supervision.
             <br className="hidden md:block" />
             From the first sketch to the final brick — HF has you covered.
           </motion.p>
@@ -243,7 +232,7 @@ export default function HomePage() {
             </a>
             <span className="hidden sm:block opacity-40">|</span>
             <span className="flex items-center gap-2">
-              <MapPin className="w-4 h-4" /> Savar Radio Colony, Dhaka
+              <MapPin className="w-4 h-4" /> Dhaka, Bangladesh
             </span>
           </motion.div>
         </div>
@@ -274,13 +263,13 @@ export default function HomePage() {
               },
               {
                 num: String(SITE_STATS.yearsExperience),
-                label: "Years Experience",
+                label: "Years Work Experience",
                 suffix: "+",
                 href: "/about",
               },
               {
                 num: formatStat(stats?.legalApprovals),
-                label: "Legal Approvals",
+                label: "Approved Plans",
                 suffix: "",
                 href: "/portfolio",
               },
@@ -383,7 +372,7 @@ export default function HomePage() {
             </span>
             <h2 className="text-3xl md:text-5xl font-heading font-bold mb-4">How It Works</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              4 straightforward steps from your idea to a completed, legally approved structure.
+              4 straightforward steps from your idea through design, submission support and construction.
             </p>
           </div>
 
@@ -431,14 +420,23 @@ export default function HomePage() {
               transition={{ duration: 0.7 }}
               className="relative rounded-2xl overflow-hidden shadow-2xl border border-border"
             >
-              <Image
-                src="https://images.unsplash.com/photo-1504307651254-35680f356f12?q=80&w=900&auto=format&fit=crop"
-                alt="Illustrative photo of on-site construction supervision (stock image)"
-                width={900}
-                height={600}
-                className="w-full h-[420px] object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-primary/50 to-transparent" />
+              <div
+                aria-hidden="true"
+                className="relative h-[420px] bg-primary"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.14) 1px, transparent 1px)",
+                  backgroundSize: "36px 36px",
+                }}
+              >
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center text-primary-foreground">
+                  <Building2 className="h-20 w-20 text-accent" />
+                  <p className="text-2xl font-bold font-heading">2D Plan · 3D Design · BOQ</p>
+                  <p className="max-w-sm text-sm text-primary-foreground/75">
+                    Building drawings and estimates prepared for your plot and requirements.
+                  </p>
+                </div>
+              </div>
               <div className="absolute bottom-6 left-6 right-6">
                 <div className="bg-background/90 backdrop-blur rounded-xl p-4 flex items-center gap-4 border border-border">
                   <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center shrink-0">
@@ -457,11 +455,11 @@ export default function HomePage() {
                 Why Choose Us
               </span>
               <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6">
-                Bangladesh's Trusted Engineering Partner
+                Building Design & Engineering Support
               </h2>
               <p className="text-muted-foreground mb-8 leading-relaxed">
-                With over a decade of experience in Savar and greater Dhaka, HF Design & Engineering Solutions
-                has become the go-to firm for homeowners who want precision, transparency, and peace of mind.
+                HF Design & Engineering Solutions supports homeowners in Savar and greater Dhaka with
+                clear drawings, practical estimates and step-by-step project guidance.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -494,21 +492,13 @@ export default function HomePage() {
 
       {/* ─── TRACK PLAN BANNER ─── */}
       <section className="py-20 bg-primary text-primary-foreground relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: `url("https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=2000")`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-8">
           <ShieldCheck className="w-16 h-16 text-accent mx-auto" />
           <h2 className="text-3xl md:text-5xl font-heading font-bold">
-            Track Your Plan Passing File Instantly
+            Track Your Plan Submission File
           </h2>
           <p className="text-primary-foreground/80 text-lg">
-            No more calling the municipality. Enter your File ID to see exactly where your approval is.
+            Enter your File ID to see the current recorded status of your submission file.
           </p>
           <form onSubmit={handleTrack} className="flex flex-col sm:flex-row gap-4 justify-center max-w-xl mx-auto pt-2">
             <div className="relative flex-grow">
@@ -541,7 +531,7 @@ export default function HomePage() {
             </span>
             <h2 className="text-3xl md:text-5xl font-heading font-bold mb-4">What Our Clients Say</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Hear from homeowners and businesses who trusted us with their construction journey.
+              Reviews published by clients after completed work.
             </p>
           </div>
           <TestimonialCarousel />
@@ -568,7 +558,7 @@ export default function HomePage() {
                 প্রস্তুত আপনার স্বপ্নের বাড়ি নির্মাণ শুরু করতে?
               </h2>
               <p className="text-xl text-primary-foreground/75 mb-10 max-w-2xl mx-auto">
-                Contact us today for a free consultation. Let our expert engineers guide your project from design to completion.
+                Contact us today for a free consultation. Let our team guide your project from design through construction support.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link href="/book-appointment" prefetch>
@@ -577,7 +567,7 @@ export default function HomePage() {
                     variant="secondary"
                     className="h-14 px-10 text-lg font-bold"
                   >
-                    <MapPin className="mr-2 w-5 h-5" /> Book a Site Visit
+                    <MapPin className="mr-2 w-5 h-5" /> Book Consultation
                   </Button>
                 </Link>
                 <a

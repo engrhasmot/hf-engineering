@@ -89,9 +89,9 @@ const DEFAULT_MEMBERS: TeamMember[] = [
   {
     _id: "asraful-islam",
     name: "Engr. Md. Asraful Islam",
-    designation: "Senior Civil Engineer & GIS Specialist",
+    designation: "Civil Engineer & GIS",
     credential: "B.Sc. in Civil Engineering",
-    bio: "B.Sc. in Civil Engineering and certified GIS & ArcGIS Specialist with extensive field experience in geospatial analysis, topographical mapping, digital land surveying, and municipal civil engineering projects. Skilled in transforming complex spatial data into accurate, constructible boundary drawings and structural grading layouts.",
+    bio: "B.Sc. in Civil Engineering with field experience in geospatial analysis, topographical mapping, digital land surveying, and municipal civil engineering projects. Skilled in transforming complex spatial data into accurate, constructible boundary drawings and structural grading layouts.",
     image: {
       url: "https://res.cloudinary.com/fcpqnule/image/upload/v1789671844/triple-h/uploads/gkfrh2ifjhpl4mudyzmb.png",
       publicId: "triple-h/uploads/gkfrh2ifjhpl4mudyzmb",
@@ -128,7 +128,7 @@ const DEPARTMENTS = [
   {
     icon: FileCheck2,
     titleBn: "পৌরসভা ও সরকারি অনুমোদন সেল",
-    titleEn: "Municipal & Authority Approvals",
+    titleEn: "Plan Submission Support",
     desc: "পৌরসভা ও ইউনিয়ন পরিষদের বিল্ডিং বাই-ল মেনে সকল ড্রয়িং ও কাগজপত্র চূড়ান্তকরণ।",
   },
   {
@@ -508,7 +508,7 @@ export default function TeamPage() {
         </div>
       </section>
 
-      {/* ─── OFFICE CONSULTATION BANNER ─── */}
+      {/* ─── CONSULTATION BANNER ─── */}
       <section className="bg-primary text-primary-foreground py-16 relative overflow-hidden">
         <div
           className="absolute inset-0 opacity-10 pointer-events-none"
@@ -521,22 +521,21 @@ export default function TeamPage() {
 
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl sm:text-4xl font-extrabold font-heading mb-4">
-            আমাদের অফিসে এসে সরাসরি পরামর্শ নিতে চান?
+            পরামর্শ নিতে চান?
           </h2>
           <p className="text-primary-foreground/80 text-base sm:text-lg max-w-2xl mx-auto mb-8">
-            জমির কাগজপত্র বা খসড়া ড্রয়িং সাথে নিয়ে সরাসরি চলে আসুন সাভার রেডিও কলোনি অফিসে। আমাদের সিনিয়র ইঞ্জিনিয়ারদের সাথে
-            মুখোমুখি বসে ফ্রি আলোচনা করুন।
+            জমির তথ্য বা খসড়া ড্রয়িং WhatsApp-এ পাঠান, অথবা সরাসরি ফোন করুন।
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/book-appointment">
               <Button size="lg" className="bg-accent hover:bg-accent/90 text-primary font-bold rounded-xl px-8 h-12 shadow-lg">
                 <Calendar className="w-5 h-5 mr-2" />
-                ফ্রি অ্যাপয়েন্টমেন্ট শিডিউল করুন
+                অ্যাপয়েন্টমেন্ট রিকোয়েস্ট করুন
               </Button>
             </Link>
             <a
               href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
-                "আসসালামু আলাইকুম HF Engineering, আমি ইঞ্জিনিয়ারদের সাথে অফিসে দেখা করতে চাই।"
+                "আসসালামু আলাইকুম HF Engineering, আমি ড্রয়িং নিয়ে আলোচনা করতে চাই।"
               )}`}
               target="_blank"
               rel="noopener noreferrer"

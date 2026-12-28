@@ -40,7 +40,7 @@ export default function Footer() {
         { label: "2D Architectural Drafting", href: "/services#2d-plan" },
         { label: "3D Exterior & Interior Design", href: "/services#3d-design" },
         { label: "Structural & BNBC Analysis", href: "/services#structural-bnbc" },
-        { label: "Municipal & RAJUK Approvals", href: "/services#plan-passing" },
+        { label: "Plan Submission Support", href: "/services#plan-passing" },
         { label: "Site Supervision & Casting QC", href: "/services#supervision" },
         { label: "BOQ & Construction Costing", href: "/services#boq" },
         { label: "Digital Soil Test & Land Survey", href: "/services#soil-test" },
@@ -59,11 +59,11 @@ export default function Footer() {
     : [
         { label: "Send Floor Sketch (Free Quote)", href: "/sketch-upload", icon: UploadCloud },
         { label: "Construction Cost Estimator", href: "/cost-estimator", icon: Calculator },
-        { label: "Track Plan Approval Status", href: "/track-plan", icon: Search },
+        { label: "Track Plan Submission Status", href: "/track-plan", icon: Search },
         { label: "Client Portal Login", href: "/client-portal", icon: FileCheck2 },
-        { label: "Book Appointment & Site Visit", href: "/book-appointment", icon: Calendar },
+        { label: "Book Consultation", href: "/book-appointment", icon: Calendar },
         { label: "Pay Online (Bill/Fee)", href: "/pay", icon: CreditCard },
-        { label: "Verify Approved Plan & Docs", href: "/verify", icon: ShieldCheck },
+        { label: "Verify Plan & Documents", href: "/verify", icon: ShieldCheck },
       ];
 
   const resources = isBn
@@ -75,7 +75,7 @@ export default function Footer() {
         { label: "অফিসিয়াল নোটিশ বোর্ড", href: "/notices" },
         { label: "সাধারণ জিজ্ঞাসা ও প্রশ্নোত্তর (FAQ)", href: "/faq" },
         { label: "ইঞ্জিনিয়ারিং ব্লগ ও টিপস", href: "/blog" },
-        { label: "যোগাযোগ ও সরাসরি অফিস ভিজিট", href: "/contact" },
+        { label: "যোগাযোগ", href: "/contact" },
       ]
     : [
         { label: "About Our Firm", href: "/about" },
@@ -85,7 +85,7 @@ export default function Footer() {
         { label: "Official Notice Board", href: "/notices" },
         { label: "Frequently Asked Questions (FAQ)", href: "/faq" },
         { label: "Engineering Blog & Insights", href: "/blog" },
-        { label: "Office Location & Contact", href: "/contact" },
+        { label: "Contact", href: "/contact" },
       ];
 
   return (
@@ -110,7 +110,7 @@ export default function Footer() {
             <p className="text-xs text-primary-foreground/80 leading-relaxed">
               {isBn
                 ? "সাভার ও বৃহত্তর ঢাকায় আধুনিক আর্কিটেকচারাল নকশা, স্ট্রাকচারাল এনালাইসিস, পৌরসভা প্ল্যান পাস এবং সাইট সুপারভিশনের নির্ভরযোগ্য বিশ্বস্ত প্রতিষ্ঠান।"
-                : "Trusted civil engineering firm in Savar & Greater Dhaka providing architectural drafting, BNBC structural analysis, municipal approvals, and on-site quality supervision."}
+                : "Building design and engineering support in Savar & Greater Dhaka, including architectural drafting, structural drawings, plan submission support and site supervision."}
             </p>
 
             {/* Quick Contact Buttons */}
@@ -233,16 +233,16 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* ─── Office Information Banner ─── */}
+        {/* ─── Contact Banner ─── */}
         <div className="border-t border-primary-foreground/15 pt-8 pb-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-primary-foreground/80">
           <div className="flex items-start gap-2.5">
             <MapPin className="w-4 h-4 text-accent shrink-0 mt-0.5" />
             <div>
               <p className="font-bold text-primary-foreground">
-                {isBn ? "প্রধান অফিস" : "Head Office"}
+                {isBn ? "যোগাযোগ" : "Contact"}
               </p>
               <p className="mt-0.5 leading-relaxed">
-                {isBn ? SITE_CONFIG.address : SITE_CONFIG.addressEn}
+                01778-506500 · 01631-186218
               </p>
             </div>
           </div>
@@ -269,7 +269,7 @@ export default function Footer() {
             <Globe className="w-4 h-4 text-accent shrink-0 mt-0.5" />
             <div>
               <p className="font-bold text-primary-foreground">
-                {isBn ? "অনলাইন যোগাযোগ" : "Online Contact"}
+                {isBn ? "যোগাযোগ ফর্ম" : "Contact Form"}
               </p>
               <p className="mt-0.5">
                 <a

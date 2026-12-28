@@ -41,7 +41,7 @@ export function generateEstimatePDF(estimate: ICEPEstimate): Buffer {
   doc.setFontSize(8.5);
   doc.setTextColor(240, 240, 240);
   doc.text("Civil Engineering · Structural Analysis · Building Estimation & Consultancy", 15, 18);
-  doc.text("Aysha Monjil, House 14/05, Ward 01, Noyabari, Savar Radio Colony, Dhaka | Tel: 01778-506500", 15, 23);
+  doc.text("Dhaka, Bangladesh | Tel: 01778-506500", 15, 23);
 
   currentY = 38;
 

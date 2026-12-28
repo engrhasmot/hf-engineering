@@ -14,9 +14,9 @@ interface ChatMessage {
 const BOT_REPLIES: Record<string, string> = {
   "hello": "Hello! Welcome to HF Design & Engineering Solutions. How can I help you today?",
   "hi": "Hi there! How can we assist you with your construction or engineering needs?",
-  "cost": "You can use our online Cost Estimator tool for a quick budget calculation. Visit /cost-estimator",
-  "price": "You can use our online Cost Estimator tool for a quick budget calculation. Visit /cost-estimator",
-  "service": "We offer: 2D Plans, 3D Exterior/Interior, Structural Design, BOQ Estimation, Plan Passing, and Site Supervision.",
+  "cost": "For a preliminary construction budget, use our Cost Estimator at /cost-estimator. Design and other service fees are contractual, with a fixed quotation after scope is agreed and no hidden charges.",
+  "price": "All service fees are contractual. After a free consultation and agreed scope, we give a fixed quotation with no hidden charges. An advance is paid before work begins.",
+  "service": "We offer: 2D Plans, 3D Exterior/Interior, Structural Design, BOQ Estimation, Plan Submission Support, and Site Supervision.",
   "contact": "You can reach us at 01631-186218 or 01778-506500 or use hf-engineering.vercel.app/contact",
   "phone": "Call us: 01631-186218 or 01778-506500",
   "track": "To track your plan status, visit /track-plan and enter your File ID or phone number.",

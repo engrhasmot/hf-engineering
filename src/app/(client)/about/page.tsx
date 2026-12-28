@@ -14,11 +14,11 @@ import { SITE_CONFIG, SITE_STATS } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    `Learn about HF Design & Engineering Solutions, founded by Engr. Md. Hasmot Ali, Diploma Engineer (Civil), in Savar, Dhaka. ${SITE_STATS.yearsExperience}+ years of civil engineering experience, RAJUK & municipal approvals.`,
+    `Learn about HF Design & Engineering Solutions, by Engr. Md. Hasmot Ali, Diploma Engineer (Civil). ${SITE_STATS.yearsExperience}+ years of civil engineering experience, plan preparation and submission support.`,
   openGraph: {
     title: "About Us | HF Design & Engineering Solutions",
     description:
-      "Premier civil engineering consultancy in Bangladesh. 2D/3D design, structural analysis, BOQ estimation, and building plan passing.",
+      "Building design and engineering support in Bangladesh: 2D/3D design, structural drawings, BOQ estimation and plan submission support.",
   },
 };
 

@@ -158,7 +158,7 @@ export default function BookingForm() {
   const getWhatsAppConfirmationLink = () => {
     const typeLabel =
       consultationType === "consultation"
-        ? "অফিস পরামর্শ (Office Consultation)"
+        ? "ফোন / WhatsApp পরামর্শ"
         : consultationType === "urgent-casting"
         ? "জরুরি ছাদ/ফাউন্ডেশন ঢালাই তদারকি (Urgent Casting)"
         : "সাইট ও জমি পরিদর্শন (Site Visit)";
@@ -210,7 +210,7 @@ export default function BookingForm() {
 
           <p className="text-muted-foreground text-sm sm:text-base max-w-lg mx-auto mb-8 leading-relaxed">
             আপনার অ্যাপয়েন্টমেন্টের অনুরোধটি আমাদের ইঞ্জিনিয়ারিং টিমের কাছে পৌঁছেছে। আমাদের প্রধান ইঞ্জিনিয়ার
-            জনাব মোঃ হাসমত আলী অথবা প্রতিনিধি খুব দ্রুত আপনার ফোনে কল করে সময়টি নিশ্চিত করবেন।
+            জনাব মোঃ হাসমত আলী অথবা প্রতিনিধি আপনার ফোনে কল করে সময়টি নিশ্চিত করবেন।
           </p>
 
           {/* Appointment Summary Box */}
@@ -219,7 +219,7 @@ export default function BookingForm() {
               <span>অ্যাপয়েন্টমেন্ট ধরন</span>
               <span className="font-bold text-foreground">
                 {consultationType === "consultation"
-                  ? "অফিস পরামর্শ (Office Visit)"
+                  ? "ফোন / WhatsApp পরামর্শ"
                   : consultationType === "urgent-casting"
                   ? "জরুরি ঢালাই তদারকি (Casting)"
                   : "সাইট পরিদর্শন (Site Visit)"}
@@ -240,7 +240,7 @@ export default function BookingForm() {
 
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>স্থান</span>
-              <span className="font-bold text-foreground">{location || "সাভার রেডিও কলোনি অফিস"}</span>
+              <span className="font-bold text-foreground">{location || "ফোন / WhatsApp"}</span>
             </div>
 
             {appointmentId && (
@@ -256,7 +256,7 @@ export default function BookingForm() {
             <a href={getWhatsAppConfirmationLink()} target="_blank" rel="noopener noreferrer" className="block">
               <Button className="w-full h-13 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base gap-2.5 shadow-lg shadow-emerald-600/20">
                 <WhatsAppIcon className="w-5 h-5" />
-                <span>তাৎক্ষণিক হোয়াটসঅ্যাপে কনফার্ম করুন</span>
+                <span>WhatsApp-এ মেসেজ পাঠান</span>
               </Button>
             </a>
 
@@ -302,7 +302,7 @@ export default function BookingForm() {
                   ১. পরামর্শের ধরন নির্বাচন করুন *
                 </Label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {/* Option 1: Office Consultation */}
+                  {/* Option 1: Phone / WhatsApp Consultation */}
                   <div
                     onClick={() => setConsultationType("consultation")}
                     className={`cursor-pointer rounded-2xl p-4 border-2 transition-all flex flex-col justify-between ${

@@ -5,11 +5,11 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "2D plans, 3D design, BOQ estimation, government plan passing and on-site supervision — complete civil engineering services in Savar & Dhaka.",
+    "2D plans, 3D design, BOQ estimation, plan submission support and on-site supervision — building design and engineering services in Savar & Dhaka.",
   openGraph: {
     title: "Services | HF Design & Engineering Solutions",
     description:
-      "Building design, 3D elevation, structural drawing, BOQ and plan passing services in Bangladesh.",
+      "Building design, 3D elevation, structural drawing, BOQ and plan submission support in Bangladesh.",
   },
 };
 
@@ -37,7 +37,7 @@ export default function ServicesPage() {
           >
             <AccordionItem value="item-1">
               <AccordionTrigger className="text-left font-semibold">
-                What documents are needed for Plan Passing?
+                What documents are needed for plan submission?
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground leading-relaxed">
                 Generally, you need the original land deed (Dalil), Mutation (Namjari),
@@ -52,7 +52,7 @@ export default function ServicesPage() {
               <AccordionContent className="text-muted-foreground leading-relaxed">
                 Typically, Union Parishad approvals take 1 to 2 weeks, provided all your
                 land documents are clear and there are no boundary disputes. Paurashava or
-                RAJUK approvals take longer — usually 1 to 3 months.
+                Authority review time varies by location, documents and corrections required.
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="item-3">
@@ -80,8 +80,10 @@ export default function ServicesPage() {
                 How do I make payment for your services?
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground leading-relaxed">
-                We accept bKash, Nagad, Rocket, and bank transfer. Typically, 50% is paid
-                in advance and the remaining 50% upon delivery of the final files.
+                All service fees are contractual and confirmed in a fixed quotation after
+                the scope is agreed — no hidden charges. An advance is paid before work
+                begins, and the remaining amount follows the agreed milestones through
+                final delivery. Payment is accepted by bKash and Nagad.
               </AccordionContent>
             </AccordionItem>
           </Accordion>

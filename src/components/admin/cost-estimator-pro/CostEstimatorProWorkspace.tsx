@@ -3022,7 +3022,7 @@ export default function CostEstimatorProWorkspace({ initialTab = "dashboard" }: 
               <Input
                 value={locationForm.name}
                 onChange={(e) => setLocationForm({ ...locationForm, name: e.target.value })}
-                placeholder="e.g. Savar Metro & Radio Colony"
+                placeholder="e.g. Savar, Dhaka"
                 required
               />
             </div>

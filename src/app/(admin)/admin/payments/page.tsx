@@ -610,7 +610,7 @@ export default function PaymentsPage() {
             </div>
             <div className="space-y-1.5">
               <Label>Project Title *</Label>
-              <Input required value={newForm.projectTitle} onChange={e => setNewForm(p => ({ ...p, projectTitle: e.target.value }))} placeholder="Shahin Villa Rajuk Approval" />
+              <Input required value={newForm.projectTitle} onChange={e => setNewForm(p => ({ ...p, projectTitle: e.target.value }))} placeholder="Project title" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
@@ -725,13 +725,13 @@ export default function PaymentsPage() {
                     <div>
                       <h2 className="text-xl font-black text-slate-900 tracking-tight">HF Design &amp; Engineering Solutions</h2>
                       <p className="text-xs font-semibold text-accent tracking-wider uppercase">Design &amp; Engineering Solutions</p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">Civil Engineering · Architecture · RAJUK &amp; City Plan Passing</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">Civil Engineering · Architecture · Plan Submission Support</p>
                     </div>
                   </div>
                   <div className="text-right text-xs text-slate-600 space-y-0.5">
                     <p className="font-semibold text-slate-800">Helpline: +880 1778-506500</p>
                     <p>hf-engineering.vercel.app/contact</p>
-                    <p>Savar Radio Colony, Dhaka</p>
+                    <p>Dhaka, Bangladesh</p>
                   </div>
                 </div>
 

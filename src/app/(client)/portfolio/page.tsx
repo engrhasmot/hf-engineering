@@ -195,8 +195,8 @@ export default function PortfolioPage() {
               },
               {
                 val: formatStat(liveStats?.legalApprovals),
-                label: "Legal Approvals",
-                sub: "RAJUK & Paurashava",
+                label: "Approved Plans",
+                sub: "Authority Approved",
               },
               {
                 val: loading ? "—" : `${allProjects.length}`,

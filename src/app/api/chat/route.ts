@@ -35,7 +35,7 @@ const KB: KBEntry[] = [
     patterns: [/cost|price|খরচ|দাম|কত|rate|রেট|budget|বাজেট|টাকা|fee|ফি|কত টাকা|কত খরচ|price|taka|টaka|billion|crore|lakh/i],
     response: ({ history }) => {
       const mentionedArea = history.some(m => m.content.match(/\d+\s*(sqft|sq\.?\s*ft|বর্গ|ft)/i));
-      let base = `**নির্মাণ খরচের আনুমানিক হিসাব:**\n\n🏠 **Standard:** ৳১,৮০০ – ২,০০০/sqft\n🏛️ **Premium:** ৳২,২০০ – ২,৫০০/sqft\n✨ **Luxury:** ৳২,৮০০ – ৩,৫০০+/sqft\n\n📊 **Design ফি (আলাদা):**\n- 2D Plan: ৳৫,০০০ – ৳২০,০০০\n- 3D Rendering: ৳৮,০০০ – ৳৩০,০০০\n- BOQ Estimation: ৳৩,০০০ – ৳১০,০০০\n\n💡 সঠিক বাজেট জানতে **Area (sqft)** বলুন, আমি হিসাব করে দেব!`;
+      let base = `**নির্মাণ খরচের আনুমানিক হিসাব:**\n\n🏠 **Standard:** ৳১,৮০০ – ২,০০০/sqft\n🏛️ **Premium:** ৳২,২০০ – ২,৫০০/sqft\n✨ **Luxury:** ৳২,৮০০ – ৩,৫০০+/sqft\n\n📊 **Design ও অন্যান্য সার্ভিস ফি:** সবই চুক্তিভিত্তিক (contractual)। কাজের পরিধি ঠিক হওয়ার পর ফিক্সড কোটেশন দেওয়া হয়, কোনো গোপন চার্জ নেই।\n\n💡 সঠিক বাজেট জানতে **Area (sqft)** বলুন, আমি হিসাব করে দেব!`;
       if (mentionedArea) {
         base += `\n\n📎 বা সরাসরি [Cost Estimator](/cost-estimator) ব্যবহার করুন!`;
       }
@@ -62,21 +62,21 @@ const KB: KBEntry[] = [
   // ── 2D Plan ──
   {
     patterns: [/2d|two.?d|নকশা|plan|প্ল্যান|floor.?plan|drawing|ড্রয়িং|আর্কিটেকচার/i],
-    response: `**2D Architectural & Structural Plan:**\n\n✅ আমরা যা করি:\n- AutoCAD Floor Plan (Ground to Roof)\n- Structural Reinforcement Drawing\n- Plumbing & Electrical Layout\n- Section & Elevation Drawing\n- RAJUK/Paurashava অনুমোদন যোগ্য Drawing\n\n⏱️ **সময়:** ৫ – ১৫ কার্যদিবস\n💰 **খরচ:** ৳৫,০০০ থেকে শুরু\n\n📋 **আপনার প্ল্যানের জন্য দরকার:**\n- প্লটের সাইজ (দৈর্ঘ্য × প্রস্থ)\n- তলার সংখ্যা\n- পারিবারিক চাহিদা\n\n📞 যোগাযোগ: 01778-506500`,
+    response: `**2D Architectural & Structural Plan:**\n\n✅ আমরা যা করি:\n- AutoCAD Floor Plan (Ground to Roof)\n- Structural Reinforcement Drawing\n- Plumbing & Electrical Layout\n- Section & Elevation Drawing\n- RAJUK/Paurashava অনুমোদন যোগ্য Drawing\n\n⏱️ **সময়:** ৭ – ১৫ দিন\n💰 **ফি:** চুক্তিভিত্তিক (contractual) — পরিধি ঠিক হওয়ার পর ফিক্সড কোটেশন, কোনো গোপন চার্জ নেই\n\n📋 **আপনার প্ল্যানের জন্য দরকার:**\n- প্লটের সাইজ (দৈর্ঘ্য × প্রস্থ)\n- তলার সংখ্যা\n- পারিবারিক চাহিদা\n\n📞 যোগাযোগ: 01778-506500`,
     followUps: ["3D Design ও করেন?", "রাজউক পাস করাবো", "খরচ কত হবে?"],
     context: "2d",
   },
   // ── 3D Design ──
   {
     patterns: [/3d|three.?d|render|রেন্ডার|exterior|ইন্টেরিয়র|interior|elevation|ভিজ্যুয়াল|ভিউ/i],
-    response: `**3D Exterior & Interior Design:**\n\n🎨 Photorealistic 3D rendering দিয়ে আপনার বাড়ির নির্মাণের আগেই দেখে নিন!\n\n✅ **3D Exterior:**\n- Front, Side, Rear Elevation\n- Day & Night Rendering\n- Multiple Color Variants\n\n✅ **3D Interior:**\n- Living Room, Bedroom, Kitchen\n- Furniture Layout\n- Material Selection\n\n⏱️ **সময়:** ৩ – ৭ কার্যদিবস\n💰 **খরচ:** ৳৮,০০০ থেকে শুরু\n\n📸 আমাদের কাজ দেখুন: [Portfolio](/portfolio)`,
+    response: `**3D Exterior & Interior Design:**\n\n🎨 Photorealistic 3D rendering দিয়ে আপনার বাড়ির নির্মাণের আগেই দেখে নিন!\n\n✅ **3D Exterior:**\n- Front, Side, Rear Elevation\n- Day & Night Rendering\n- Multiple Color Variants\n\n✅ **3D Interior:**\n- Living Room, Bedroom, Kitchen\n- Furniture Layout\n- Material Selection\n\n⏱️ **সময়:** ৫ – ১০ দিন\n💰 **ফি:** চুক্তিভিত্তিক (contractual) — পরিধি ঠিক হওয়ার পর ফিক্সড কোটেশন, কোনো গোপন চার্জ নেই\n\n📸 আমাদের কাজ দেখুন: [Portfolio](/portfolio)`,
     followUps: ["2D Plan ও করব", "পোর্টফোলিও দেখুন", "সময় কত লাগবে?"],
     context: "3d",
   },
   // ── Rajuk / Plan Passing ──
   {
     patterns: [/rajuk|রাজউক|plan.?pass|প্ল্যান.?পাস|approval|অনুমোদন|municipality|পৌরসভা|ইউপি|union|সিটি কর্পোরেশন|নগরী/i],
-    response: `**রাজউক/পৌরসভা প্ল্যান পাসিং সেবা:**\n\n📋 আমরা সম্পূর্ণ প্রক্রিয়া পরিচালনা করি:\n\n1️⃣ Architectural Drawing প্রস্তুতি\n2️⃣ Structural Drawing\n3️⃣ Application ফর্ম পূরণ\n4️⃣ ফি জমা ও দাখিল\n5️⃣ নিয়মিত Follow-up\n6️⃣ অনুমোদিত Copy সংগ্রহ\n\n⏱️ **সাধারণ সময়:**\n- পৌরসভা/ইউপি: ১৫ – ৩০ দিন\n- RAJUK: ৩০ – ৯০ দিন\n\n💰 **সার্ভিস চার্জ:** প্লট সাইজ ও এলাকা অনুযায়ী\n\n📞 বিস্তারিত: 01778-506500`,
+    response: `**প্ল্যান প্রস্তুতি ও জমা দেওয়ার সহায়তা:**\n\n📋 আমরা ড্রয়িং ও কাগজপত্র প্রস্তুতিতে সহায়তা করি:\n\n1️⃣ Architectural Drawing প্রস্তুতি\n2️⃣ Structural Drawing\n3️⃣ Application ফর্ম পূরণ\n4️⃣ ফি জমা ও দাখিল\n5️⃣ নিয়মিত Follow-up\n6️⃣ কর্তৃপক্ষের সিদ্ধান্ত অনুযায়ী পরবর্তী ধাপ\n\n⏱️ **সাধারণ সময়:**\n- পৌরসভা/ইউপি: ১৫ – ৩০ দিন\n- RAJUK: ৩০ – ৯০ দিন\n\n💰 **সার্ভিস ফি:** চুক্তিভিত্তিক (contractual) — পরিধি ঠিক হওয়ার পর ফিক্সড কোটেশন, কোনো গোপন চার্জ নেই\n\n📞 বিস্তারিত: 01778-506500`,
     followUps: ["ফি কত?", "কত দিন লাগবে?", "Documents কি লাগবে?"],
     context: "rajuk",
   },
@@ -104,21 +104,21 @@ const KB: KBEntry[] = [
   // ── Appointment / Book ──
   {
     patterns: [/appointment|অ্যাপয়েন্টমেন্ট|book|বুক|meeting|মিটিং|visit|ভিজিট|consultation|কনসালটেশন|দেখা|সাক্ষাৎ|ফিরে|এসে|আসব|যাব/i],
-    response: `**অ্যাপয়েন্টমেন্ট বুক করুন:**\n\n📅 আমাদের সাথে দেখা করুন:\n- 🏢 অফিস ভিজিট: শনি–বৃহ: ৯টা – ৯টা\n- 🏗️ সাইট ভিজিট: পূর্ব নির্ধারিত সময়\n- 💻 অনলাইন কনসালটেশন\n\n📍 **অফিস:** Aysha Monjil, House 14/05, Savar Radio Colony, Dhaka\n\n👉 [Appointment বুক করুন](/book-appointment)\n📞 সরাসরি: 01778-506500\n💬 WhatsApp: +8801778506500`,
+    response: `**অ্যাপয়েন্টমেন্ট রিকোয়েস্ট করুন:**\n\n📞 ফোন: 01778-506500, 01631-186218\n💬 WhatsApp: +8801778506500\n\n👉 [Appointment রিকোয়েস্ট](/book-appointment)`,
     followUps: ["বুক করুন", "অফিসের সময় কত?", "লোকেশন দেখুন"],
     context: "appointment",
   },
   // ── Location / Address ──
   {
     patterns: [/address|ঠিকানা|location|অবস্থান|where|কোথায়|office|অফিস|savar|dhaka|ashulia|জিরাবো|রেডিও|colony|মানজিল/i],
-    response: `**আমাদের অফিস:**\n\n📍 Aysha Monjil, House 14/05, Ward No 1\nNoyabari, Savar Radio Colony, Dhaka\n\n🕐 **অফিস সময়:**\nশনি–বৃহস্পতি: সকাল ৯টা – রাত ৯টা\nশুক্রবার: সকাল ১০টা – সন্ধ্যা ৬টা\n\n📞 **ফোন:** 01631-186218, 01778-506500\n🌐 **অনলাইন যোগাযোগ:** hf-engineering.vercel.app/contact\n\n🗺️ [Google Maps-এ দেখুন](https://maps.app.goo.gl/wdBzkKfqCw4Kbggs7)`,
+    response: `**যোগাযোগ:**\n\n📞 ফোন: 01778-506500, 01631-186218\n💬 WhatsApp: +8801778506500\n👉 [Contact Form](/contact)`,
     followUps: ["Map দেখুন", "Appointment বুক করুন", "ফোন নম্বর দিন"],
     context: "location",
   },
   // ── Contact / Phone ──
   {
     patterns: [/contact|যোগাযোগ|phone|ফোন|call|কল|number|নম্বর|mobile|মোবাইল|whatsapp/i],
-    response: `**আমাদের সাথে যোগাযোগ করুন:**\n\n📞 **Engineer Hasmot:** 01631-186218\n📞 **Office:** 01778-506500\n🌐 **অনলাইন যোগাযোগ:** hf-engineering.vercel.app/contact\n💬 **WhatsApp:** +8801778506500\n\n👉 [Contact Page](/contact)\n👉 [WhatsApp Chat](https://wa.me/8801778506500)\n\n⏰ সকাল ৯টা – রাত ৯টা পর্যন্ত পাওয়া যায়।`,
+    response: `**যোগাযোগ করুন:**\n\n📞 ফোন: 01778-506500, 01631-186218\n💬 WhatsApp: +8801778506500\n👉 [Contact Form](/contact)`,
     followUps: ["WhatsApp এ কথা বলুন", "কল করুন", "যোগাযোগ ফর্ম"],
     context: "contact",
   },
@@ -145,7 +145,7 @@ const KB: KBEntry[] = [
   // ── Complaint / Problem ──
   {
     patterns: [/complaint|অভিযোগ|problem|সমস্যা|issue|বিষয়|bad|খারাপ|worst|সবচেয়ে খারাপ|angry|রাগ|frustrated|হতাশ/i],
-    response: `আমি আপনার হতাশা বুঝতে পারছি। 🙏\n\n**আমাদের সাথে সরাসরি যোগাযোগ করুন:**\n\n📞 **Engineer Hasmot:** 01631-186218\n📞 **Office:** 01778-506500\n🌐 **অনলাইন যোগাযোগ:** hf-engineering.vercel.app/contact\n💬 **WhatsApp:** +8801778506500\n\n⏰ সকাল ৯টা – রাত ৯টা আমরা সাহায্য করতে প্রস্তুত।`,
+    response: `**যোগাযোগ করুন:**\n\n📞 ফোন: 01778-506500, 01631-186218\n💬 WhatsApp: +8801778506500\n👉 [Contact Form](/contact)`,
     followUps: ["কল করুন", "WhatsApp এ পাঠান", "ফিরে যান"],
     context: "complaint",
   },
@@ -158,7 +158,7 @@ const KB: KBEntry[] = [
   // ── How / কীভাবে ──
   {
     patterns: [/কীভাবে|কিভাবে|how|কোনভাবে|steps|পদ্ধতি|process|প্রক্রিয়া|শুরু|start|begin/i],
-    response: `**শুরু করার পদ্ধতি:**\n\n1️⃣ **প্রথমে কল করুন:** 01778-506500\n2️⃣ **প্লটের তথ্য দিন:** সাইজ, লোকেশন, তলার সংখ্যা\n3️⃣ **অ্যাপয়েন্টমেন্ট নিন:** অফিস বা সাইট ভিজিট\n4️⃣ **Design ফাইনাল করুন:** 2D/3D Layout\n5️⃣ **প্ল্যান পাস করুন:** RAJUK/পৌরসভা\n6️⃣ **নির্মাণ শুরু করুন:** সাইট সুপারভিশন সহ\n\n👉 এখনই [Appointment বুক করুন](/book-appointment)!`,
+    response: `**শুরু করার পদ্ধতি:**\n\n1️⃣ **প্রথমে কল করুন:** 01778-506500\n2️⃣ **প্লটের তথ্য দিন:** সাইজ, লোকেশন, তলার সংখ্যা\n3️⃣ **অ্যাপয়েন্টমেন্ট নিন:** অফিস বা সাইট ভিজিট\n4️⃣ **Design ফাইনাল করুন:** 2D/3D Layout\n5️⃣ **প্ল্যান জমা দিন:** সংশ্লিষ্ট কর্তৃপক্ষের কাছে\n6️⃣ **নির্মাণ শুরু করুন:** সাইট সুপারভিশন সহ\n\n👉 এখনই [Appointment বুক করুন](/book-appointment)!`,
     followUps: ["Appointment বুক করুন", "খরচ কত হবে?", "ফোন নম্বর দিন"],
     context: "process",
   },
@@ -172,7 +172,7 @@ const KB: KBEntry[] = [
   // ── Payment / পেমেন্ট ──
   {
     patterns: [/payment|পেমেন্ট|বিল|bill|invoice|ইনভয়েস|টাকা দেব|কিস্তি|installment|advance|অগ্রিম|পেমেন্ট/i],
-    response: `**পেমেন্ট সিস্টেম:**\n\n💰 আমাদের পেমেন্ট সিস্টেম:\n- **অগ্রিম:** কাজ শুরুর আগে ৫০%\n- **মধ্যবর্তী:** কাজ ৫০% শেষে ২৫%\n- **শেষ:** কাজ শেষে ২৫%\n\n📋 **পেমেন্ট মেথড:**\n- নগদ\n- বিকাশ/নগদ/রকেট\n- ব্যাংক ট্রান্সফার\n\n📞 বিস্তারিত জানতে: 01778-506500`,
+    response: `**পেমেন্ট সিস্টেম:**\n\n💰 সব সার্ভিস ফি চুক্তিভিত্তিক (contractual)। কাজের পরিধি ঠিক হওয়ার পর ফিক্সড কোটেশন দেওয়া হয় — কোনো গোপন চার্জ নেই।\n\n- **অ্যাডভান্স:** কাজ শুরুর আগে\n- **বাকি টাকা:** লিখিত অ্যাগ্রিমেন্টের ধাপ (milestone) অনুযায়ী চূড়ান্ত ডেলিভারি পর্যন্ত\n\n📋 **পেমেন্ট মেথড:** বিকাশ ও নগদ\n\n📞 বিস্তারিত জানতে: 01778-506500`,
     followUps: ["Invoice দিন", "কত টাকা?", "Payment করুন"],
     context: "payment",
   },
@@ -268,7 +268,7 @@ function getSmartResponse(userMessage: string, history: ChatMessage[]): { respon
   }
   if (followUp === 'appointment') {
     return {
-      response: `[Appointment বুক করুন](/book-appointment) - এখনই!\n\n📅 আপনি বেছে নিতে পারেন:\n- 🏢 অফিস ভিজিট\n- 🏗️ সাইট ভিজিট\n- 💻 অনলাইন কনসালটেশন\n\n📍 Aysha Monjil, Savar Radio Colony, Dhaka\n📞 01778-506500`,
+      response: `[Appointment রিকোয়েস্ট](/book-appointment)\n\n📞 01778-506500, 01631-186218\n💬 WhatsApp: +8801778506500`,
       followUps: ["লোকেশন দেখুন", "সময় কত?", "ফোন নম্বর দিন"],
     };
   }

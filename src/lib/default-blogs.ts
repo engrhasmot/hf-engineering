@@ -42,10 +42,6 @@ export const DEFAULT_BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-09-10T10:00:00.000Z",
     status: "published",
     readingTime: "4 min read",
-    coverImage: {
-      url: "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?q=80&w=1200&auto=format&fit=crop",
-      publicId: "blog/civil-engineer-safety",
-    },
   },
   {
     _id: "soil-test-importance",
@@ -74,10 +70,6 @@ export const DEFAULT_BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-09-15T12:00:00.000Z",
     status: "published",
     readingTime: "5 min read",
-    coverImage: {
-      url: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?q=80&w=1200&auto=format&fit=crop",
-      publicId: "blog/soil-test-drilling",
-    },
   },
   {
     _id: "roof-casting-mistakes",
@@ -107,10 +99,6 @@ export const DEFAULT_BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-09-22T14:30:00.000Z",
     status: "published",
     readingTime: "6 min read",
-    coverImage: {
-      url: "https://images.unsplash.com/photo-1504307651254-35680f356f12?q=80&w=1200&auto=format&fit=crop",
-      publicId: "blog/roof-casting-site",
-    },
   },
   {
     _id: "construction-cost-savar",
@@ -142,10 +130,6 @@ export const DEFAULT_BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-09-28T16:00:00.000Z",
     status: "published",
     readingTime: "4 min read",
-    coverImage: {
-      url: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=1200&auto=format&fit=crop",
-      publicId: "blog/construction-costing",
-    },
   },
   {
     _id: "plan-passing-documents",
@@ -174,10 +158,6 @@ export const DEFAULT_BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-10-05T09:00:00.000Z",
     status: "published",
     readingTime: "5 min read",
-    coverImage: {
-      url: "https://images.unsplash.com/photo-1450133064473-71024230f91b?q=80&w=1200&auto=format&fit=crop",
-      publicId: "blog/plan-approval-paperwork",
-    },
   },
   {
     _id: "bnbc-2020-earthquake",
@@ -201,9 +181,5 @@ export const DEFAULT_BLOG_POSTS: BlogPost[] = [
     publishedAt: "2026-10-12T11:00:00.000Z",
     status: "published",
     readingTime: "6 min read",
-    coverImage: {
-      url: "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?q=80&w=1200&auto=format&fit=crop",
-      publicId: "blog/earthquake-resilient-structure",
-    },
   },
 ];

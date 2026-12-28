@@ -42,7 +42,7 @@ const COMMON_SERVICES = [
   "Structural Design & Detailing (BNBC Compliant)",
   "Plumbing, Sanitary & Drainage Layout",
   "Electrical Circuit & Lighting Design",
-  "Rajuk / Municipality Plan Passing Clearance",
+  "Plan Preparation & Submission Support",
   "BOQ (Bill of Quantities) & Cost Estimation",
   "Soil Test & Geotechnical Investigation",
   "Construction Site Supervision & Quality Audit",
@@ -361,10 +361,10 @@ export default function AdminQuotationsPage() {
                 HF DESIGN & ENGINEERING SOLUTIONS
               </h2>
               <p className="text-xs text-slate-500 font-medium tracking-wide mt-0.5">
-                Architectural Design • Structural Engineering • Rajuk Approval • Supervision
+                Architectural Design • Structural Engineering • Plan Submission Support • Supervision
               </p>
               <p className="text-xs text-slate-600 mt-1">
-                House 14/05, Ward 01, Noyabari, Savar Radio Colony, Dhaka
+                Dhaka, Bangladesh
               </p>
               <p className="text-xs text-slate-600">
                 📞 +880 1631-186218, +880 1778-506500 | 🌐 hf-engineering.vercel.app/contact

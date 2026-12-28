@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import Image from "next/image";
 import {
   ArrowRight,
   CheckCircle2,
@@ -29,7 +28,6 @@ const services = [
     id: "2d-plan",
     icon: PencilRuler,
     title: "2D Architectural & Structural Plan",
-    image: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=900&auto=format&fit=crop",
     badge: "Most Popular",
     badgeColor: "bg-accent text-accent-foreground",
     description:
@@ -42,7 +40,7 @@ const services = [
       "Plumbing & Electrical Drafts",
     ],
     deliveryDays: "7–15 Days",
-    startingPrice: "From ৳5,000",
+    feeTerms: "Contractual",
     ctaText: "Get a Plan",
     ctaHref: "/book-appointment",
     waText: "I am interested in 2D Architectural & Structural Plan.",
@@ -51,7 +49,6 @@ const services = [
     id: "3d-design",
     icon: Building2,
     title: "3D Exterior & Interior Renderings",
-    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=900&auto=format&fit=crop",
     badge: "Visualization",
     badgeColor: "bg-purple-600 text-white",
     description:
@@ -63,7 +60,7 @@ const services = [
       "3D Walkthrough Animations",
     ],
     deliveryDays: "5–10 Days",
-    startingPrice: "From ৳3,000",
+    feeTerms: "Contractual",
     ctaText: "Get 3D Design",
     ctaHref: "/book-appointment",
     waText: "I am interested in 3D Exterior & Interior Renderings.",
@@ -72,7 +69,6 @@ const services = [
     id: "boq",
     icon: Calculator,
     title: "BOQ Construction Cost Estimation",
-    image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=900&auto=format&fit=crop",
     badge: "Budget Smart",
     badgeColor: "bg-emerald-600 text-white",
     description:
@@ -84,7 +80,7 @@ const services = [
       "Finishing Material Budgeting",
     ],
     deliveryDays: "3–5 Days",
-    startingPrice: "From ৳2,000",
+    feeTerms: "Contractual",
     ctaText: "Estimate Cost",
     ctaHref: "/cost-estimator",
     waText: "I am interested in BOQ Construction Cost Estimation.",
@@ -92,29 +88,27 @@ const services = [
   {
     id: "plan-passing",
     icon: FileCheck2,
-    title: "Municipal Plan Passing Approvals",
-    image: "https://images.unsplash.com/photo-1568992687947-868a62a9f521?q=80&w=900&auto=format&fit=crop",
-    badge: "Legal Clearance",
+    title: "Plan Preparation & Submission Support",
+    badge: "Submission Support",
     badgeColor: "bg-blue-600 text-white",
     description:
-      "We handle all the paperwork and bureaucracy. From Union Parishad to Paurashava and RAJUK, we ensure your building plan receives full legal approval.",
+      "We help prepare drawings and documents for submission to Union Parishad, Paurashava, RAJUK or the relevant authority. Approval is decided by the authority and is not guaranteed.",
     scope: [
       "Documentation Preparation",
       "Soil Test Reports",
-      "Authority Liaison",
+      "Submission Document Support",
       "Real-time File Tracking",
     ],
     deliveryDays: "1–3 Months",
-    startingPrice: "From ৳10,000",
-    ctaText: "Start Approval",
+    feeTerms: "Contractual",
+    ctaText: "Start Submission Support",
     ctaHref: "/book-appointment",
-    waText: "I am interested in Municipal Plan Passing Approvals.",
+    waText: "I am interested in plan preparation and submission support.",
   },
   {
     id: "supervision",
     icon: HardHat,
     title: "On-site Technical Supervision",
-    image: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=900&auto=format&fit=crop",
     badge: "During Construction",
     badgeColor: "bg-orange-600 text-white",
     description:
@@ -126,7 +120,7 @@ const services = [
       "Safety Protocol Enforcement",
     ],
     deliveryDays: "Throughout Construction",
-    startingPrice: "Contract-based",
+    feeTerms: "Contractual",
     ctaText: "Book Supervision",
     ctaHref: "/book-appointment",
     waText: "I am interested in On-site Technical Supervision.",
@@ -135,7 +129,6 @@ const services = [
     id: "structural-bnbc",
     icon: ShieldCheck,
     title: "Structural & BNBC Analysis",
-    image: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=900&auto=format&fit=crop",
     badge: "BNBC 2020",
     badgeColor: "bg-primary text-primary-foreground",
     description:
@@ -147,7 +140,7 @@ const services = [
       "Seismic & Wind Check (BNBC 2020)",
     ],
     deliveryDays: "7–15 Days",
-    startingPrice: "Contract-based",
+    feeTerms: "Contractual",
     ctaText: "Book Structural Review",
     ctaHref: "/book-appointment",
     waText: "I am interested in Structural & BNBC Analysis.",
@@ -156,11 +149,10 @@ const services = [
     id: "soil-test",
     icon: Layers,
     title: "Digital Soil Test & Land Survey",
-    image: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?q=80&w=900&auto=format&fit=crop",
     badge: "Site Investigation",
     badgeColor: "bg-teal-600 text-white",
     description:
-      "Digital land survey and soil investigation support so foundation type and depth are decided from measured ground data, not guesswork — including soil test report coordination for plan approval.",
+      "Digital land survey and soil investigation support so foundation type and depth are decided from measured ground data, not guesswork — including soil test report coordination for plan submission.",
     scope: [
       "Digital Land Survey & Boundary Layout",
       "Soil Test (SPT) Coordination",
@@ -168,7 +160,7 @@ const services = [
       "Foundation Recommendation",
     ],
     deliveryDays: "3–7 Days",
-    startingPrice: "Contract-based",
+    feeTerms: "Contractual",
     ctaText: "Request Soil Test & Survey",
     ctaHref: "/book-appointment",
     waText: "I am interested in Digital Soil Test & Land Survey.",
@@ -191,8 +183,8 @@ export function ServicesHero() {
       value: formatStat(liveStats?.projects),
       label: "Projects",
     },
-    { icon: Star, value: `${SITE_STATS.yearsExperience}+`, label: "Years Experience" },
-    { icon: FileCheck2, value: formatStat(liveStats?.legalApprovals), label: "Legal Approvals" },
+    { icon: Star, value: `${SITE_STATS.yearsExperience}+`, label: "Years Work Experience" },
+    { icon: FileCheck2, value: formatStat(liveStats?.legalApprovals), label: "Approved Plans" },
   ];
 
   return (
@@ -325,8 +317,6 @@ export function ServicesList() {
                     {svc.badge}
                   </div>
 
-                  {/* Overlay */}
-                  <span className="absolute bottom-2 right-2 z-20 px-2 py-0.5 rounded-full bg-black/55 text-white text-[10px] font-medium">Illustrative image</span>
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
                   {/* Hover CTA */}
@@ -338,17 +328,23 @@ export function ServicesList() {
                     </Link>
                   </div>
 
-                  <Image
-                    src={svc.image}
-                    alt={`${svc.title} (illustrative stock image)`}
-                    width={900}
-                    height={500}
-                    className="w-full h-[380px] md:h-[440px] object-cover group-hover:scale-105 transition-transform duration-700"
-                    priority={idx === 0}
-                  />
+                  <div
+                    aria-hidden="true"
+                    className="relative h-[380px] md:h-[440px] bg-primary"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.14) 1px, transparent 1px)",
+                      backgroundSize: "36px 36px",
+                    }}
+                  >
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 px-8 text-center text-primary-foreground">
+                      <Icon className="h-24 w-24 text-accent" />
+                      <p className="max-w-md text-2xl font-bold font-heading">{svc.title}</p>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Delivery & Price Info */}
+                {/* Delivery & Fee Terms */}
                 <div className="mt-4 flex gap-3">
                   <div className="flex-1 flex items-center gap-2 bg-secondary/50 border border-border rounded-xl px-4 py-3">
                     <Clock className="w-4 h-4 text-accent shrink-0" />
@@ -360,8 +356,8 @@ export function ServicesList() {
                   <div className="flex-1 flex items-center gap-2 bg-secondary/50 border border-border rounded-xl px-4 py-3">
                     <Star className="w-4 h-4 text-accent shrink-0" />
                     <div>
-                      <p className="text-[10px] text-muted-foreground">Starting Price</p>
-                      <p className="text-sm font-semibold text-foreground">{svc.startingPrice}</p>
+                      <p className="text-[10px] text-muted-foreground">Fee</p>
+                      <p className="text-sm font-semibold text-foreground">{svc.feeTerms}</p>
                     </div>
                   </div>
                 </div>

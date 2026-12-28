@@ -1,40 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ExternalLink,
-  Mail,
   Phone,
-  MapPin,
-  Loader2,
   Users,
   Compass,
   Award,
   ShieldCheck,
   Building2,
-  Layers,
   HardHat,
-  Sparkles,
   CheckCircle2,
   Calendar,
   MessageCircle,
   FileCheck2,
-  Cpu,
 } from "lucide-react";
 import SEOHead from "@/components/shared/SEOHead";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
 import { SITE_CONFIG, bengaliNumber } from "@/lib/constants";
 import { useSiteStats } from "@/lib/use-site-stats";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
@@ -60,7 +44,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
   {
     _id: "hasmot-ali",
     name: "Engr. Md. Hasmot Ali",
-    designation: "Founder & Lead Structural Consultant",
+    designation: "Founder",
     credential: "Diploma Engineer (Civil)",
     bio: "Passionate Civil Engineer dedicated to turning architectural concepts into safe, structural realities. Over 10 years of professional practice across Savar and greater Dhaka. Highly proficient in computational structural analysis, BNBC 2020 seismic & wind load detailing, AutoCAD (2D/3D), and Autodesk Revit modeling. Combines advanced engineering design with hands-on site management for foundation and roof casting quality control.",
     image: {
@@ -164,7 +148,6 @@ function whatsappForMember(member: TeamMember): string {
 export default function TeamPage() {
   const [members, setMembers] = useState<TeamMember[]>(DEFAULT_MEMBERS);
   const [loading, setLoading] = useState(true);
-  const [selected, setSelected] = useState<TeamMember | null>(null);
   const liveStats = useSiteStats();
 
   useEffect(() => {
@@ -180,6 +163,7 @@ export default function TeamPage() {
             );
             return {
               ...m,
+              designation: (m.designation || def?.designation || "").replace(/\s*&\s*Lead Structural\s+Consultant/i, ""),
               credential: def?.credential || "",
               bio: m.bio || def?.bio || "",
               expertise: m.expertise?.length > 0 ? m.expertise : def?.expertise || [],
@@ -206,331 +190,220 @@ export default function TeamPage() {
 
 
   return (
-    <div className="w-full min-h-screen bg-background selection:bg-accent/20 selection:text-accent">
+    <div className="w-full bg-background">
       <SEOHead
-        title="Our Engineering Team - Expert Civil Engineers & Drafters"
-        description="Meet the experienced civil engineers, structural consultants, and architectural drafters at HF Design & Engineering Solutions, Savar, Dhaka."
+        title="Our Team"
+        description="Meet the people behind HF Design & Engineering Solutions — building design planned with 10+ years of practical work experience."
       />
 
-      {/* ─── HERO SECTION ─── */}
-      <section className="relative bg-primary pt-32 pb-20 overflow-hidden text-primary-foreground border-b border-primary/20">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-primary px-4 pb-10 pt-28 text-center text-primary-foreground">
         <div
-          className="absolute inset-0 opacity-15 pointer-events-none"
+          className="pointer-events-none absolute inset-0 opacity-15"
           style={{
             backgroundImage:
               "linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)",
             backgroundSize: "40px 40px",
           }}
         />
-
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-accent/20 blur-[130px] rounded-full pointer-events-none" />
-
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/40 text-accent text-sm font-semibold mb-6 shadow-sm"
-          >
-            <Users className="w-4 h-4 text-accent" />
-            Engineering Leadership & Technical Excellence
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-4xl sm:text-5xl md:text-6xl font-extrabold font-heading tracking-tight mb-5"
-          >
-            Meet Our <span className="text-accent">Engineering Team</span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="text-lg md:text-xl text-primary-foreground/85 max-w-3xl mx-auto font-normal leading-relaxed mb-8"
-          >
-            পরিকল্পিত নকশা ও শতভাগ নিরাপদ ভবন নির্মাণের কারিগর। আধুনিক সফটওয়্যার এনালাইসিস এবং বাস্তব
-            অভিজ্ঞতার সমন্বয়ে সাভার ও ঢাকার বিশ্বস্ত সিভিল ইঞ্জিনিয়ারিং প্যানেল।
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium text-primary-foreground/80"
-          >
-            <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-1.5 rounded-full border border-white/15">
-              <Award className="w-4 h-4 text-accent" />
-              ১০+ বছর সমন্বিত অভিজ্ঞতা
+        <div className="relative z-10 mx-auto max-w-3xl">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/20 px-4 py-1.5 text-xs font-semibold text-accent">
+            <Users className="h-4 w-4" /> {members.length} Real Members
+          </span>
+          <h1 className="font-heading text-3xl font-extrabold tracking-tight md:text-5xl">
+            Meet Our <span className="text-accent">Team</span>
+          </h1>
+          <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-primary-foreground/85">
+            Building design, planned with experience — 10+ years of practical work in 2D plans,
+            3D views, structural design, BOQ and construction guidance.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-primary-foreground/85">
+            <span className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5">
+              <Award className="h-4 w-4 text-accent" /> 10+ Years Work Experience
             </span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-1.5 rounded-full border border-white/15">
-              <ShieldCheck className="w-4 h-4 text-accent" />
-              BNBC ২০২০ কোড স্পেশালিস্ট
+            <span className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5">
+              <ShieldCheck className="h-4 w-4 text-accent" /> BNBC 2020 Standards
             </span>
-            <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-1.5 rounded-full border border-white/15">
-              <Building2 className="w-4 h-4 text-accent" />
-              {liveStats ? bengaliNumber(liveStats.legalApprovals) : "—"} অনুমোদিত প্রজেক্ট
+            <span className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5">
+              <Building2 className="h-4 w-4 text-accent" />
+              {liveStats ? bengaliNumber(liveStats.legalApprovals) : "—"} Approved Plans
             </span>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* ─── FEATURED LEADERSHIP PROFILES ─── */}
-      <section className="py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <span className="text-accent text-xs font-bold uppercase tracking-wider block mb-2">
-            মূল নেতৃত্ব ও কনসালটেন্ট
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-foreground mb-3">
-            Principal Consultants & Engineers
-          </h2>
-          <p className="text-muted-foreground text-sm sm:text-base">
-            আপনার বাড়ি বা প্রজেক্টের প্রতিটি নকশা যাদের প্রত্যক্ষ তত্ত্বাবধানে পুঙ্খানুপুঙ্খভাবে তৈরি হয়।
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+      {/* Members */}
+      <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {members.map((member, idx) => (
-            <motion.div
+            <motion.article
               key={member._id || idx}
-              initial={{ opacity: 0, y: 25 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.15 }}
-              className="bg-card rounded-3xl border border-border hover:border-accent/40 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group"
+              transition={{ duration: 0.45, delay: idx * 0.1 }}
+              className="flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-all hover:border-accent/40 hover:shadow-lg"
             >
-              <div>
-                {/* Header Banner & Photo */}
-                <div className="relative h-32 bg-gradient-to-r from-primary via-[#0B2A4A] to-primary/90 p-6 flex items-end">
-                  <div className="absolute top-4 right-4">
-                    <Badge className="bg-accent/20 text-accent border border-accent/30 text-[11px] font-semibold">
-                      {member.credential || member.designation}
-                    </Badge>
-                  </div>
-                </div>
-
-                <div className="px-6 sm:px-8 pb-4 relative">
-                  {/* Avatar */}
-                  <div className="relative -mt-16 mb-4 flex items-end justify-between">
-                    <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 p-[2.5px] shadow-xl">
-                      <div className="w-full h-full rounded-[14px] bg-slate-900 overflow-hidden relative">
-                        {member.image?.url ? (
-                          <Image
-                            src={member.image.url}
-                            alt={member.name}
-                            fill
-                            className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-[#0B2A4A] flex items-center justify-center text-accent">
-                            <Compass className="w-10 h-10" />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 mb-2">
-                      {member.phone && (
-                        <a
-                          href={`tel:${member.phone.replace(/[^0-9+]/g, "")}`}
-                          className="p-2.5 rounded-xl bg-muted hover:bg-primary hover:text-primary-foreground text-foreground transition-all shadow-xs"
-                          title="Call Direct"
-                        >
-                          <Phone className="w-4 h-4" />
-                        </a>
-                      )}
-                      <a
-                        href={`https://wa.me/${whatsappForMember(member)}?text=${encodeURIComponent(
-                          `আসসালামু আলাইকুম, আমি ${member.name} এর সাথে ড্রয়িং ও প্রজেক্ট নিয়ে কথা বলতে চাই।`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-600 text-emerald-600 hover:text-white transition-all shadow-xs"
-                        title="WhatsApp Chat"
-                      >
-                        <WhatsAppIcon className="w-4 h-4" />
-                      </a>
-                      {member.email && (
-                        <a
-                          href={`mailto:${member.email}`}
-                          className="p-2.5 rounded-xl bg-muted hover:bg-accent hover:text-primary text-foreground transition-all shadow-xs"
-                          title="Send Email"
-                        >
-                          <Mail className="w-4 h-4" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Name & Designation */}
-                  <div>
-                    <h3 className="text-2xl font-bold font-heading text-foreground group-hover:text-primary transition-colors">
-                      {member.name}
-                    </h3>
-                    <p className="text-sm font-semibold text-accent mt-0.5">
-                      {member.designation}
-                    </p>
-                    <p className="text-xs text-muted-foreground font-medium mt-1">
-                      HF Design & Engineering Solutions · Savar, Dhaka
-                    </p>
-                    {member.phone && (
-                      <p className="text-xs text-muted-foreground font-medium mt-0.5">
-                        <a href={`tel:${member.phone.replace(/[^0-9+]/g, "")}`} className="hover:text-accent">
-                          {member.phone}
-                        </a>
-                        {" · WhatsApp: "}
-                        <a
-                          href={`https://wa.me/${whatsappForMember(member)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover:text-accent"
-                        >
-                          +{whatsappForMember(member)}
-                        </a>
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Bio */}
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-4 leading-relaxed whitespace-pre-line line-clamp-4">
-                    {member.bio}
-                  </p>
-
-                  {/* Expertise Badges */}
-                  {member.expertise && member.expertise.length > 0 && (
-                    <div className="mt-5 pt-4 border-t border-border/60">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
-                        বিশেষজ্ঞ স্কিল ও সফটওয়্যার
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {member.expertise.map((skill) => (
-                          <span
-                            key={skill}
-                            className="text-xs px-2.5 py-1 rounded-lg bg-muted text-foreground/80 border border-border/60 font-medium"
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
+              <div className="flex gap-4 p-5 pb-0">
+                <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-accent/50 bg-primary sm:h-32 sm:w-28">
+                  {member.image?.url ? (
+                    <Image
+                      src={member.image.url}
+                      alt={member.name}
+                      fill
+                      sizes="112px"
+                      className="object-cover object-top"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-accent">
+                      <Compass className="h-9 w-9" />
                     </div>
                   )}
                 </div>
+                <div className="min-w-0 flex-1">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-accent">
+                    Member {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="mt-0.5 font-heading text-xl font-bold leading-snug text-foreground">
+                    {member.name}
+                  </h2>
+                  <p className="text-sm font-semibold text-accent">{member.designation}</p>
+                  {member.credential && !member.credential.toLowerCase().includes("diploma") && (
+                    <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                      {member.credential}
+                    </p>
+                  )}
+                  {member.phone && (
+                    <p className="mt-1.5 text-xs font-medium text-muted-foreground">
+                      <a href={`tel:${member.phone.replace(/[^0-9+]/g, "")}`} className="hover:text-accent">
+                        {member.phone}
+                      </a>
+                    </p>
+                  )}
+                  <div className="mt-3 flex gap-2">
+                    {member.phone && (
+                      <a
+                        href={`tel:${member.phone.replace(/[^0-9+]/g, "")}`}
+                        className="rounded-lg bg-muted p-2 text-foreground transition-all hover:bg-primary hover:text-primary-foreground"
+                        title="Call"
+                        aria-label={`Call ${member.name}`}
+                      >
+                        <Phone className="h-4 w-4" />
+                      </a>
+                    )}
+                    <a
+                      href={`https://wa.me/${whatsappForMember(member)}?text=${encodeURIComponent(
+                        `আসসালামু আলাইকুম, আমি ${member.name} এর সাথে ড্রয়িং ও প্রজেক্ট নিয়ে কথা বলতে চাই।`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 transition-all hover:bg-emerald-600 hover:text-white"
+                      title="WhatsApp"
+                      aria-label={`WhatsApp ${member.name}`}
+                    >
+                      <WhatsAppIcon className="h-4 w-4" />
+                    </a>
+                  </div>
+                </div>
               </div>
 
-              {/* Bottom Quick Action */}
-              <div className="p-6 sm:px-8 pt-4 bg-muted/20 border-t border-border flex items-center justify-between">
-                <span className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  সরাসরি কনসালটেশন উপলব্ধ
-                </span>
-
-                <Link href="/book-appointment">
-                  <Button size="sm" className="rounded-xl gap-1.5 text-xs font-bold shadow-xs">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>অ্যাপয়েন্টমেন্ট নিন</span>
-                  </Button>
-                </Link>
+              <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
+                <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                  {member.bio}
+                </p>
+                {member.expertise && member.expertise.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {member.expertise.slice(0, 6).map((skill) => (
+                      <span
+                        key={skill}
+                        className="rounded-lg border border-border/60 bg-muted px-2.5 py-1 text-xs font-medium text-foreground/80"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    Direct consultation available
+                  </span>
+                  <Link href="/book-appointment">
+                    <Button size="sm" className="gap-1.5 rounded-xl text-xs font-bold">
+                      <Calendar className="h-3.5 w-3.5" /> Book
+                    </Button>
+                  </Link>
+                </div>
               </div>
-            </motion.div>
+            </motion.article>
           ))}
         </div>
+        {loading && (
+          <p className="mt-4 text-center text-xs text-muted-foreground">Loading team…</p>
+        )}
       </section>
 
-      {/* ─── DEPARTMENTAL PILLARS ─── */}
-      <section className="py-20 bg-muted/30 border-t border-border">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-accent text-xs font-bold uppercase tracking-wider block mb-2">
-              আমাদের কর্মপদ্ধতি
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-foreground mb-3">
-              Specialized Engineering Wings
-            </h2>
-            <p className="text-muted-foreground text-sm sm:text-base">
-              একটি নিরাপদ ভবন তৈরির প্রতিটি ধাপ সুচারুভাবে সম্পাদনের জন্য আমাদের ৪টি পৃথক বিশেষজ্ঞ ইউনিট কাজ করে।
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {DEPARTMENTS.map((dept, i) => {
+      {/* Work areas */}
+      <section className="border-t border-border bg-muted/30 py-10">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 className="mb-6 text-center font-heading text-2xl font-bold">What we do</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {DEPARTMENTS.map((dept) => {
               const Icon = dept.icon;
               return (
                 <div
-                  key={i}
-                  className="bg-card rounded-2xl p-6 border border-border shadow-xs hover:border-accent/40 transition-all flex flex-col justify-between"
+                  key={dept.titleEn}
+                  className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:border-accent/40"
                 >
-                  <div>
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-base font-bold font-heading text-foreground mb-1">
-                      {dept.titleBn}
-                    </h3>
-                    <p className="text-[11px] font-semibold text-accent uppercase tracking-wider mb-2">
-                      {dept.titleEn}
-                    </p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {dept.desc}
-                    </p>
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="h-5 w-5" />
                   </div>
+                  <h3 className="font-heading text-sm font-bold text-foreground">{dept.titleBn}</h3>
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-accent">
+                    {dept.titleEn}
+                  </p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{dept.desc}</p>
                 </div>
               );
             })}
           </div>
+
+          <div className="mt-8 flex flex-wrap justify-center gap-2">
+            {TECHNICAL_STACK.map((tech) => (
+              <span
+                key={tech.name}
+                className="rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground"
+              >
+                {tech.name}
+                <span className="ml-1.5 font-normal text-muted-foreground">{tech.category}</span>
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ─── TECHNICAL ARSENAL & SOFTWARE ─── */}
-      <section className="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-10">
-          <span className="text-accent text-xs font-bold uppercase tracking-wider block mb-2">
-            কারিগরি প্রযুক্তি
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-foreground">
-            Industry Standard Engineering Tools
-          </h2>
-          <p className="text-muted-foreground text-sm mt-1">
-            আন্তর্জাতিক মানের সফটওয়্যার ও টুলস ব্যবহারের মাধ্যমে আমরা নিখুঁত ড্রয়িং প্রস্তুত করি।
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {TECHNICAL_STACK.map((tech) => (
-            <div
-              key={tech.name}
-              className="p-4 rounded-xl bg-card border border-border text-center hover:border-accent/30 transition-all"
-            >
-              <p className="font-bold text-sm text-foreground">{tech.name}</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">{tech.category}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ─── CONSULTATION BANNER ─── */}
-      <section className="bg-primary text-primary-foreground py-16 relative overflow-hidden">
+      {/* CTA */}
+      <section className="relative overflow-hidden bg-primary py-10 text-primary-foreground">
         <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
+          className="pointer-events-none absolute inset-0 opacity-10"
           style={{
             backgroundImage:
               "linear-gradient(rgba(255,255,255,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.2) 1px, transparent 1px)",
             backgroundSize: "32px 32px",
           }}
         />
-
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl sm:text-4xl font-extrabold font-heading mb-4">
-            পরামর্শ নিতে চান?
+        <div className="relative z-10 mx-auto max-w-3xl px-4 text-center">
+          <h2 className="font-heading text-2xl font-extrabold md:text-3xl">
+            Free consultation — talk to us
           </h2>
-          <p className="text-primary-foreground/80 text-base sm:text-lg max-w-2xl mx-auto mb-8">
-            জমির তথ্য বা খসড়া ড্রয়িং WhatsApp-এ পাঠান, অথবা সরাসরি ফোন করুন।
+          <p className="mx-auto mt-2 max-w-xl text-primary-foreground/85">
+            Send your land details or draft drawing on WhatsApp, or call directly:
+            01778-506500 · 01631-186218
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link href="/book-appointment">
-              <Button size="lg" className="bg-accent hover:bg-accent/90 text-primary font-bold rounded-xl px-8 h-12 shadow-lg">
-                <Calendar className="w-5 h-5 mr-2" />
-                অ্যাপয়েন্টমেন্ট রিকোয়েস্ট করুন
+              <Button size="lg" className="h-12 rounded-xl bg-accent px-7 font-bold text-primary shadow-lg hover:bg-accent/90">
+                <Calendar className="mr-2 h-5 w-5" /> Book Free Consultation
               </Button>
             </Link>
             <a
@@ -543,10 +416,9 @@ export default function TeamPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="bg-white/10 hover:bg-white/20 text-white border-white/25 font-bold rounded-xl px-8 h-12"
+                className="h-12 rounded-xl border-white/25 bg-white/10 px-7 font-bold text-white hover:bg-white/20"
               >
-                <WhatsAppIcon className="w-5 h-5 mr-2" />
-                WhatsApp-এ মেসেজ দিন
+                <WhatsAppIcon className="mr-2 h-5 w-5" /> WhatsApp
               </Button>
             </a>
           </div>

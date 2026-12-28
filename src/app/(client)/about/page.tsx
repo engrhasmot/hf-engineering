@@ -14,7 +14,7 @@ import { SITE_CONFIG, SITE_STATS } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    `Learn about HF Design & Engineering Solutions, by Engr. Md. Hasmot Ali, Diploma Engineer (Civil). ${SITE_STATS.yearsExperience}+ years of civil engineering experience, plan preparation and submission support.`,
+    `Learn about HF Design & Engineering Solutions. Building design planned with ${SITE_STATS.yearsExperience}+ years of practical work experience — 2D/3D design, structural drawings, BOQ and plan submission support.`,
   openGraph: {
     title: "About Us | HF Design & Engineering Solutions",
     description:

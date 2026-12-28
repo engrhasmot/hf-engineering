@@ -14,6 +14,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
 
     return NextResponse.json({ blog });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Failed to fetch blog" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to fetch blog" }, { status: 500 });
   }
 }

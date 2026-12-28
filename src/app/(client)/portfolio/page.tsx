@@ -1,683 +1,1135 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  Loader2,
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Calculator,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Images,
+  MapPin,
+  Maximize2,
+  MessageCircle,
+  Phone,
+  RefreshCw,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  User,
   X,
   ZoomIn,
-  MapPin,
-  SlidersHorizontal,
-  MessageCircle,
-  Search,
-  Building2,
-  Ruler,
-  Layers,
-  HardHat,
-  Home,
-  CheckCircle2,
-  ArrowRight,
-  Maximize2,
-  Calendar,
-  Sparkles,
-  Phone,
-  Compass,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import ImageSlider from "@/components/portfolio/ImageSlider";
-import dynamic from "next/dynamic";
 import SEOHead from "@/components/shared/SEOHead";
+import ImageSlider from "@/components/portfolio/ImageSlider";
 import { SITE_CONFIG } from "@/lib/constants";
 import { formatStat, useSiteStats } from "@/lib/use-site-stats";
-import Link from "next/link";
 
-const ProjectMap = dynamic(
-  () => import("@/components/portfolio/ProjectMap"),
-  { ssr: false, loading: () => <div className="h-[420px] bg-muted animate-pulse rounded-2xl" /> }
-);
+const ProjectMap = dynamic(() => import("@/components/portfolio/ProjectMap"), {
+  ssr: false,
+  loading: () => <div className="h-[420px] animate-pulse bg-[#e9e5d8]" />,
+});
+
+interface ProjectImage {
+  url: string;
+  alt?: string;
+  isBefore?: boolean;
+}
 
 interface ProjectItem {
   _id: string;
   title: string;
-  category: "2d-plan" | "3d-exterior" | "3d-interior" | "construction" | "complete-building-design" | string;
+  category: string;
   location: string;
   area?: number | string;
   stories?: string;
   client?: string;
   description: string;
-  images: { url: string; alt?: string; isBefore?: boolean }[];
+  images: ProjectImage[];
   tags: string[];
   featured?: boolean;
+  status?: string;
+  createdAt?: string;
+  completionDate?: string;
+  lat?: number;
+  lng?: number;
 }
 
-const CATEGORIES = [
-  { slug: "All", name: "All Projects", icon: Compass },
-  { slug: "3d-exterior", name: "3D Exterior", icon: Building2 },
-  { slug: "2d-plan", name: "2D Plans & Structural", icon: Ruler },
-  { slug: "3d-interior", name: "3D Interior", icon: Layers },
-  { slug: "construction", name: "Construction & Sites", icon: HardHat },
-  { slug: "complete-building-design", name: "Complete Building Design", icon: Sparkles },
-] as const;
+interface CategoryItem {
+  slug: string;
+  name: string;
+  order?: number;
+}
+
+const FALLBACK_CATEGORIES: CategoryItem[] = [
+  { slug: "3d-exterior", name: "3D Exterior", order: 2 },
+  { slug: "2d-plan", name: "2D Plans & Structural", order: 1 },
+  { slug: "3d-interior", name: "3D Interior", order: 3 },
+  { slug: "construction", name: "Construction & Sites", order: 4 },
+  { slug: "complete-building-design", name: "Complete Building Design", order: 5 },
+];
+
+const KNOWN_CATEGORY_LABELS: Record<string, string> = {
+  "2d-plan": "2D Plans & Structural",
+  "3d-exterior": "3D Exterior",
+  "3d-interior": "3D Interior",
+  construction: "Construction & Sites",
+  "complete-building-design": "Complete Building Design",
+};
+
+function categoryLabel(slug: string, categories: CategoryItem[]) {
+  return (
+    KNOWN_CATEGORY_LABELS[slug] ||
+    categories.find((category) => category.slug === slug)?.name ||
+    slug.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
+  );
+}
+
+function validImages(project: ProjectItem) {
+  return (Array.isArray(project.images) ? project.images : []).filter(
+    (image) => image && typeof image.url === "string" && image.url.trim()
+  );
+}
+
+function coverImage(project: ProjectItem) {
+  const images = validImages(project);
+  return images.find((image) => !image.isBefore) || images[0] || null;
+}
+
+function formatDate(value?: string) {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
+function formatArea(area?: number | string) {
+  if (area === undefined || area === null || area === "") return null;
+  const numeric = Number(area);
+  return Number.isFinite(numeric)
+    ? `${numeric.toLocaleString("en-US")} sq ft`
+    : String(area);
+}
+
+function Kicker({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-2.5 text-[11px] font-extrabold uppercase tracking-[0.24em] ${
+        dark ? "text-[#b97c1e]" : "text-[#f6c15c]"
+      }`}
+    >
+      <span className="h-0.5 w-8 bg-[#e9a63a]" aria-hidden="true" />
+      {children}
+    </span>
+  );
+}
+
+function SkeletonCard({ strip = false }: { strip?: boolean }) {
+  return (
+    <div
+      className={`overflow-hidden rounded-[20px] border border-[#e4e0d4] bg-white ${
+        strip ? "w-[82%] shrink-0 snap-start sm:w-[380px]" : ""
+      }`}
+      aria-hidden="true"
+    >
+      <div className="h-[252px] animate-pulse bg-[#e9e5d8] motion-reduce:animate-none" />
+      <div className="space-y-3 p-5">
+        <div className="h-4 w-3/4 animate-pulse rounded bg-[#e9e5d8] motion-reduce:animate-none" />
+        <div className="h-3.5 w-1/2 animate-pulse rounded bg-[#efe9da] motion-reduce:animate-none" />
+        <div className="h-10 animate-pulse rounded-full bg-[#f3efe3] motion-reduce:animate-none" />
+      </div>
+    </div>
+  );
+}
+
+function StateBox({
+  title,
+  message,
+  onRetry,
+  onReset,
+}: {
+  title: string;
+  message: string;
+  onRetry?: () => void;
+  onReset?: () => void;
+}) {
+  return (
+    <div className="rounded-[22px] border-[1.5px] border-dashed border-[#cfc4a6] bg-[#fffdf6] px-6 py-12 text-center">
+      <Building2 className="mx-auto mb-4 h-10 w-10 text-[#b97c1e]" />
+      <h3 className="font-heading text-xl font-bold text-[#16233c]">{title}</h3>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#5c6b85]">{message}</p>
+      {(onRetry || onReset) && (
+        <button
+          type="button"
+          onClick={onRetry || onReset}
+          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#0e2142] px-6 text-sm font-extrabold text-white transition hover:bg-[#132c55]"
+        >
+          {onRetry ? <RefreshCw className="h-4 w-4" /> : <Compass className="h-4 w-4" />}
+          {onRetry ? "Try Again" : "Show all projects"}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function PortfolioPage() {
-  const [dbProjects, setDbProjects] = useState<ProjectItem[]>([]);
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [categories, setCategories] = useState<CategoryItem[]>(FALLBACK_CATEGORIES);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [activeCategory, setActiveCategory] = useState<string>("All");
+  const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [detailProject, setDetailProject] = useState<ProjectItem | null>(null);
+  const [detailImageIndex, setDetailImageIndex] = useState(0);
+  const [lightbox, setLightbox] = useState<{ project: ProjectItem; index: number } | null>(null);
+  const latestStripRef = useRef<HTMLDivElement>(null);
   const liveStats = useSiteStats();
 
   useEffect(() => {
     let active = true;
-    const fetchProjects = async () => {
+
+    const loadCategories = async () => {
+      try {
+        const response = await fetch("/api/project-categories");
+        const json = await response.json().catch(() => null);
+        if (!response.ok || !json?.success || !Array.isArray(json.data)) return;
+        const fetched = (json.data as CategoryItem[])
+          .filter((category) => category?.slug && category?.name)
+          .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+        if (active && fetched.length) setCategories(fetched);
+      } catch {
+        // The project-derived/default labels below remain available.
+      }
+    };
+
+    const loadProjects = async () => {
       setLoading(true);
       setLoadError(false);
       try {
-        const projRes = await fetch("/api/projects");
-        const projJson = await projRes.json().catch(() => null);
-        if (!projRes.ok || !projJson?.success || !Array.isArray(projJson.data)) {
-          throw new Error("Failed to load projects");
-        }
-        if (active) setDbProjects(projJson.data);
-      } catch (err) {
-        console.error("Failed to load DB portfolio:", err);
+        const collected: ProjectItem[] = [];
+        let page = 1;
+        let totalPages = 1;
+
+        do {
+          const response = await fetch(`/api/projects?page=${page}&limit=100`);
+          const json = await response.json().catch(() => null);
+          if (!response.ok || !json?.success || !Array.isArray(json.data)) {
+            throw new Error("Failed to load projects");
+          }
+          collected.push(...(json.data as ProjectItem[]));
+          totalPages = Math.max(1, Number(json.pagination?.totalPages) || 1);
+          page += 1;
+        } while (page <= totalPages);
+
+        // Public gallery means published only, even when an admin is signed in
+        // and the shared projects API also returns drafts for admin screens.
+        const published = collected
+          .filter((project) => !project.status || project.status === "published")
+          .map((project) => ({
+            ...project,
+            images: validImages(project),
+            tags: Array.isArray(project.tags) ? project.tags : [],
+          }))
+          .sort((a, b) => {
+            const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+            const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+            return bTime - aTime;
+          });
+
+        if (active) setProjects(published);
+      } catch (error) {
+        console.error("Failed to load DB portfolio:", error);
         if (active) {
-          setDbProjects([]);
+          setProjects([]);
           setLoadError(true);
         }
       } finally {
         if (active) setLoading(false);
       }
     };
-    fetchProjects();
+
+    void loadCategories();
+    void loadProjects();
     return () => {
       active = false;
     };
   }, [reloadKey]);
 
-  // Real database projects only. No demo, sample or stock project data.
-  const allProjects = dbProjects;
-  const transformations = allProjects
-    .map((project) => ({
-      project,
-      before: project.images.find((img) => img.isBefore),
-      after: project.images.find((img) => !img.isBefore),
-    }))
-    .filter((item) => item.before && item.after && item.before.url !== item.after.url);
-
-  // Compute counts per category
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { All: allProjects.length };
-    for (const p of allProjects) {
-      counts[p.category] = (counts[p.category] || 0) + 1;
-    }
-    return counts;
-  }, [allProjects]);
-
-  // Filtered list based on active category and search input
-  const filteredProjects = useMemo(() => {
-    return allProjects.filter((p) => {
-      const matchCat = activeCategory === "All" || p.category === activeCategory;
-      const q = searchQuery.toLowerCase().trim();
-      const matchSearch =
-        !q ||
-        p.title.toLowerCase().includes(q) ||
-        p.location.toLowerCase().includes(q) ||
-        p.tags.some((t) => t.toLowerCase().includes(q)) ||
-        (p.stories && p.stories.toLowerCase().includes(q));
-      return matchCat && matchSearch;
+  const allCategories = useMemo(() => {
+    const bySlug = new Map<string, CategoryItem>();
+    categories.forEach((category) => bySlug.set(category.slug, category));
+    projects.forEach((project) => {
+      if (!bySlug.has(project.category)) {
+        bySlug.set(project.category, {
+          slug: project.category,
+          name: categoryLabel(project.category, categories),
+          order: 999,
+        });
+      }
     });
-  }, [allProjects, activeCategory, searchQuery]);
+    return [
+      { slug: "All", name: "All Projects" },
+      ...Array.from(bySlug.values()).sort((a, b) => (a.order ?? 999) - (b.order ?? 999)),
+    ];
+  }, [categories, projects]);
 
-  return (
-    <div className="w-full min-h-screen bg-background">
-      <SEOHead
-        title="Portfolio"
-        description="Explore planned 2D architectural drawings, 3D exterior/interior renders, structural analysis, and on-site construction projects across Savar and Dhaka."
-      />
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: projects.length };
+    projects.forEach((project) => {
+      counts[project.category] = (counts[project.category] || 0) + 1;
+    });
+    return counts;
+  }, [projects]);
 
-      {/* ─── HERO SECTION ─── */}
-      <section className="relative bg-primary pt-32 pb-24 text-center px-4 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
+  const filteredProjects = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return projects.filter((project) => {
+      if (activeCategory !== "All" && project.category !== activeCategory) return false;
+      if (!query) return true;
+      const searchable = [
+        project.title,
+        project.location,
+        project.description,
+        project.client,
+        project.stories,
+        formatArea(project.area),
+        categoryLabel(project.category, categories),
+        ...(project.tags || []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return searchable.includes(query);
+    });
+  }, [activeCategory, categories, projects, searchQuery]);
 
-        <div className="relative z-10 max-w-5xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/30 text-accent text-xs md:text-sm font-semibold mb-6"
-          >
-            <Sparkles className="w-4 h-4" />
-            {liveStats ? `${liveStats.projects} Projects in Our Records` : "Projects Planned, Designed & Supervised"}
-          </motion.div>
+  const latestProjects = projects.slice(0, 4);
+  const heroProject = projects.find((project) => coverImage(project)) || projects[0];
+  const heroCover = heroProject ? coverImage(heroProject) : null;
 
-          <motion.h1
-            initial={{ opacity: 0, y: 25 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="text-4xl md:text-6xl font-extrabold font-heading text-primary-foreground leading-tight mb-6"
-          >
-            Our Architecture & <br />
-            <span className="text-accent">Engineering Portfolio</span>
-          </motion.h1>
+  const transformations = useMemo(
+    () =>
+      projects
+        .map((project) => {
+          const images = validImages(project);
+          return {
+            project,
+            before: images.find((image) => image.isBefore),
+            after: images.find((image) => !image.isBefore),
+          };
+        })
+        .filter(
+          (item) => item.before && item.after && item.before.url !== item.after.url
+        ),
+    [projects]
+  );
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="text-base md:text-xl text-primary-foreground/80 max-w-3xl mx-auto leading-relaxed mb-10"
-          >
-            Published projects from our database only — AutoCAD working drawings, 3D elevations, interiors, and site supervision work added by HF.
-          </motion.p>
+  const mappedProjects = useMemo(
+    () =>
+      projects.filter(
+        (project) => Number.isFinite(project.lat) && Number.isFinite(project.lng)
+      ),
+    [projects]
+  );
 
-          {/* Quick Metrics */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto"
-          >
-            {[
-              {
-                val: formatStat(liveStats?.projects),
-                label: "Projects",
-                sub: "Project Records",
-              },
-              {
-                val: formatStat(liveStats?.legalApprovals),
-                label: "Approved Plans",
-                sub: "Authority Approved",
-              },
-              {
-                val: loading ? "—" : `${allProjects.length}`,
-                label: "Projects in Gallery",
-                sub: loading ? "Loading published projects" : allProjects.length > 0 ? "Published project photos" : "No published projects yet",
-              },
-              { val: formatStat(liveStats?.clients), label: "Clients", sub: "Client List" },
-            ].map((stat, i) => (
-              <div
-                key={i}
-                className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/15 text-center"
-              >
-                <p className="text-2xl md:text-3xl font-extrabold text-accent font-heading">
-                  {stat.val}
-                </p>
-                <p className="text-sm font-bold text-primary-foreground mt-0.5">
-                  {stat.label}
-                </p>
-                <p className="text-xs text-primary-foreground/70">{stat.sub}</p>
-              </div>
-            ))}
-          </motion.div>
-        </div>
+  const openDetail = useCallback((project: ProjectItem) => {
+    setLightbox(null);
+    setDetailProject(project);
+    setDetailImageIndex(0);
+  }, []);
 
-        {/* Diagonal Bottom Cut */}
-        <div
-          className="absolute bottom-0 w-full h-12 bg-background"
-          style={{ clipPath: "polygon(0 100%, 100% 0, 100% 100%)" }}
-        />
-      </section>
+  const openLightbox = useCallback((project: ProjectItem, index = 0) => {
+    if (!validImages(project).length) return;
+    setDetailProject(null);
+    setLightbox({ project, index });
+  }, []);
 
-      {/* ─── STICKY FILTER & SEARCH BAR ─── */}
-      <section className="py-6 border-b border-border sticky top-16 md:top-20 bg-background/95 backdrop-blur-md z-40 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          {/* Category Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {CATEGORIES.map((cat) => {
-              const Icon = cat.icon;
-              const count = categoryCounts[cat.slug] || 0;
-              const isActive = activeCategory === cat.slug;
-              return (
-                <button
-                  key={cat.slug}
-                  onClick={() => setActiveCategory(cat.slug)}
-                  className={`px-4 py-2 rounded-full text-xs md:text-sm font-semibold transition-all flex items-center gap-2 ${
-                    isActive
-                      ? "bg-accent text-primary-foreground shadow-md scale-105"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{cat.name}</span>
-                  <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                      isActive
-                        ? "bg-primary text-accent font-bold"
-                        : "bg-background text-muted-foreground"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+  const moveLightbox = useCallback((direction: 1 | -1) => {
+    setLightbox((current) => {
+      if (!current) return current;
+      const count = validImages(current.project).length;
+      if (!count) return null;
+      return { ...current, index: (current.index + direction + count) % count };
+    });
+  }, []);
 
-          {/* Search Field */}
-          <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-            <Input
-              type="text"
-              placeholder="Search by location, villa, etc..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-10 text-xs bg-muted/50 rounded-full border-border focus:ring-accent"
-            />
-            {searchQuery && (
+  useEffect(() => {
+    if (!detailProject && !lightbox) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDetailProject(null);
+        setLightbox(null);
+      } else if (lightbox && event.key === "ArrowRight") {
+        moveLightbox(1);
+      } else if (lightbox && event.key === "ArrowLeft") {
+        moveLightbox(-1);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [detailProject, lightbox, moveLightbox]);
+
+  const scrollLatest = (direction: 1 | -1) => {
+    latestStripRef.current?.scrollBy({
+      left: direction * 400,
+      behavior: "smooth",
+    });
+  };
+
+  const renderProjectCard = (project: ProjectItem, strip = false) => {
+    const cover = coverImage(project);
+    const publishedDate = formatDate(project.createdAt);
+    return (
+      <motion.article
+        key={`${strip ? "latest" : "all"}-${project._id}`}
+        layout={!strip}
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.98 }}
+        transition={{ duration: 0.35 }}
+        className={`group flex flex-col overflow-hidden rounded-[20px] border border-[#e4e0d4] bg-white shadow-[0_10px_30px_rgba(18,35,66,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(18,35,66,0.15)] motion-reduce:transform-none ${
+          strip ? "w-[82%] shrink-0 snap-start sm:w-[380px]" : ""
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => (cover ? openLightbox(project) : openDetail(project))}
+          className="relative block w-full cursor-pointer bg-[#dfe6f2] text-left"
+          aria-label={cover ? `Open photo gallery for ${project.title}` : `View ${project.title}`}
+        >
+          {cover ? (
+            <span className="relative block h-[236px] sm:h-[252px]">
+              <Image
+                src={cover.url}
+                alt={cover.alt || project.title}
+                fill
+                sizes={strip ? "(max-width: 640px) 82vw, 380px" : "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"}
+                className="object-cover transition duration-700 group-hover:scale-105 motion-reduce:transform-none"
+              />
+            </span>
+          ) : (
+            <span className="flex h-[236px] flex-col items-center justify-center gap-2 bg-[#eef1f7] text-[#5c6b85] sm:h-[252px]">
+              <Building2 className="h-11 w-11" />
+              <span className="text-xs font-bold">No project photo published</span>
+            </span>
+          )}
+          <span className="absolute inset-0 bg-gradient-to-t from-[#081428]/70 via-transparent to-transparent" />
+          <span className="absolute left-3.5 top-3.5 rounded-full bg-[#081428]/85 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#f6c15c]">
+            {categoryLabel(project.category, categories)}
+          </span>
+          {project.stories && (
+            <span className="absolute right-3.5 top-3.5 rounded-full bg-[#e9a63a] px-2.5 py-1 text-[11px] font-extrabold text-[#1a1206]">
+              {project.stories}
+            </span>
+          )}
+          <span className="absolute bottom-3.5 left-4 flex max-w-[calc(100%-76px)] items-center gap-1.5 truncate text-[13px] font-bold text-white">
+            <MapPin className="h-4 w-4 shrink-0 text-[#f6c15c]" />
+            <span className="truncate">{project.location}</span>
+          </span>
+          {cover && (
+            <span className="absolute bottom-3.5 right-3.5 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-[#0e2142]">
+              <ZoomIn className="h-4 w-4" />
+            </span>
+          )}
+        </button>
+
+        <div className="flex flex-1 flex-col gap-2 p-5">
+          <p className="text-xs font-bold uppercase tracking-[0.04em] text-[#5c6b85]">
+            Published{publishedDate ? ` · ${publishedDate}` : ""}
+          </p>
+          <h3 className="font-heading text-[17px] font-bold leading-snug text-[#16233c]">
+            {project.title}
+          </h3>
+          <p className="line-clamp-2 text-sm leading-relaxed text-[#5c6b85]">
+            {project.description}
+          </p>
+          <div className="mt-auto flex gap-2.5 pt-3">
+            <button
+              type="button"
+              onClick={() => openDetail(project)}
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#0e2142] px-4 text-sm font-extrabold text-white transition hover:bg-[#132c55]"
+            >
+              View Details <ArrowRight className="h-4 w-4" />
+            </button>
+            {cover && (
               <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                type="button"
+                onClick={() => openLightbox(project)}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#e4e0d4] bg-white text-[#0e2142] transition hover:border-[#e9a63a] hover:text-[#b97c1e]"
+                aria-label={`Open gallery for ${project.title}`}
               >
-                <X className="w-3.5 h-3.5" />
+                <Images className="h-5 w-5" />
               </button>
             )}
           </div>
         </div>
+      </motion.article>
+    );
+  };
+
+  const detailImages = detailProject ? validImages(detailProject) : [];
+  const detailCover = detailImages[detailImageIndex] || detailImages[0] || null;
+  const detailBefore = detailImages.find((image) => image.isBefore);
+  const detailAfter = detailImages.find((image) => !image.isBefore);
+  const detailHasTransformation = Boolean(
+    detailBefore && detailAfter && detailBefore.url !== detailAfter.url
+  );
+  const lightboxImages = lightbox ? validImages(lightbox.project) : [];
+  const lightboxImage = lightbox ? lightboxImages[lightbox.index] : null;
+
+  const stats = [
+    { value: formatStat(liveStats?.projects), label: "Projects" },
+    { value: formatStat(liveStats?.legalApprovals), label: "Approved Plans" },
+    {
+      value: loading ? "—" : loadError ? "—" : String(projects.length),
+      label: "Projects in Gallery",
+    },
+    { value: formatStat(liveStats?.clients), label: "Clients" },
+  ];
+
+  return (
+    <div className="min-h-screen w-full bg-[#fbfaf6] text-[#16233c]">
+      <SEOHead
+        title="Portfolio"
+        description="Explore published 2D architectural drawings, 3D exterior and interior designs, complete building design and construction projects by HF Design & Engineering Solutions."
+      />
+
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-[radial-gradient(720px_420px_at_88%_-10%,rgba(233,166,58,0.28),transparent_60%),linear-gradient(160deg,#132c55,#0a1830_62%)] text-white">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-100 [mask-image:linear-gradient(180deg,black_55%,transparent)]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(140,175,230,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(140,175,230,0.09) 1px, transparent 1px)",
+            backgroundSize: "44px 44px",
+          }}
+        />
+        <div className="relative mx-auto grid max-w-[1180px] items-center gap-10 px-5 pb-10 pt-32 sm:px-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-11 lg:px-12 lg:pb-11 lg:pt-36">
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55 }}>
+            <Kicker>Our Portfolio</Kicker>
+            <h1 className="mt-4 font-heading text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[52px]">
+              Projects Planned, Designed &amp; <span className="text-[#f6c15c]">Supervised</span>
+            </h1>
+            <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-[#b9cbe6] sm:text-base">
+              Published projects only — AutoCAD working drawings, 3D elevations, interiors and site
+              work added by HF. The newest project always appears first, automatically.
+            </p>
+            <form
+              className="mt-7 flex max-w-[520px] rounded-full bg-white p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+              onSubmit={(event) => {
+                event.preventDefault();
+                document.getElementById("all-projects")?.scrollIntoView({ behavior: "smooth" });
+              }}
+            >
+              <label className="sr-only" htmlFor="portfolio-search">Search projects</label>
+              <input
+                id="portfolio-search"
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search project or location…"
+                className="min-h-11 min-w-0 flex-1 bg-transparent px-4 text-sm font-semibold text-[#16233c] outline-none placeholder:text-[#7a879c]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="grid h-11 w-9 shrink-0 place-items-center text-[#5c6b85]"
+                  aria-label="Clear search"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="submit"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#0e2142] px-5 text-sm font-extrabold text-white transition hover:bg-[#132c55]"
+              >
+                <Search className="h-4 w-4" /> Search
+              </button>
+            </form>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.1 }}
+            className="relative"
+          >
+            <div className="pointer-events-none absolute -bottom-3.5 left-3.5 right-[-14px] top-3.5 rounded-[20px] border border-[#e9a63a]/55" />
+            {loading ? (
+              <div className="relative flex h-[280px] items-center justify-center rounded-[20px] border border-[#f6c15c]/45 bg-white/5 sm:h-[400px]">
+                <div className="text-center text-[#b9cbe6]">
+                  <Building2 className="mx-auto mb-3 h-10 w-10 animate-pulse motion-reduce:animate-none" />
+                  <p className="text-sm font-bold">Loading latest published project…</p>
+                </div>
+              </div>
+            ) : heroProject && heroCover ? (
+              <button
+                type="button"
+                onClick={() => openLightbox(heroProject)}
+                className="relative block w-full overflow-hidden rounded-[20px] border border-[#f6c15c]/45 text-left"
+                aria-label={`Open latest project photo: ${heroProject.title}`}
+              >
+                <span className="relative block h-[280px] sm:h-[400px]">
+                  <Image
+                    src={heroCover.url}
+                    alt={heroCover.alt || `Latest published project: ${heroProject.title}`}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 520px"
+                    className="object-cover"
+                  />
+                </span>
+                <span className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-[14px] border border-[#f6c15c]/35 bg-[#081428]/85 px-4 py-3 backdrop-blur">
+                  <span className="min-w-0">
+                    <span className="block text-xs text-[#a9bedd]">Latest published project</span>
+                    <span className="block truncate text-sm font-bold text-white">{heroProject.title}</span>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-[#e9a63a] px-2.5 py-1 text-[10px] font-black tracking-[0.12em] text-[#1a1206]">
+                    NEW
+                  </span>
+                </span>
+              </button>
+            ) : (
+              <div className="relative flex h-[280px] flex-col items-center justify-center rounded-[20px] border border-[#f6c15c]/45 bg-white/5 px-6 text-center sm:h-[400px]">
+                <Building2 className="mb-3 h-11 w-11 text-[#f6c15c]" />
+                <p className="font-heading text-xl font-bold">
+                  {loadError ? "Projects could not be loaded" : "No published project photo yet"}
+                </p>
+                <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#b9cbe6]">
+                  {loadError
+                    ? "Please try again. No sample project is shown in place of a real one."
+                    : "The latest published project will appear here automatically."}
+                </p>
+              </div>
+            )}
+          </motion.div>
+        </div>
+
+        <div className="relative mx-auto grid max-w-[1180px] grid-cols-2 gap-3.5 px-5 pb-10 sm:px-8 lg:grid-cols-4 lg:px-12">
+          {stats.map((stat) => (
+            <div key={stat.label} className="rounded-2xl border border-[#a9bedd]/25 bg-white/[0.055] px-5 py-4">
+              <p className="font-heading text-3xl font-extrabold leading-none text-white">{stat.value}</p>
+              <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[#a9bedd]">{stat.label}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
-      {/* ─── GALLERY GRID ─── */}
-      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-8">
+      {/* Latest projects */}
+      <section className="mx-auto max-w-[1180px] px-5 pt-12 sm:px-8 lg:px-12 lg:pt-[52px]">
+        <div className="mb-6 flex items-end justify-between gap-5">
           <div>
-            <h2 className="text-2xl font-bold font-heading text-foreground">
-              {activeCategory === "All"
-                ? "All Featured Projects"
-                : CATEGORIES.find((c) => c.slug === activeCategory)?.name}
-            </h2>
-            <p className="text-xs md:text-sm text-muted-foreground">
-              {loading
-                ? "Loading projects…"
-                : filteredProjects.length > 0
-                  ? `Showing ${filteredProjects.length} published project${filteredProjects.length === 1 ? "" : "s"}`
-                  : loadError
-                    ? "Projects could not be loaded. Please try again."
-                    : "No published projects yet."}
+            <Kicker dark>Just Published</Kicker>
+            <h2 className="mt-2.5 font-heading text-3xl font-extrabold leading-tight sm:text-4xl">Latest Projects</h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5c6b85]">
+              Newest first, straight from the project records — no manual updates needed.
             </p>
           </div>
-          {searchQuery && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSearchQuery("")}
-              className="text-xs text-accent"
-            >
-              Clear Search
-            </Button>
-          )}
+          <div className="hidden shrink-0 gap-2 md:flex">
+            <button type="button" onClick={() => scrollLatest(-1)} className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[#e4e0d4] bg-white text-[#0e2142] transition hover:bg-[#0e2142] hover:text-white" aria-label="Previous latest projects">
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <button type="button" onClick={() => scrollLatest(1)} className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[#e4e0d4] bg-white text-[#0e2142] transition hover:bg-[#0e2142] hover:text-white" aria-label="Next latest projects">
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {loading ? (
-          <div className="flex justify-center items-center h-64">
-            <Loader2 className="w-10 h-10 animate-spin text-accent" />
+          <div className="flex gap-5 overflow-hidden pb-4">
+            <SkeletonCard strip />
+            <SkeletonCard strip />
+            <SkeletonCard strip />
           </div>
-        ) : filteredProjects.length === 0 ? (
-          <div className="text-center py-24 bg-card rounded-2xl border border-dashed border-border">
-            <Building2 className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-foreground">
-              {loadError ? "Projects could not be loaded" : allProjects.length === 0 ? "No published projects yet" : "No projects found"}
-            </h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              {loadError
-                ? "Please check your connection and try again."
-                : allProjects.length === 0
-                  ? "Only real projects published from the HF database will appear here."
-                  : "Try adjusting your category filter or search query."}
-            </p>
-            {loadError && (
-              <Button className="mt-5" onClick={() => setReloadKey((key) => key + 1)}>
-                Try Again
-              </Button>
-            )}
-          </div>
+        ) : loadError ? (
+          <StateBox
+            title="Projects could not be loaded"
+            message="Please check the connection and try again. No sample projects are shown in place of real ones."
+            onRetry={() => setReloadKey((key) => key + 1)}
+          />
+        ) : latestProjects.length === 0 ? (
+          <StateBox
+            title="No published projects yet"
+            message="When the first project is published, it will appear here automatically — newest first."
+          />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <AnimatePresence mode="popLayout">
-              {filteredProjects.map((project, i) => {
-                const coverImage =
-                  project.images.find((img) => !img.isBefore)?.url ||
-                  project.images[0]?.url ||
-                  null;
-
-                return (
-                  <motion.div
-                    key={project._id}
-                    layout
-                    initial={{ opacity: 0, y: 25 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.4, delay: i * 0.05 }}
-                    className="group rounded-2xl overflow-hidden bg-card border border-border shadow-sm hover:shadow-2xl hover:border-accent/40 transition-all duration-300 flex flex-col cursor-pointer"
-                    onClick={() => setSelectedProject(project)}
-                  >
-                    {/* Image Area */}
-                    <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-                      {/* Category Badge */}
-                      <div className="absolute top-3 left-3 z-20">
-                        <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary/90 text-primary-foreground backdrop-blur-sm shadow border border-white/10 uppercase tracking-wider text-[11px]">
-                          {CATEGORIES.find((c) => c.slug === project.category)?.name || project.category.replace(/-/g, " ")}
-                        </span>
-                      </div>
-
-                      {/* Stories / Size Badge */}
-                      {project.stories && (
-                        <div className="absolute top-3 right-3 z-20">
-                          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-accent text-primary-foreground shadow">
-                            {project.stories}
-                          </span>
-                        </div>
-                      )}
-
-                      {coverImage ? (
-                        <Image
-                          src={coverImage}
-                          alt={project.title}
-                          width={800}
-                          height={600}
-                          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
-                          <Building2 className="h-10 w-10" />
-                          <span className="text-xs font-semibold">No project photo published</span>
-                        </div>
-                      )}
-
-                      <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5">
-                        <span className="text-white text-xs font-bold flex items-center gap-1.5 bg-accent px-3 py-1.5 rounded-full shadow">
-                          <ZoomIn className="w-4 h-4" /> View Blueprint & Details
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Content Details */}
-                    <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                      <div>
-                        <h3 className="font-bold text-lg text-foreground font-heading group-hover:text-accent transition-colors line-clamp-1">
-                          {project.title}
-                        </h3>
-                        <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
-                          <span className="line-clamp-1">{project.location}</span>
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-3 line-clamp-2 leading-relaxed">
-                          {project.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-3 border-t border-border flex items-center justify-between text-xs">
-                        {project.area ? (
-                          <span className="font-semibold text-foreground">
-                            📐 {project.area} Sq.Ft
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground">HF Engineering</span>
-                        )}
-                        <span className="text-accent font-bold group-hover:underline flex items-center gap-1">
-                          Full Spec <ArrowRight className="w-3.5 h-3.5" />
-                        </span>
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
+          <div
+            ref={latestStripRef}
+            className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {latestProjects.map((project) => renderProjectCard(project, true))}
           </div>
         )}
       </section>
 
-      {/* Real before/after images from published DB projects only */}
-      {transformations.length > 0 && (
-        <section className="py-24 bg-muted/30 border-y border-border">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-14 max-w-2xl mx-auto">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/15 text-accent font-bold text-xs uppercase tracking-widest mb-3">
-                <SlidersHorizontal className="w-4 h-4" /> Published Project Transformation
+      {/* All projects */}
+      <section id="all-projects" className="mx-auto max-w-[1180px] scroll-mt-24 px-5 pt-12 sm:px-8 lg:px-12 lg:pt-[52px]">
+        <div className="mb-6">
+          <Kicker dark>Full Gallery</Kicker>
+          <h2 className="mt-2.5 font-heading text-3xl font-extrabold leading-tight sm:text-4xl">All Published Projects</h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5c6b85]">
+            Filter by category or search by project name and location. Tap any photo for the full gallery.
+          </p>
+        </div>
+
+        <div className="-mx-5 mb-6 flex gap-2.5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Project categories">
+          {allCategories.map((category) => {
+            const isActive = activeCategory === category.slug;
+            return (
+              <button
+                key={category.slug}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveCategory(category.slug)}
+                className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-extrabold transition ${
+                  isActive
+                    ? "border-[#0e2142] bg-[#0e2142] text-white"
+                    : "border-[#e4e0d4] bg-white text-[#16233c] hover:border-[#e9a63a]"
+                }`}
+              >
+                {category.slug === "All" ? category.name : categoryLabel(category.slug, categories)}
+                <span className={`rounded-full px-2 py-0.5 text-[11px] ${isActive ? "bg-[#e9a63a] text-[#1a1206]" : "bg-[#eef1f7] text-[#5c6b85]"}`}>
+                  {loading ? "—" : categoryCounts[category.slug] || 0}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </div>
+        ) : loadError ? (
+          <StateBox
+            title="Projects could not be loaded"
+            message="Please check the connection and try again. No sample projects are shown in place of real ones."
+            onRetry={() => setReloadKey((key) => key + 1)}
+          />
+        ) : projects.length === 0 ? (
+          <StateBox
+            title="No projects published yet"
+            message="This gallery fills itself from published project records. Nothing is shown until a real project is added."
+          />
+        ) : filteredProjects.length === 0 ? (
+          <StateBox
+            title="No project found here yet"
+            message={
+              searchQuery
+                ? `Nothing matches “${searchQuery}” in this category. Try another name or location.`
+                : "No published project in this category yet. It will appear here as soon as one is added."
+            }
+            onReset={() => {
+              setActiveCategory("All");
+              setSearchQuery("");
+            }}
+          />
+        ) : (
+          <>
+            <p className="mb-5 text-sm font-semibold text-[#5c6b85]" aria-live="polite">
+              Showing <strong className="text-[#16233c]">{filteredProjects.length}</strong> of{" "}
+              <strong className="text-[#16233c]">{projects.length}</strong> published projects
+              {activeCategory !== "All" && (
+                <> in <strong className="text-[#16233c]">{categoryLabel(activeCategory, categories)}</strong></>
+              )}
+              {searchQuery && <> matching “<strong className="text-[#16233c]">{searchQuery}</strong>”</>}
+            </p>
+            <motion.div layout className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <AnimatePresence mode="popLayout">
+                {filteredProjects.map((project) => renderProjectCard(project))}
+              </AnimatePresence>
+            </motion.div>
+          </>
+        )}
+      </section>
+
+      {/* Before/After + Map: real data only */}
+      <section className="mx-auto max-w-[1180px] px-5 pt-12 sm:px-8 lg:px-12 lg:pt-[52px]">
+        <div className="mb-6">
+          <Kicker dark>When The Data Exists</Kicker>
+          <h2 className="mt-2.5 font-heading text-3xl font-extrabold leading-tight sm:text-4xl">Before / After &amp; Project Map</h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5c6b85]">
+            These sections build themselves from real project data — and stay hidden until then.
+          </p>
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="overflow-hidden rounded-[20px] border-[1.5px] border-dashed border-[#cfc4a6] bg-[#fffdf6]">
+            {transformations.length > 0 ? (
+              <div className="space-y-6 p-4 sm:p-5">
+                {transformations.map(({ project, before, after }) => (
+                  <div key={project._id}>
+                    <div className="overflow-hidden rounded-2xl border border-[#e4e0d4] bg-white">
+                      <ImageSlider
+                        beforeImage={before!.url}
+                        afterImage={after!.url}
+                        beforeAlt={before!.alt || `${project.title} before`}
+                        afterAlt={after!.alt || `${project.title} after`}
+                      />
+                    </div>
+                    <div className="mt-3 flex items-center justify-between gap-3 px-1 text-xs">
+                      <span className="font-bold text-[#16233c]">{project.title}</span>
+                      <span className="flex items-center gap-1 font-bold text-[#b97c1e]">
+                        <SlidersHorizontal className="h-3.5 w-3.5" /> Drag slider
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
-              <h2 className="text-3xl md:text-5xl font-bold font-heading text-foreground">
-                Before &amp; <span className="text-accent">After</span>
-              </h2>
-              <p className="text-muted-foreground mt-3 text-sm md:text-base leading-relaxed">
-                Real before and after images published with HF projects.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {transformations.map(({ project, before, after }) => (
-                <div key={project._id} className="space-y-3">
-                  <div className="rounded-2xl overflow-hidden border border-border shadow-xl bg-card">
-                    <ImageSlider
-                      beforeImage={before!.url}
-                      afterImage={after!.url}
-                      beforeAlt={before!.alt || `${project.title} before`}
-                      afterAlt={after!.alt || `${project.title} after`}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between px-2 text-xs">
-                    <span className="font-bold text-foreground">{project.title}</span>
-                    <span className="text-accent font-medium">← Drag Slider →</span>
-                  </div>
+            ) : (
+              <div className="p-6 sm:p-7">
+                <div className="mb-4 grid h-[46px] w-[46px] place-items-center rounded-[13px] bg-[#fdf0d7] text-[#b97c1e]">
+                  <SlidersHorizontal className="h-6 w-6" />
                 </div>
-              ))}
-            </div>
+                <h3 className="font-heading text-lg font-bold">Before / After</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#5c6b85]">
+                  Appears only for a project with both a before and an after photo saved. No project has
+                  that pair yet, so no comparison is shown — nothing is staged.
+                </p>
+              </div>
+            )}
           </div>
-        </section>
-      )}
 
-      {/* ─── INTERACTIVE PROJECT MAP ─── */}
-      <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/15 text-accent font-bold text-xs uppercase tracking-widest mb-3">
-            <MapPin className="w-4 h-4" /> Published Project Locations
+          <div className="overflow-hidden rounded-[20px] border-[1.5px] border-dashed border-[#cfc4a6] bg-[#fffdf6]">
+            {mappedProjects.length > 0 ? (
+              <ProjectMap projects={mappedProjects} />
+            ) : (
+              <div className="p-6 sm:p-7">
+                <div className="mb-4 grid h-[46px] w-[46px] place-items-center rounded-[13px] bg-[#fdf0d7] text-[#b97c1e]">
+                  <Compass className="h-6 w-6" />
+                </div>
+                <h3 className="font-heading text-lg font-bold">Project Map</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#5c6b85]">
+                  Shows only published projects with saved map coordinates. None are saved yet, so the map
+                  stays hidden instead of showing invented locations.
+                </p>
+              </div>
+            )}
           </div>
-          <h2 className="text-3xl md:text-5xl font-bold font-heading text-foreground">
-            Project <span className="text-accent">Map</span>
-          </h2>
-          <p className="text-muted-foreground mt-3 text-sm md:text-base">
-            Only published projects with saved map coordinates are shown. No demo locations are added.
-          </p>
-        </div>
-        <div className="rounded-2xl overflow-hidden border border-border shadow-lg">
-          <ProjectMap projects={allProjects} />
         </div>
       </section>
 
-      {/* ─── BOTTOM CONVERSION CTA ─── */}
-      <section className="py-20 bg-primary text-primary-foreground text-center relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-        <div className="relative z-10 max-w-4xl mx-auto px-4 space-y-6">
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/30 text-accent text-xs font-bold uppercase tracking-wider">
-            <Building2 className="w-4 h-4" /> Start Your Project
-          </span>
-          <h2 className="text-3xl md:text-5xl font-bold font-heading">
-            Inspired by Our Portfolio? Let&apos;s Design Yours.
+      {/* CTA */}
+      <section className="mx-auto max-w-[1180px] px-5 pb-16 pt-14 sm:px-8 lg:px-12">
+        <div className="relative overflow-hidden rounded-[26px] bg-[radial-gradient(560px_300px_at_100%_0,rgba(233,166,58,0.32),transparent_60%),linear-gradient(150deg,#132c55,#0a1830_65%)] px-6 py-10 text-white sm:px-10 lg:p-12">
+          <Kicker>Start Your Project</Kicker>
+          <h2 className="mt-3 max-w-xl font-heading text-3xl font-extrabold leading-tight sm:text-4xl">
+            Inspired by our portfolio? Let&apos;s design yours.
           </h2>
-          <p className="text-base md:text-lg text-primary-foreground/80 max-w-2xl mx-auto leading-relaxed">
-            Whether you own a small urban residential plot or a multi-acre commercial development, our engineers deliver custom plans tailored to your exact budget.
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#b9cbe6]">
+            Share your plot details and get a free consultation. Pricing is contractual — agreed clearly
+            before work begins, with an advance to start and no hidden charges.
           </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
-            <Link href="/book-appointment">
-              <Button
-                size="lg"
-                className="bg-accent hover:bg-accent/90 text-primary-foreground font-bold h-14 px-8 text-base shadow-lg shadow-accent/20"
-              >
-                Book Free Site Visit & Consultation <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </Link>
+          <div className="mt-7 flex flex-wrap gap-3">
             <a
-              href={`https://wa.me/8801778506500?text=${encodeURIComponent(
-                "আসসালামুয়ালাইকুম ইঞ্জিনিয়ার মোঃ হাসমত আলী সাহেব, আমি আপনার ওয়েবসাইটের পোর্টফোলিও দেখেছি। আমার নতুন প্রজেক্টের ডিজাইন ও ড্রয়িং নিয়ে আলোচনা করতে চাই।"
-              )}`}
-              target="_blank"
-              rel="noreferrer"
+              href={`tel:+88${SITE_CONFIG.phoneSecondary.replace(/-/g, "")}`}
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-br from-[#f6c15c] to-[#e9a63a] px-6 text-sm font-extrabold text-[#1a1206] transition hover:brightness-105"
             >
-              <Button
-                size="lg"
-                className="h-14 px-8 text-base font-bold bg-[#25D366] hover:bg-[#20bd5a] text-white"
-              >
-                <MessageCircle className="mr-2 w-5 h-5" /> Chat on WhatsApp
-              </Button>
+              <Phone className="h-4 w-4" /> {SITE_CONFIG.phoneSecondary}
             </a>
-            <Link href="/cost-estimator">
-              <Button
-                size="lg"
-                className="h-14 px-8 text-base font-bold bg-white/15 border border-white/30 text-white hover:bg-white/25 hover:text-white"
-              >
-                Estimate Cost Instantly
-              </Button>
+            <a
+              href={`tel:+88${SITE_CONFIG.phone.replace(/-/g, "")}`}
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#35507e] px-6 text-sm font-extrabold text-[#dbe7fa] transition hover:bg-white/10"
+            >
+              <Phone className="h-4 w-4" /> {SITE_CONFIG.phone}
+            </a>
+            <Link
+              href="/book-appointment"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#35507e] px-6 text-sm font-extrabold text-[#dbe7fa] transition hover:bg-white/10"
+            >
+              <Sparkles className="h-4 w-4" /> Free Consultation
+            </Link>
+            <Link
+              href="/cost-estimator"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#35507e] px-6 text-sm font-extrabold text-[#dbe7fa] transition hover:bg-white/10"
+            >
+              <Calculator className="h-4 w-4" /> Cost Estimator
             </Link>
           </div>
+          <p className="mt-5 text-[13px] text-[#93a9cb]">
+            Free consultation · Contractual pricing · No hidden charges
+          </p>
         </div>
       </section>
 
-      {/* ─── MODAL POPUP FOR FULL BLUEPRINT & SPEC ─── */}
+      {/* Project detail sheet */}
       <AnimatePresence>
-        {selectedProject && (
+        {detailProject && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/90 backdrop-blur-md"
-            onClick={() => setSelectedProject(null)}
+            className="fixed inset-0 z-[100] flex items-end justify-center bg-[#050d1c]/75 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+            onClick={() => setDetailProject(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Project details: ${detailProject.title}`}
           >
             <motion.div
-              initial={{ scale: 0.95, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 20 }}
-              className="bg-card w-full max-w-5xl max-h-[90vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-border relative"
-              onClick={(e) => e.stopPropagation()}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.25 }}
+              className="grid max-h-[94dvh] w-full max-w-[860px] overflow-y-auto rounded-t-[26px] bg-white shadow-2xl sm:rounded-[24px] md:grid-cols-[1.05fr_0.95fr]"
+              onClick={(event) => event.stopPropagation()}
             >
-              {/* Close Button */}
-              <button
-                onClick={() => setSelectedProject(null)}
-                className="absolute top-4 right-4 z-30 p-2.5 bg-black/60 hover:bg-black/90 text-white rounded-full transition-colors shadow-md"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              {/* Left Side: High-res image */}
-              <div className="w-full md:w-3/5 h-64 md:h-auto bg-muted relative">
-                {selectedProject.images[0]?.url ? (
-                  <Image
-                    src={selectedProject.images[0].url}
-                    alt={selectedProject.title}
-                    fill
-                    className="object-cover"
-                  />
+              <div className="relative min-h-[250px] bg-[#dfe6f2] md:min-h-[520px]">
+                {detailHasTransformation ? (
+                  <div className="flex h-full items-center bg-[#0a1830] p-3">
+                    <div className="w-full overflow-hidden rounded-2xl">
+                      <ImageSlider
+                        beforeImage={detailBefore!.url}
+                        afterImage={detailAfter!.url}
+                        beforeAlt={detailBefore!.alt || `${detailProject.title} before`}
+                        afterAlt={detailAfter!.alt || `${detailProject.title} after`}
+                      />
+                    </div>
+                  </div>
+                ) : detailCover ? (
+                  <button
+                    type="button"
+                    onClick={() => openLightbox(detailProject, detailImageIndex)}
+                    className="absolute inset-0 block h-full w-full cursor-zoom-in"
+                    aria-label={`Open full photo gallery for ${detailProject.title}`}
+                  >
+                    <Image
+                      src={detailCover.url}
+                      alt={detailCover.alt || detailProject.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 460px"
+                      className="object-cover"
+                    />
+                  </button>
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#eef1f7] text-[#5c6b85]">
                     <Building2 className="h-12 w-12" />
-                    <span className="text-sm font-semibold">No project photo published</span>
+                    <span className="text-sm font-bold">No project photo published</span>
                   </div>
                 )}
-                <div className="absolute top-4 left-4 z-20">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary text-primary-foreground uppercase tracking-wider shadow">
-                    {CATEGORIES.find((c) => c.slug === selectedProject.category)?.name || selectedProject.category.replace(/-/g, " ")}
-                  </span>
-                </div>
+                <span className="absolute left-4 top-4 z-10 rounded-full bg-[#081428]/85 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#f6c15c]">
+                  {categoryLabel(detailProject.category, categories)}
+                </span>
+                {detailImages.length > 1 && !detailHasTransformation && (
+                  <div className="absolute inset-x-0 bottom-0 z-10 flex gap-2 overflow-x-auto bg-gradient-to-t from-[#050d1c]/85 to-transparent p-4 pt-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {detailImages.map((image, index) => (
+                      <button
+                        key={`${image.url}-${index}`}
+                        type="button"
+                        onClick={() => setDetailImageIndex(index)}
+                        className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
+                          index === detailImageIndex ? "border-[#e9a63a]" : "border-transparent"
+                        }`}
+                        aria-label={`Show photo ${index + 1} of ${detailImages.length}`}
+                      >
+                        <Image src={image.url} alt="" fill sizes="64px" className="object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {/* Right Side: Specs & Action */}
-              <div className="w-full md:w-2/5 p-8 flex flex-col justify-between overflow-y-auto max-h-[85vh]">
-                <div>
-                  <h2 className="text-2xl font-bold font-heading text-foreground mb-2">
-                    {selectedProject.title}
-                  </h2>
-                  <p className="text-xs text-accent font-semibold uppercase tracking-wider mb-6 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5" /> {selectedProject.location}
-                  </p>
+              <div className="relative p-6 sm:p-8">
+                <button
+                  type="button"
+                  onClick={() => setDetailProject(null)}
+                  className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-[#e4e0d4] bg-white text-[#16233c] transition hover:border-[#e9a63a]"
+                  aria-label="Close project details"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+                <Kicker dark>Project Details</Kicker>
+                <h2 className="mr-12 mt-3 font-heading text-3xl font-extrabold leading-tight">
+                  {detailProject.title}
+                </h2>
 
-                  {/* Metadata Specs Grid */}
-                  <div className="grid grid-cols-2 gap-3 p-4 bg-muted/40 rounded-xl border border-border mb-6 text-xs">
-                    {selectedProject.stories && (
-                      <div>
-                        <span className="text-muted-foreground block text-[11px]">Floors:</span>
-                        <span className="font-bold text-foreground">
-                          {selectedProject.stories}
-                        </span>
-                      </div>
-                    )}
-                    {selectedProject.area && (
-                      <div>
-                        <span className="text-muted-foreground block text-[11px]">Total Area:</span>
-                        <span className="font-bold text-foreground">
-                          {selectedProject.area} Sq.Ft
-                        </span>
-                      </div>
-                    )}
-                    {selectedProject.client && (
-                      <div className="col-span-2">
-                        <span className="text-muted-foreground block text-[11px]">Client / Authority:</span>
-                        <span className="font-semibold text-foreground">
-                          {selectedProject.client}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <h4 className="font-bold text-sm mb-2 text-foreground">
-                    Project Overview
-                  </h4>
-                  <p className="text-muted-foreground text-xs md:text-sm leading-relaxed mb-6">
-                    {selectedProject.description}
-                  </p>
-
-                  {selectedProject.tags && selectedProject.tags.length > 0 && (
-                    <div>
-                      <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground mb-2">
-                        Engineering Scope
-                      </h4>
-                      <div className="flex flex-wrap gap-1.5">
-                        {selectedProject.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2.5 py-1 rounded-md bg-secondary text-secondary-foreground text-[11px] font-medium"
-                          >
-                            ✓ {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
+                    <MapPin className="h-3.5 w-3.5" /> {detailProject.location}
+                  </span>
+                  {formatDate(detailProject.createdAt) && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
+                      <Calendar className="h-3.5 w-3.5" /> Published {formatDate(detailProject.createdAt)}
+                    </span>
                   )}
+                  {formatArea(detailProject.area) && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
+                      <Maximize2 className="h-3.5 w-3.5" /> {formatArea(detailProject.area)}
+                    </span>
+                  )}
+                  {detailProject.stories && (
+                    <span className="rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
+                      {detailProject.stories}
+                    </span>
+                  )}
+                  {detailProject.client && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
+                      <User className="h-3.5 w-3.5" /> {detailProject.client}
+                    </span>
+                  )}
+                  {formatDate(detailProject.completionDate) && (
+                    <span className="rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
+                      Completed {formatDate(detailProject.completionDate)}
+                    </span>
+                  )}
+                  <span className="rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
+                    {detailImages.length} photo{detailImages.length === 1 ? "" : "s"}
+                  </span>
                 </div>
 
-                <div className="pt-8 space-y-3">
+                <p className="mt-5 whitespace-pre-wrap text-sm leading-relaxed text-[#5c6b85]">
+                  {detailProject.description}
+                </p>
+
+                {detailProject.tags?.length > 0 && (
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {detailProject.tags.map((tag) => (
+                      <span key={tag} className="rounded-full bg-[#eaf0fa] px-3 py-1.5 text-xs font-bold text-[#132c55]">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-7 flex flex-wrap gap-2.5">
+                  {detailCover && (
+                    <button
+                      type="button"
+                      onClick={() => openLightbox(detailProject, detailImageIndex)}
+                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0e2142] px-5 text-sm font-extrabold text-white transition hover:bg-[#132c55]"
+                    >
+                      <Images className="h-4 w-4" /> View Photo
+                    </button>
+                  )}
                   <a
-                    href={`https://wa.me/8801778506500?text=${encodeURIComponent(
-                      `আসসালামুয়ালাইকুম ইঞ্জিনিয়ার মোঃ হাসমত আলী সাহেব, আমি আপনার ওয়েবসাইটের পোর্টফোলিওতে "${selectedProject.title}" (${selectedProject.location}) প্রজেক্টটি দেখেছি। আমার জমিতে অনুরূপ ডিজাইন ও প্ল্যান সংক্রান্ত পরামর্শ নিতে চাচ্ছি।`
+                    href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
+                      `Hello HF Design & Engineering Solutions, I saw your project "${detailProject.title}" (${detailProject.location}) in the portfolio. I would like to discuss a similar design.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full block"
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-br from-[#f6c15c] to-[#e9a63a] px-5 text-sm font-extrabold text-[#1a1206] transition hover:brightness-105"
                   >
-                    <Button className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold h-12 text-sm gap-2 shadow-lg">
-                      <MessageCircle className="w-4 h-4" /> এই ডিজাইনের ড্রয়িং নিয়ে কথা বলুন
-                    </Button>
+                    <MessageCircle className="h-4 w-4" /> Start Similar Project
                   </a>
-                  <Link href="/book-appointment" className="w-full block">
-                    <Button variant="outline" className="w-full font-bold h-11 text-xs border-border">
-                      বুক করুন সাইট ভিজিট <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                    </Button>
-                  </Link>
                 </div>
               </div>
             </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Full-screen gallery */}
+      <AnimatePresence>
+        {lightbox && lightboxImage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[110] flex flex-col bg-[#050d1c]/95 text-white"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Photo gallery: ${lightbox.project.title}`}
+          >
+            <div className="flex items-center gap-3 px-4 py-4 sm:px-6">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-bold">{lightbox.project.title}</p>
+                <p className="truncate text-xs text-[#a9bedd]">
+                  {lightbox.project.location} · {categoryLabel(lightbox.project.category, categories)}
+                  {lightboxImage.isBefore ? " · Before" : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openDetail(lightbox.project)}
+                className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border border-[#35507e] bg-white/[0.06] text-white transition hover:bg-white/15"
+                aria-label="Project details"
+              >
+                <Building2 className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setLightbox(null)}
+                className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border border-[#35507e] bg-white/[0.06] text-white transition hover:bg-white/15"
+                aria-label="Close gallery"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="relative flex min-h-0 flex-1 items-center justify-center px-3 sm:px-20">
+              {lightboxImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => moveLightbox(-1)}
+                    className="absolute left-3 top-1/2 z-10 grid h-[42px] w-[42px] -translate-y-1/2 place-items-center rounded-full border border-[#35507e] bg-[#081428]/85 text-white transition hover:bg-white/15 sm:left-6"
+                    aria-label="Previous photo"
+                  >
+                    <ChevronLeft className="h-6 w-6" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveLightbox(1)}
+                    className="absolute right-3 top-1/2 z-10 grid h-[42px] w-[42px] -translate-y-1/2 place-items-center rounded-full border border-[#35507e] bg-[#081428]/85 text-white transition hover:bg-white/15 sm:right-6"
+                    aria-label="Next photo"
+                  >
+                    <ChevronRight className="h-6 w-6" />
+                  </button>
+                </>
+              )}
+              <div className="relative h-full max-h-full w-full max-w-5xl">
+                <Image
+                  key={lightboxImage.url}
+                  src={lightboxImage.url}
+                  alt={lightboxImage.alt || lightbox.project.title}
+                  fill
+                  sizes="100vw"
+                  className="rounded-[14px] object-contain"
+                />
+              </div>
+            </div>
+
+            <p className="pt-3 text-center text-[13px] font-bold text-[#a9bedd]">
+              {lightbox.index + 1} / {lightboxImages.length}
+            </p>
+            {lightboxImages.length > 1 && (
+              <div className="flex justify-start gap-2.5 overflow-x-auto px-4 py-4 [scrollbar-width:none] sm:justify-center [&::-webkit-scrollbar]:hidden">
+                {lightboxImages.map((image, index) => (
+                  <button
+                    key={`${image.url}-${index}`}
+                    type="button"
+                    onClick={() => setLightbox({ project: lightbox.project, index })}
+                    className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-[10px] border-2 ${
+                      index === lightbox.index ? "border-[#e9a63a]" : "border-transparent"
+                    }`}
+                    aria-label={`Photo ${index + 1} of ${lightboxImages.length}`}
+                  >
+                    <Image src={image.url} alt="" fill sizes="64px" className="object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+            {lightboxImages.length === 1 && <div className="pb-5" />}
           </motion.div>
         )}
       </AnimatePresence>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Mail,
+  Globe,
   MapPin,
   Phone,
   ArrowRight,
@@ -266,17 +266,17 @@ export default function Footer() {
           </div>
 
           <div className="flex items-start gap-2.5">
-            <Mail className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+            <Globe className="w-4 h-4 text-accent shrink-0 mt-0.5" />
             <div>
               <p className="font-bold text-primary-foreground">
-                {isBn ? "ইমেইল যোগাযোগ" : "Email Inquiry"}
+                {isBn ? "অনলাইন যোগাযোগ" : "Online Contact"}
               </p>
               <p className="mt-0.5">
                 <a
-                  href="mailto:info@hfengineeringbd.com"
+                  href="/contact"
                   className="hover:text-accent transition-colors"
                 >
-                  info@hfengineeringbd.com
+                  hf-engineering.vercel.app/contact
                 </a>
               </p>
             </div>

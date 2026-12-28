@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import { checkAdmin } from "@/lib/auth-check";
+import { hasPermission } from "@/lib/permissions";
 import CEPSettings from "@/models/cost-estimator-pro/cep-settings.model";
 import CEPMaterialRate from "@/models/cost-estimator-pro/cep-material-rate.model";
 import CEPLabourRate from "@/models/cost-estimator-pro/cep-labour-rate.model";
@@ -14,6 +15,7 @@ import CEPFile from "@/models/cost-estimator-pro/cep-file.model";
 export async function GET(req: NextRequest) {
   const admin = await checkAdmin(req);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!hasPermission(admin.role, "canBackup")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   try {
     await dbConnect();
@@ -61,13 +63,14 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Request failed" }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   const admin = await checkAdmin(req);
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!hasPermission(admin.role, "canBackup")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   try {
     const backupData = await req.json();
@@ -133,6 +136,6 @@ export async function POST(req: NextRequest) {
       stats: { restoredMaterials, restoredLabour, restoredProjects, restoredEstimates },
     });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Request failed" }, { status: 500 });
   }
 }

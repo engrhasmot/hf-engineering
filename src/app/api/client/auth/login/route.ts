@@ -4,8 +4,11 @@ import { cookies } from "next/headers";
 import dbConnect from "@/lib/db";
 import ClientUser from "@/models/client-user.model";
 import { signClientToken } from "@/lib/auth";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
+  const limited = rateLimit(req, "client-login", 10, 15 * 60 * 1000);
+  if (limited) return limited;
   try {
     const body = await req.json();
     const { identifier, password } = body;
@@ -73,6 +76,6 @@ export async function POST(req: Request) {
     });
   } catch (error: any) {
     console.error("Client Login Error:", error);
-    return NextResponse.json({ error: error?.message || "লগইনে সমস্যা হয়েছে" }, { status: 500 });
+    return NextResponse.json({ error: "লগইনে সমস্যা হয়েছে" }, { status: 500 });
   }
 }

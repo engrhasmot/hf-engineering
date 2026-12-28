@@ -14,7 +14,7 @@ import { SITE_CONFIG, SITE_STATS } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    `Learn about HF Design & Engineering Solutions, founded by Engr. Md. Hasmot Ali in Savar, Dhaka. ${SITE_STATS.yearsExperience}+ years of civil engineering excellence, ${SITE_STATS.projectsPlanned}+ projects planned, RAJUK & municipal approvals.`,
+    `Learn about HF Design & Engineering Solutions, founded by Engr. Md. Hasmot Ali, Diploma Engineer (Civil), in Savar, Dhaka. ${SITE_STATS.yearsExperience}+ years of civil engineering experience, RAJUK & municipal approvals.`,
   openGraph: {
     title: "About Us | HF Design & Engineering Solutions",
     description:

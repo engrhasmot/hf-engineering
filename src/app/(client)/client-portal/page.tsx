@@ -1262,7 +1262,7 @@ function ClientPortalPageContent() {
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground pt-1">
                         <span>প্রকাশক: <strong className="text-foreground">{notice.author}</strong></span>
                         <a
-                          href={`https://wa.me/?text=${encodeURIComponent(`📢 *${notice.title}*\n\n${notice.content}\n\n- ${notice.author}\nএইচএফ ইঞ্জিনিয়ারিং\nhttps://hfengineeringbd.com/client-portal`)}`}
+                          href={`https://wa.me/?text=${encodeURIComponent(`📢 *${notice.title}*\n\n${notice.content}\n\n- ${notice.author}\nএইচএফ ইঞ্জিনিয়ারিং\nhttps://hf-engineering.vercel.app/client-portal`)}`}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 text-emerald-600 font-bold hover:underline"

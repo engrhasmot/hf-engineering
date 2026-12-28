@@ -16,14 +16,16 @@ const DEFAULT_TARGET_NUMBER = '+880 1631-186218';
 
 export async function handleDailyReport(req: Request) {
   try {
-    // Optional secret check if CRON_SECRET is set
-    const authHeader = req.headers.get('authorization');
+    const authHeader = req.headers.get('authorization') || '';
     const cronSecret = process.env.CRON_SECRET;
-    const url = new URL(req.url);
-    const querySecret = url.searchParams.get('secret');
-
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}` && querySecret !== cronSecret) {
-      // If called from admin or without secret in dev, allow if it's internal or admin
+    if (!cronSecret) {
+      return NextResponse.json({ error: 'Cron is not configured' }, { status: 503 });
+    }
+    const provided = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+    const a = Buffer.from(provided); const b = Buffer.from(cronSecret);
+    const { timingSafeEqual } = await import('crypto');
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     await dbConnect();
@@ -139,7 +141,7 @@ export async function handleDailyReport(req: Request) {
   } catch (error: any) {
     console.error('[Daily Report Error]:', error);
     return NextResponse.json(
-      { error: 'Failed to generate and send daily report', details: error.message },
+      { error: 'Failed to generate and send daily report' },
       { status: 500 }
     );
   }

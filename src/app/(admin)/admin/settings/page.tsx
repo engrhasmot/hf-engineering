@@ -396,10 +396,10 @@ export default function AdminSettingsPage() {
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <Mail className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+                <Globe className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-foreground">Official Email</p>
-                  <p className="text-muted-foreground font-mono">info@hfengineeringbd.com</p>
+                  <p className="font-semibold text-foreground">Online Contact</p>
+                  <p className="text-muted-foreground font-mono">hf-engineering.vercel.app/contact</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">

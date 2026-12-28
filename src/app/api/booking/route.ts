@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { rateLimit } from "@/lib/rate-limit";
 import dbConnect from '@/lib/db';
 import Appointment from '@/models/appointment.model';
 import { appointmentSchema } from '@/lib/validators';
@@ -7,6 +8,8 @@ import { newBookingEmail } from '@/lib/email-templates';
 import { sendWhatsApp, newBookingWhatsApp, clientBookingConfirmWhatsApp } from '@/lib/whatsapp';
 
 export async function POST(req: Request) {
+  const limited = rateLimit(req, "public-booking", 5, 3600000);
+  if (limited) return limited;
   try {
     const body = await req.json();
     const { name, phone, email, appointmentType, date, timeSlot, location, notes } = body;
@@ -43,7 +46,7 @@ export async function POST(req: Request) {
     });
 
     sendEmail({
-      to: process.env.ADMIN_EMAIL || 'admin@hfengineeringbd.com',
+      to: process.env.ADMIN_EMAIL || '',
       ...newBookingEmail({
         name,
         phone,

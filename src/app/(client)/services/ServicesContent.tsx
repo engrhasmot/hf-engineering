@@ -21,7 +21,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { SITE_STATS, displayStat } from "@/lib/constants";
+import { SITE_STATS } from "@/lib/constants";
+import { formatStat, useSiteStats } from "@/lib/use-site-stats";
 
 const services = [
   {
@@ -177,50 +178,21 @@ const services = [
 // Stats are loaded dynamically from /api/stats inside ServicesHero
 
 export function ServicesHero() {
-  const [liveStats, setLiveStats] = useState({
-    happyClients: String(SITE_STATS.projectsPlanned),
-    projectsCompleted: String(SITE_STATS.projectsPlanned),
-    yearsExperience: String(SITE_STATS.yearsExperience),
-    onTimeDelivery: String(SITE_STATS.onTimeDelivery),
-  });
-
-  useEffect(() => {
-    let active = true;
-    async function loadStats() {
-      try {
-        const res = await fetch("/api/stats");
-        const json = await res.json();
-        if (active && json?.stats) {
-          setLiveStats({
-            happyClients: String(displayStat(json.stats.happyClients, SITE_STATS.projectsPlanned)),
-            projectsCompleted: String(displayStat(json.stats.projectsPlanned, SITE_STATS.projectsPlanned)),
-            yearsExperience: String(SITE_STATS.yearsExperience),
-            onTimeDelivery: String(SITE_STATS.onTimeDelivery),
-          });
-        }
-      } catch (err) {
-        console.error("Failed to load live stats:", err);
-      }
-    }
-    loadStats();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const liveStats = useSiteStats();
 
   const stats = [
     {
       icon: Users,
-      value: `${liveStats.happyClients}+`,
-      label: "Happy Clients",
+      value: formatStat(liveStats?.clients),
+      label: "Clients",
     },
     {
       icon: Building2,
-      value: `${liveStats.projectsCompleted}+`,
-      label: "Projects Planned",
+      value: formatStat(liveStats?.projects),
+      label: "Projects",
     },
     { icon: Star, value: `${SITE_STATS.yearsExperience}+`, label: "Years Experience" },
-    { icon: Clock, value: `${liveStats.onTimeDelivery}%`, label: "On-time Delivery" },
+    { icon: FileCheck2, value: formatStat(liveStats?.legalApprovals), label: "Legal Approvals" },
   ];
 
   return (

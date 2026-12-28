@@ -26,35 +26,11 @@ import {
   Contact2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SITE_CONFIG, SITE_STATS, displayStat } from "@/lib/constants";
+import { SITE_CONFIG, SITE_STATS } from "@/lib/constants";
+import { formatStat, useSiteStats } from "@/lib/use-site-stats";
 
 export function AboutHero() {
-  const [liveStats, setLiveStats] = useState({
-    projectsPlanned: String(SITE_STATS.projectsPlanned),
-    legalApprovals: String(SITE_STATS.legalApprovals),
-  });
-
-  useEffect(() => {
-    let active = true;
-    async function loadStats() {
-      try {
-        const res = await fetch("/api/stats");
-        const json = await res.json();
-        if (active && json?.stats) {
-          setLiveStats({
-            projectsPlanned: String(displayStat(json.stats.projectsPlanned, SITE_STATS.projectsPlanned)),
-            legalApprovals: String(displayStat(json.stats.legalApprovals, SITE_STATS.legalApprovals)),
-          });
-        }
-      } catch (err) {
-        console.error("Failed to load live stats:", err);
-      }
-    }
-    loadStats();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const liveStats = useSiteStats();
 
   return (
     <section className="relative bg-primary pt-32 pb-24 text-center px-4 overflow-hidden">
@@ -107,16 +83,16 @@ export function AboutHero() {
           {[
             { value: `${SITE_STATS.yearsExperience}+`, label: "Years Experience", sub: "Serving Greater Dhaka" },
             {
-              value: `${liveStats.projectsPlanned}+`,
-              label: "Projects Planned",
+              value: formatStat(liveStats?.projects),
+              label: "Projects",
               sub: "Residential & Commercial",
             },
             {
-              value: `${liveStats.legalApprovals}+`,
+              value: formatStat(liveStats?.legalApprovals),
               label: "Legal Approvals",
               sub: "RAJUK & Paurashava",
             },
-            { value: "Certified", label: "Structural Safety", sub: "Load & Wind Resilient" },
+            { value: formatStat(liveStats?.clients), label: "Clients", sub: "Client List" },
           ].map((stat, i) => (
             <div
               key={i}
@@ -182,10 +158,10 @@ export function AboutStory() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground uppercase font-bold tracking-wide">
-                  Certified Safety
+                  Structural Safety
                 </p>
                 <p className="text-sm font-extrabold text-foreground">
-                  RAJUK & Local Authority Approved
+                  BNBC & Authority Requirements
                 </p>
               </div>
             </div>
@@ -300,7 +276,7 @@ export function AboutLeadership() {
               <div className="space-y-3 text-xs text-primary-foreground/80">
                 <div className="flex items-center gap-2.5">
                   <Award className="w-4 h-4 text-accent shrink-0" />
-                  <span>Diploma in Civil Engineering</span>
+                  <span>Diploma Engineer (Civil)</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
@@ -335,7 +311,7 @@ export function AboutLeadership() {
                 &ldquo;A home is often a family&apos;s lifetime dream and largest investment. Our mission is to ensure that every pillar, beam, and blueprint is engineered with zero compromise on safety, longevity, and legal certainty.&rdquo;
               </blockquote>
               <p className="text-muted-foreground text-sm md:text-base leading-relaxed mb-4">
-                With a decade of hands-on structural design, foundation engineering, and municipal coordination experience, Engr. Md. Hasmot Ali has supervised over {SITE_STATS.projectsPlanned}+ residential and commercial building plans throughout Savar, Manikganj, Gazipur, and Dhaka city.
+                With a decade of hands-on structural design, foundation engineering, and municipal coordination experience, Engr. Md. Hasmot Ali supervises residential and commercial building plans throughout Savar, Manikganj, Gazipur, and Dhaka city.
               </p>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 He personally oversees structural drawings, soil test interpretation, and authority liaison to ensure our clients enjoy a seamless journey from municipal filing to finished roof-casting.
@@ -420,7 +396,7 @@ export function AboutWhyChoose() {
             The Pillars of Our Excellence
           </h2>
           <p className="text-muted-foreground text-base md:text-lg">
-            Why hundreds of homeowners, property developers, and builders trust HF with their foundation and future.
+            Why homeowners, property developers, and builders trust HF with their foundation and future.
           </p>
         </div>
 

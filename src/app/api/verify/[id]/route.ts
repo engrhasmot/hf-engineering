@@ -46,7 +46,7 @@ export async function GET(
         issueDate: plan.submissionDate || plan.createdAt,
         status: plan.currentStatus,
         certifiedBy: "Engr. Hasmot Ali",
-        designation: "Chief Structural Consultant, Member IEB",
+        designation: "Chief Structural Consultant, Diploma Engineer (Civil)",
         authority: "HF Design & Engineering Solutions (RAJUK & Pourashava Enlisted)",
       });
     }
@@ -96,7 +96,7 @@ export async function GET(
         issueDate: inspection.inspectionDate || inspection.createdAt,
         status: "OFFICIALLY INSPECTED",
         certifiedBy: inspection.inspectorName || "Engr. Hasmot Ali",
-        designation: "Certified Site & Structural Inspector",
+        designation: "Site & Structural Inspector",
         authority: "HF Design & Engineering Solutions",
       });
     }
@@ -151,7 +151,7 @@ export async function GET(
           issueDate: estimate.createdAt,
           status: estimate.status.toUpperCase(),
           certifiedBy: "Engr. Hasmot Ali",
-          designation: "Chief Estimator & Structural Consultant, Member IEB",
+          designation: "Chief Estimator & Structural Consultant, Diploma Engineer (Civil)",
           authority: "HF Design & Engineering Solutions",
         });
       }

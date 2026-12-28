@@ -730,7 +730,7 @@ export default function PaymentsPage() {
                   </div>
                   <div className="text-right text-xs text-slate-600 space-y-0.5">
                     <p className="font-semibold text-slate-800">Helpline: +880 1778-506500</p>
-                    <p>info@hfengineeringbd.com</p>
+                    <p>hf-engineering.vercel.app/contact</p>
                     <p>Savar Radio Colony, Dhaka</p>
                   </div>
                 </div>
@@ -809,7 +809,7 @@ export default function PaymentsPage() {
                 <div className="flex flex-col sm:flex-row justify-between items-end gap-4 pt-2 border-t border-slate-200">
                   <div className="flex items-center gap-3">
                     <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=70x70&data=${encodeURIComponent(`https://hfengineeringbd.com/verify/${selectedReceipt.payment.planFileRef || selectedReceipt.payment._id}`)}`}
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=70x70&data=${encodeURIComponent(`https://hf-engineering.vercel.app/verify/${selectedReceipt.payment.planFileRef || selectedReceipt.payment._id}`)}`}
                       alt="Scan to Verify Receipt"
                       className="w-14 h-14 border border-slate-300 p-1 rounded bg-white"
                     />

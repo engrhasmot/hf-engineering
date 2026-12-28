@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rate-limit";
 import dbConnect from "@/lib/db";
 import WorkOrder from "@/models/work-order.model";
 import Inquiry from "@/models/inquiry.model";
@@ -20,6 +21,8 @@ function uploadBufferToCloudinary(buffer: Buffer, folder: string): Promise<any> 
 }
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(req, "public-sketch-upload", 5, 3600000);
+  if (limited) return limited;
   try {
     let name = "";
     let phone = "";

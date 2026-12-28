@@ -86,6 +86,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userRole, setUserRole] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [navSearch, setNavSearch] = useState("");
 
   useEffect(() => {
     fetch("/api/admin/me")
@@ -105,13 +106,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     };
 
     fetchCounts();
-    const interval = setInterval(fetchCounts, 30000);
+    const interval = setInterval(() => { if (!document.hidden) fetchCounts(); }, 30000);
     return () => clearInterval(interval);
   }, []);
 
-  const navItems = userRole
+  const navItems = (userRole
     ? allNavItems.filter((item) => allowedHrefsByRole[userRole]?.includes(item.href))
-    : allNavItems;
+    : []).filter((item) => item.label.toLowerCase().includes(navSearch.trim().toLowerCase()));
 
   // If we are on the login page, don't show the sidebar
   if (pathname === "/admin/login") {
@@ -166,10 +167,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </div>
         
+        <div className="px-4 pt-3">
+          <input value={navSearch} onChange={(e) => setNavSearch(e.target.value)} placeholder="Search menu…"
+            aria-label="Search admin menu"
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm" />
+        </div>
         <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
             const count = counts[item.href];
             return (
               <Link key={item.href} href={item.href}>

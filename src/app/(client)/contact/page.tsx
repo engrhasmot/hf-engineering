@@ -4,7 +4,7 @@ import { useState } from "react";
 import {
   MapPin,
   Phone,
-  Mail,
+  Globe,
   Clock,
   CalendarDays,
   CheckCircle2,
@@ -235,18 +235,18 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Card 4: Official Email & Social */}
+          {/* Card 4: Online Contact & Social */}
           <div className="bg-card rounded-2xl p-6 border border-border shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
             <div>
               <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-600 mb-4">
-                <Mail className="w-6 h-6 text-purple-600" />
+                <Globe className="w-6 h-6 text-purple-600" />
               </div>
-              <h3 className="font-bold text-lg text-foreground mb-1">Email & Social</h3>
+              <h3 className="font-bold text-lg text-foreground mb-1">Online Contact & Social</h3>
               <p className="text-xs text-muted-foreground mb-4">
-                Send official tender or proposals
+                Send inquiries through our contact form or WhatsApp
               </p>
               <p className="text-xs font-mono font-semibold text-foreground truncate">
-                info@hfengineeringbd.com
+                hf-engineering.vercel.app/contact
               </p>
               <p className="text-xs text-muted-foreground mt-2">
                 Facebook: HF Design &amp; Engineering

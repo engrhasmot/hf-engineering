@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import PlanDocumentFile from "@/models/plan-document-file.model";
 import mongoose from "mongoose";
+import PlanStatus from "@/models/plan-status.model";
+import ClientUser from "@/models/client-user.model";
+import { verifyToken, verifyClientToken, getTokenFromRequest, getClientTokenFromRequest } from "@/lib/auth";
+import { normalizePhone } from "@/lib/rate-limit";
 
 export async function GET(
   req: NextRequest,
@@ -37,6 +41,24 @@ export async function GET(
       });
     }
 
+    // Ownership: admin, or client linked to this plan file / owning its phone.
+    const adminToken = getTokenFromRequest(req);
+    const admin = adminToken ? await verifyToken(adminToken) : null;
+    if (!admin) {
+      const ct = getClientTokenFromRequest(req);
+      const payload: any = ct ? await verifyClientToken(ct) : null;
+      if (!payload?.clientId) return NextResponse.json({ error: "Login required" }, { status: 401 });
+      const client: any = await ClientUser.findById(payload.clientId).lean();
+      if (!client || !client.isActive) return NextResponse.json({ error: "Login required" }, { status: 401 });
+      const linked = (client.linkedFiles || []).map((f: string) => f.toUpperCase());
+      let allowed = !!docFile.fileId && linked.includes(String(docFile.fileId).toUpperCase());
+      if (!allowed && docFile.fileId) {
+        const plan: any = await PlanStatus.findOne({ fileId: String(docFile.fileId).toUpperCase() }).select("phone").lean();
+        allowed = !!plan && normalizePhone(plan.phone) === normalizePhone(client.phone) && client.isVerified;
+      }
+      if (!allowed) return NextResponse.json({ error: "Document not found" }, { status: 404 });
+    }
+
     const filename = docFile.filename || "document.pdf";
     const cleanFileName = filename.toLowerCase().endsWith(".pdf")
       ? filename
@@ -49,7 +71,7 @@ export async function GET(
         "Content-Type": docFile.contentType || "application/pdf",
         "Content-Disposition": `inline; filename="${encodeURIComponent(cleanFileName)}"`,
         "Content-Length": (docFile.sizeBytes || docFile.data.length).toString(),
-        "Cache-Control": "public, max-age=31536000, immutable",
+        "Cache-Control": "private, no-store",
         "Accept-Ranges": "bytes",
       },
     });

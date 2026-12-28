@@ -7,7 +7,7 @@ if (!secretKey) {
 const encodedKey = new TextEncoder().encode(secretKey);
 
 export async function signToken(payload: any) {
-  return new SignJWT(payload)
+  return new SignJWT({ ...payload, type: 'admin' })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('1d')
@@ -17,6 +17,12 @@ export async function signToken(payload: any) {
 export async function verifyToken(token: string) {
   try {
     const { payload } = await jwtVerify(token, encodedKey);
+    // Admin tokens only. Legacy admin tokens (pre-type) pass only with an
+    // admin/editor role + email; client tokens never do.
+    if (payload.type === 'client') return null;
+    if (payload.type !== undefined && payload.type !== 'admin') return null;
+    if (payload.role !== 'admin' && payload.role !== 'editor') return null;
+    if (typeof payload.email !== 'string' || !payload.email) return null;
     return payload;
   } catch {
     return null;
@@ -42,6 +48,7 @@ export async function signClientToken(payload: any) {
 export async function verifyClientToken(token: string) {
   try {
     const { payload } = await jwtVerify(token, encodedKey);
+    if (payload.type !== 'client' || !payload.clientId) return null;
     return payload;
   } catch {
     return null;

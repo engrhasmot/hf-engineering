@@ -33,7 +33,8 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import SEOHead from "@/components/shared/SEOHead";
-import { SITE_CONFIG, SITE_STATS, displayStat, bengaliNumber } from "@/lib/constants";
+import { SITE_CONFIG, bengaliNumber } from "@/lib/constants";
+import { useSiteStats } from "@/lib/use-site-stats";
 
 // Comprehensive verified FAQs covering all aspects of HF Design & Engineering Solutions
 const DEFAULT_FAQS = [
@@ -289,7 +290,7 @@ export default function FaqPage() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [liveStats, setLiveStats] = useState<{ projectsPlanned: number } | null>(null);
+  const liveStats = useSiteStats();
 
   // Fetch dynamic FAQs from DB and merge seamlessly
   useEffect(() => {
@@ -324,18 +325,6 @@ export default function FaqPage() {
       });
   }, []);
 
-  // Fetch live stats
-  useEffect(() => {
-    fetch("/api/stats")
-      .then((res) => res.json())
-      .then((data) => {
-        const s = data?.stats || data;
-        if (s && typeof s.projectsPlanned === "number") {
-          setLiveStats({ projectsPlanned: displayStat(s.projectsPlanned, SITE_STATS.projectsPlanned) });
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   // Filter items by category and search keyword
   const filteredFaqs = useMemo(() => {
@@ -500,11 +489,11 @@ export default function FaqPage() {
               <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">সাভার ও ঢাকায় অভিজ্ঞতা</p>
             </div>
             <div className="pt-2 md:pt-0">
-              <p className="text-2xl sm:text-3xl font-extrabold font-heading text-accent">{liveStats ? `${liveStats.projectsPlanned}+` : `${bengaliNumber(SITE_STATS.projectsPlanned)}+`} প্ল্যান</p>
-              <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">সফল ডিজাইন ও পাস</p>
+              <p className="text-2xl sm:text-3xl font-extrabold font-heading text-accent">{liveStats ? bengaliNumber(liveStats.projects) : "—"} প্রজেক্ট</p>
+              <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">প্রজেক্ট রেকর্ড অনুযায়ী</p>
             </div>
             <div className="pt-2 md:pt-0">
-              <p className="text-2xl sm:text-3xl font-extrabold font-heading text-primary">Certified</p>
+              <p className="text-xl sm:text-2xl font-extrabold font-heading text-primary">Diploma Engineer (Civil)</p>
               <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">স্ট্রাকচারাল সেফটি নিশ্চিত</p>
             </div>
             <div className="pt-2 md:pt-0">

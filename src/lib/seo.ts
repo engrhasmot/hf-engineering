@@ -20,11 +20,18 @@ export function generateSEOMeta(params: SEOParams): Metadata {
     alternates: { canonical: url },
     description: params.description,
     openGraph: {
+      type: "website",
       title: `${params.title} | ${siteName}`,
       description: params.description,
       url,
       siteName,
       images: params.ogImage ? [{ url: params.ogImage, width: 1200, height: 630 }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${params.title} | ${siteName}`,
+      description: params.description,
+      images: params.ogImage ? [params.ogImage] : undefined,
     },
     robots: params.noIndex ? "noindex, nofollow" : "index, follow",
   };

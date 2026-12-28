@@ -35,13 +35,15 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { SITE_CONFIG, SITE_STATS, displayStat, bengaliNumber } from "@/lib/constants";
+import { SITE_CONFIG, bengaliNumber } from "@/lib/constants";
+import { useSiteStats } from "@/lib/use-site-stats";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 
 interface TeamMember {
   _id: string;
   name: string;
   designation: string;
+  credential?: string;
   bio: string;
   image?: { url: string; publicId: string };
   email?: string;
@@ -59,12 +61,12 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     _id: "hasmot-ali",
     name: "Engr. Md. Hasmot Ali",
     designation: "Founder & Lead Structural Consultant",
+    credential: "Diploma Engineer (Civil)",
     bio: "Passionate Civil Engineer dedicated to turning architectural concepts into safe, structural realities. Over 10 years of professional practice across Savar and greater Dhaka. Highly proficient in computational structural analysis, BNBC 2020 seismic & wind load detailing, AutoCAD (2D/3D), and Autodesk Revit modeling. Combines advanced engineering design with hands-on site management for foundation and roof casting quality control.",
     image: {
       url: "https://res.cloudinary.com/fcpqnule/image/upload/v1789671142/triple-h/uploads/nuno0wr0ihmfw2oxs3k3.png",
       publicId: "triple-h/uploads/nuno0wr0ihmfw2oxs3k3",
     },
-    email: "info@hfengineeringbd.com",
     phone: "01778-506500",
     whatsapp: "8801778506500",
     expertise: [
@@ -88,6 +90,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     _id: "asraful-islam",
     name: "Engr. Md. Asraful Islam",
     designation: "Senior Civil Engineer & GIS Specialist",
+    credential: "B.Sc. in Civil Engineering",
     bio: "B.Sc. in Civil Engineering and certified GIS & ArcGIS Specialist with extensive field experience in geospatial analysis, topographical mapping, digital land surveying, and municipal civil engineering projects. Skilled in transforming complex spatial data into accurate, constructible boundary drawings and structural grading layouts.",
     image: {
       url: "https://res.cloudinary.com/fcpqnule/image/upload/v1789671844/triple-h/uploads/gkfrh2ifjhpl4mudyzmb.png",
@@ -162,7 +165,7 @@ export default function TeamPage() {
   const [members, setMembers] = useState<TeamMember[]>(DEFAULT_MEMBERS);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<TeamMember | null>(null);
-  const [liveStats, setLiveStats] = useState<{ legalApprovals: number } | null>(null);
+  const liveStats = useSiteStats();
 
   useEffect(() => {
     fetch("/api/team")
@@ -177,13 +180,16 @@ export default function TeamPage() {
             );
             return {
               ...m,
+              credential: def?.credential || "",
               bio: m.bio || def?.bio || "",
               expertise: m.expertise?.length > 0 ? m.expertise : def?.expertise || [],
               phone: m.phone || def?.phone || "",
               whatsapp: m.whatsapp || def?.whatsapp || "",
               // Do not publish personal Gmail addresses from the DB either.
               email:
-                m.email && !m.email.toLowerCase().endsWith("@gmail.com")
+                m.email &&
+                !m.email.toLowerCase().endsWith("@gmail.com") &&
+                !m.email.toLowerCase().endsWith("@hfengineeringbd" + ".com")
                   ? m.email
                   : def?.email || "",
               socialLinks: m.socialLinks?.length > 0 ? m.socialLinks : def?.socialLinks || [],
@@ -198,18 +204,6 @@ export default function TeamPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Fetch live stats for hero badge
-  useEffect(() => {
-    fetch("/api/stats")
-      .then((r) => r.json())
-      .then((d) => {
-        const s = d?.stats || d;
-        if (s && typeof s.legalApprovals === "number") {
-          setLiveStats({ legalApprovals: displayStat(s.legalApprovals, SITE_STATS.legalApprovals) });
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   return (
     <div className="w-full min-h-screen bg-background selection:bg-accent/20 selection:text-accent">
@@ -276,7 +270,7 @@ export default function TeamPage() {
             </span>
             <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-1.5 rounded-full border border-white/15">
               <Building2 className="w-4 h-4 text-accent" />
-              {liveStats ? `${liveStats.legalApprovals}+` : `${bengaliNumber(SITE_STATS.legalApprovals)}+`} সফল অনুমোদিত প্রজেক্ট
+              {liveStats ? bengaliNumber(liveStats.legalApprovals) : "—"} অনুমোদিত প্রজেক্ট
             </span>
           </motion.div>
         </div>
@@ -311,7 +305,7 @@ export default function TeamPage() {
                 <div className="relative h-32 bg-gradient-to-r from-primary via-[#0B2A4A] to-primary/90 p-6 flex items-end">
                   <div className="absolute top-4 right-4">
                     <Badge className="bg-accent/20 text-accent border border-accent/30 text-[11px] font-semibold">
-                      Licensed Civil Engineer
+                      {member.credential || member.designation}
                     </Badge>
                   </div>
                 </div>

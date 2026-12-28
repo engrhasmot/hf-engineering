@@ -24,9 +24,14 @@ export async function GET(req: NextRequest) {
       query.featured = true;
     }
 
-    const projects = await Project.find(query).sort({ createdAt: -1 });
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '100', 10) || 100));
+    const [projects, total] = await Promise.all([
+      Project.find(query).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Project.countDocuments(query),
+    ]);
 
-    return NextResponse.json({ success: true, data: projects });
+    return NextResponse.json({ success: true, data: projects, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
   } catch (error: any) {
     console.error('Projects GET API Error:', error);
     return NextResponse.json(

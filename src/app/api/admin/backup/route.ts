@@ -20,6 +20,22 @@ const EXPORT_COLLECTIONS = [
   "workorders",
 ];
 
+const SENSITIVE_KEYS = new Set(["password","passwordhash","token","secret","apikey","api_key","data","bytes","ip","ipaddress","storagepathordata"]);
+function scrubSensitive(value: any): any {
+  if (Array.isArray(value)) return value.map(scrubSensitive);
+  if (value && typeof value === "object") {
+    if (value instanceof Date) return value.toISOString();
+    if (Buffer.isBuffer(value)) return undefined;
+    const out: Record<string, any> = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (SENSITIVE_KEYS.has(k.toLowerCase())) continue;
+      out[k] = k === "_id" ? String(v) : scrubSensitive(v);
+    }
+    return out;
+  }
+  return value;
+}
+
 export async function POST(req: NextRequest) {
   const token = getTokenFromRequest(req);
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -43,10 +59,7 @@ export async function POST(req: NextRequest) {
     for (const name of EXPORT_COLLECTIONS) {
       if (collectionNames.includes(name)) {
         const docs = await db.collection(name).find({}).toArray();
-        backupData[name] = docs.map((doc) => {
-          const { _id, ...rest } = doc;
-          return { _id: _id.toString(), ...rest };
-        });
+        backupData[name] = docs.map((doc) => scrubSensitive(doc));
       } else {
         backupData[name] = [];
       }
@@ -67,6 +80,6 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Backup failed" }, { status: 500 });
+    return NextResponse.json({ error: "Backup failed" }, { status: 500 });
   }
 }

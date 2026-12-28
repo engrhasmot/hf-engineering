@@ -64,12 +64,27 @@ export default function RichTextEditor({ value, onChange, placeholder = "Start w
   }, [onChange]);
 
   const insertImage = useCallback(() => {
-    const url = prompt("Enter image URL:", "https://");
-    if (url) {
-      document.execCommand("insertImage", false, url);
-      if (editorRef.current) onChange(editorRef.current.innerHTML);
-      editorRef.current?.focus();
-    }
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("folder", "hf-engineering/blog");
+      try {
+        const res = await fetch("/api/admin/upload", { method: "POST", body: fd, credentials: "include" });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.url) throw new Error(data?.error || "Upload failed");
+        editorRef.current?.focus();
+        document.execCommand("insertImage", false, data.url);
+        if (editorRef.current) onChange(editorRef.current.innerHTML);
+      } catch (e: any) {
+        alert(e?.message || "Image upload failed");
+      }
+    };
+    input.click();
   }, [onChange]);
 
   return (

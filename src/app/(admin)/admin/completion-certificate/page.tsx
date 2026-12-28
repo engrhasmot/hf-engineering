@@ -293,7 +293,7 @@ export default function CompletionCertificatePage() {
 
               <div className="flex justify-center items-center gap-6 pt-2">
                 <Badge variant="outline" className="text-xs bg-green-500/10 text-green-700 border-green-500/30 gap-1.5 py-1 px-3">
-                  <CheckCircle2 className="w-4 h-4" /> 100% Structural Stability Certified
+                  <CheckCircle2 className="w-4 h-4" /> Structural Stability Checked
                 </Badge>
               </div>
             </div>

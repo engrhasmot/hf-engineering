@@ -22,7 +22,8 @@ import {
   ExternalLink,
 } from "lucide-react";
 import SEOHead from "@/components/shared/SEOHead";
-import { SITE_CONFIG, SITE_STATS, bengaliNumber } from "@/lib/constants";
+import { SITE_CONFIG, bengaliNumber } from "@/lib/constants";
+import { useSiteStats } from "@/lib/use-site-stats";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 
 const BookingForm = dynamic(() => import("@/components/booking/BookingForm"), {
@@ -56,6 +57,7 @@ const BOOKING_FAQS = [
 ];
 
 export default function BookAppointmentPage() {
+  const liveStats = useSiteStats();
   return (
     <div className="w-full min-h-screen bg-background selection:bg-accent/20 selection:text-accent">
       <SEOHead
@@ -156,7 +158,7 @@ export default function BookAppointmentPage() {
                       ইঞ্জিনিয়ার মোঃ হাসমত আলী
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Diploma in Civil Engineering · ১০+ বছরের অভিজ্ঞতা
+                      Diploma Engineer (Civil) · ১০+ বছরের অভিজ্ঞতা
                     </p>
                   </div>
                 </div>
@@ -171,7 +173,7 @@ export default function BookAppointmentPage() {
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     ব্যক্তিগত পরামর্শ নিশ্চিত
                   </span>
-                  <span className="text-accent font-semibold">{bengaliNumber(SITE_STATS.projectsPlanned)}+ প্রজেক্ট অভিজ্ঞতা</span>
+                  <span className="text-accent font-semibold">{liveStats ? bengaliNumber(liveStats.projects) : "—"} প্রজেক্ট রেকর্ড</span>
                 </div>
               </div>
 

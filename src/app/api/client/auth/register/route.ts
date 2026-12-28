@@ -3,14 +3,15 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import dbConnect from "@/lib/db";
 import ClientUser from "@/models/client-user.model";
-import PlanStatus from "@/models/plan-status.model";
-import Payment from "@/models/payment.model";
 import { signClientToken } from "@/lib/auth";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
+  const limited = rateLimit(req, "client-register", 5, 60 * 60 * 1000);
+  if (limited) return limited;
   try {
     const body = await req.json();
-    const { name, phone, password, email, address, fileId } = body;
+    const { name, phone, password, email, address } = body;
 
     if (!name?.trim()) {
       return NextResponse.json({ error: "আপনার পুরো নাম লিখুন" }, { status: 400 });
@@ -41,37 +42,9 @@ export async function POST(req: Request) {
       );
     }
 
-    // Auto-discover linked project files from existing PlanStatus and Payment records
+    // No auto-linking: phone ownership is not proven without OTP.
+    // Admin verifies and links files manually (linkedFiles).
     const matchedFiles = new Set<string>();
-    if (fileId?.trim()) {
-      matchedFiles.add(fileId.trim().toUpperCase());
-    }
-
-    const [existingPlans, existingPayments] = await Promise.all([
-      PlanStatus.find({
-        $or: [
-          { phone: { $regex: cleanPhone, $options: "i" } },
-          { phone: { $regex: phone.trim(), $options: "i" } },
-        ],
-      })
-        .select("fileId")
-        .lean(),
-      Payment.find({
-        $or: [
-          { phone: { $regex: cleanPhone, $options: "i" } },
-          { phone: { $regex: phone.trim(), $options: "i" } },
-        ],
-      })
-        .select("planFileRef")
-        .lean(),
-    ]);
-
-    existingPlans.forEach((p: any) => {
-      if (p.fileId) matchedFiles.add(p.fileId.toUpperCase());
-    });
-    existingPayments.forEach((pay: any) => {
-      if (pay.planFileRef) matchedFiles.add(pay.planFileRef.toUpperCase());
-    });
 
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -84,7 +57,7 @@ export async function POST(req: Request) {
       address: address?.trim() || "",
       linkedFiles: Array.from(matchedFiles),
       isActive: true,
-      isVerified: true,
+      isVerified: false,
       lastLogin: new Date(),
     });
 
@@ -105,7 +78,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: "রেজিস্ট্রেশন সফল হয়েছে!",
+      message: "রেজিস্ট্রেশন সফল হয়েছে! আপনার প্রজেক্ট ফাইল যুক্ত করতে অফিস থেকে যাচাই করা হবে।",
       user: {
         id: newClient._id,
         name: newClient.name,
@@ -117,6 +90,6 @@ export async function POST(req: Request) {
     });
   } catch (error: any) {
     console.error("Client Register Error:", error);
-    return NextResponse.json({ error: error?.message || "রেজিস্ট্রেশনে সমস্যা হয়েছে" }, { status: 500 });
+    return NextResponse.json({ error: "রেজিস্ট্রেশনে সমস্যা হয়েছে" }, { status: 500 });
   }
 }

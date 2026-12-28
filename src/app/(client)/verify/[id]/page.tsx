@@ -165,11 +165,11 @@ export default function DocumentVerificationPage({
                   <Award className="w-8 h-8" />
                 </div>
                 <div className="space-y-0.5">
-                  <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">Certified Authority</p>
+                  <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">Document Signatory</p>
                   <p className="font-bold text-base text-foreground">{data?.certifiedBy}</p>
                   <p className="text-xs text-muted-foreground">{data?.designation}</p>
                   <p className="text-[11px] text-muted-foreground italic mt-1">
-                    Enlisted Engineering Consultant · Registered with IEB &amp; Statutory Planning Authorities
+                    HF Design &amp; Engineering Solutions
                   </p>
                 </div>
               </div>

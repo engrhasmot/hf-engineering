@@ -39,10 +39,12 @@ import {
 import QRCode from "qrcode";
 import { toast } from "sonner";
 import { SITE_CONFIG, getSiteUrl, SITE_STATS } from "@/lib/constants";
+import { formatStat, useSiteStats } from "@/lib/use-site-stats";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import SEOHead from "@/components/shared/SEOHead";
 
 export default function DigitalCardPage() {
+  const liveStats = useSiteStats();
   const [copied, setCopied] = useState(false);
   const [showQR, setShowQR] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -79,10 +81,9 @@ export default function DigitalCardPage() {
       "ROLE:Civil & Structural Engineer",
       "TEL;TYPE=CELL,VOICE,pref:+8801778506500",
       "TEL;TYPE=WORK,VOICE:+8801631186218",
-      "EMAIL;TYPE=WORK,INTERNET:info@hfengineeringbd.com",
-      "URL;TYPE=WORK:https://hfengineeringbd.com",
+      "URL;TYPE=WORK:https://hf-engineering.vercel.app",
       "ADR;TYPE=WORK,POSTAL,PARCEL:;;Aysha Monjil, House 14/05, Ward 01, Noyabari;Savar Radio Colony;Dhaka;1340;Bangladesh",
-      "NOTE:Civil Engineer (Diploma in Civil Engineering) | Structural Designer, BNBC Standard Detailing, Architectural 2D/3D Design, Soil Investigation, BOQ Estimation & Municipal Plan Approval in Savar, Dhaka.",
+      "NOTE:Diploma Engineer (Civil) | Structural Designer, BNBC Standard Detailing, Architectural 2D/3D Design, Soil Investigation, BOQ Estimation & Municipal Plan Approval in Savar, Dhaka.",
       "END:VCARD",
     ].join("\r\n");
 
@@ -290,7 +291,7 @@ export default function DigitalCardPage() {
               <div className="relative z-10 my-auto">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/20 text-[10px] font-semibold text-amber-300 uppercase tracking-wider mb-2">
                   <ShieldCheck className="w-3 h-3 text-amber-400" />
-                  <span>Licensed Civil Engineer</span>
+                  <span>Diploma Engineer (Civil)</span>
                 </div>
                 <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white font-heading tracking-tight drop-shadow-sm">
                   Engr. Md. Hasmot Ali
@@ -299,7 +300,7 @@ export default function DigitalCardPage() {
                   Founder & Principal Structural Consultant
                 </p>
                 <p className="text-[10px] sm:text-xs text-slate-300 font-medium mt-1 flex items-center gap-1.5">
-                  <span>Diploma in Civil Engineering</span>
+                  <span>Diploma Engineer (Civil)</span>
                   <span className="text-slate-500">·</span>
                   <span>BNBC 2020 Compliant Structural Designer</span>
                 </p>
@@ -392,9 +393,9 @@ export default function DigitalCardPage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <Globe className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     <span className="text-slate-300 truncate">
-                      info@hfengineeringbd.com
+                      hf-engineering.vercel.app/contact
                     </span>
                   </div>
                   <div className="flex items-start gap-2 text-slate-300">
@@ -462,16 +463,16 @@ export default function DigitalCardPage() {
             <span className="text-[10px] text-emerald-400/80 mt-0.5">Quick Reply</span>
           </a>
 
-          {/* Email */}
+          {/* Contact form */}
           <a
-            href="mailto:info@hfengineeringbd.com?subject=Engineering%20Design%20Inquiry%20-%20HF%20Engineering"
+            href="/contact"
             className="flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-400/50 text-slate-200 hover:text-amber-400 transition-all shadow-md group"
           >
             <div className="w-12 h-12 rounded-xl bg-amber-500/10 group-hover:bg-amber-500/20 flex items-center justify-center mb-2 text-amber-400 transition-colors">
-              <Mail className="w-5 h-5" />
+              <Send className="w-5 h-5" />
             </div>
-            <span className="text-xs font-bold">Send Email</span>
-            <span className="text-[10px] text-slate-400 mt-0.5">Official Mail</span>
+            <span className="text-xs font-bold">Contact Form</span>
+            <span className="text-[10px] text-slate-400 mt-0.5">Send Inquiry</span>
           </a>
 
           {/* Location Map */}
@@ -511,16 +512,16 @@ export default function DigitalCardPage() {
               <p className="text-[11px] text-slate-400 mt-0.5">Field Experience</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-              <p className="text-xl font-extrabold text-white font-heading">{SITE_STATS.projectsPlanned}+</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Engineered Plans</p>
+              <p className="text-xl font-extrabold text-white font-heading">{formatStat(liveStats?.projects)}</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">Projects in Records</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
               <p className="text-xl font-extrabold text-blue-400 font-heading">BNBC</p>
               <p className="text-[11px] text-slate-400 mt-0.5">2020 Standard</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-              <p className="text-xl font-extrabold text-emerald-400 font-heading">100%</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Transparent BOQ</p>
+              <p className="text-xl font-extrabold text-emerald-400 font-heading">{formatStat(liveStats?.clients)}</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">Clients in List</p>
             </div>
           </div>
 

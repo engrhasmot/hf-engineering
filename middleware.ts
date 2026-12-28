@@ -8,6 +8,13 @@ if (!secretKey) {
 }
 const encodedKey = new TextEncoder().encode(secretKey);
 
+function isAdminPayload(payload: any): boolean {
+  if (payload?.type === 'client') return false;
+  if (payload?.type !== undefined && payload?.type !== 'admin') return false;
+  if (payload?.role !== 'admin' && payload?.role !== 'editor') return false;
+  return typeof payload?.email === 'string' && !!payload.email;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -20,7 +27,8 @@ export async function middleware(request: NextRequest) {
     }
 
     try {
-      await jwtVerify(token, encodedKey);
+      const { payload } = await jwtVerify(token, encodedKey);
+      if (!isAdminPayload(payload)) throw new Error('not admin');
       return NextResponse.next();
     } catch (error) {
       return NextResponse.redirect(new URL('/admin/login', request.url));
@@ -36,7 +44,8 @@ export async function middleware(request: NextRequest) {
     }
 
     try {
-      await jwtVerify(token, encodedKey);
+      const { payload } = await jwtVerify(token, encodedKey);
+      if (!isAdminPayload(payload)) throw new Error('not admin');
       return NextResponse.next();
     } catch (error) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

@@ -140,8 +140,24 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
 
   const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(getWhatsAppMessage())}`;
 
+  const step = activeTab === "result" ? 3 : 1;
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-8">
+    <div className="w-full max-w-5xl mx-auto space-y-5">
+      {/* Step indicator */}
+      <ol className="flex items-center gap-2 sm:gap-3" aria-label="Estimator steps">
+        {["Project Details", "Construction Quality", "Your Estimate"].map((label, i) => {
+          const n = i + 1;
+          const done = step > n || (activeTab === "form" && n === 2);
+          const current = step === n || (activeTab === "form" && n === 1);
+          return (
+            <li key={label} className="flex flex-1 items-center gap-2">
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${current || done ? "bg-accent text-primary" : "bg-muted text-muted-foreground"}`}>{n}</span>
+              <span className={`text-xs font-bold sm:text-sm ${current ? "text-primary" : "text-muted-foreground"}`}>{label}</span>
+              {n < 3 && <span className="h-px flex-1 bg-border" aria-hidden />}
+            </li>
+          );
+        })}
+      </ol>
       <AnimatePresence mode="wait">
         {activeTab === "form" ? (
           <motion.div
@@ -151,9 +167,9 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
             exit={{ opacity: 0, x: 20 }}
             transition={{ duration: 0.3 }}
           >
-            <Card className="border-border shadow-xl overflow-hidden">
-              <CardContent className="p-6 md:p-10">
-                <form onSubmit={handleSubmit} className="space-y-8">
+            <Card className="border-border shadow-xl overflow-hidden rounded-2xl">
+              <CardContent className="p-5 md:p-8">
+                <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Row 1: Name & Phone */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
@@ -220,6 +236,9 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                     </div>
                   </div>
 
+                  <p className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs leading-relaxed text-amber-900">
+                    This is an approximate estimate, <strong>not a fixed quotation</strong>. Final cost depends on design, soil, materials and site conditions. A fixed quotation is agreed before work begins — no hidden charges.
+                  </p>
                   {/* Submit */}
                   <Button type="submit" className="w-full h-14 text-lg font-bold" disabled={loading}>
                     {loading ? (
@@ -242,13 +261,13 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
             className="space-y-6"
           >
             {/* Result Card */}
-            <Card className="border-accent/30 shadow-xl overflow-hidden">
-              <div className="bg-gradient-to-r from-accent/10 to-accent/5 p-6 md:p-10 text-center border-b border-border">
-                <p className="text-sm text-muted-foreground uppercase tracking-widest font-semibold mb-2">Estimated Construction Cost</p>
-                <h3 className="text-4xl md:text-5xl font-extrabold text-primary font-heading">
+            <Card className="border-accent/30 shadow-xl overflow-hidden rounded-2xl">
+              <div className="bg-primary p-6 md:p-8 text-center border-b border-border">
+                <p className="text-sm text-accent uppercase tracking-widest font-bold mb-2">Your Estimate</p>
+                <h3 className="text-3xl md:text-5xl font-extrabold text-primary-foreground font-heading">
                   {formatBDT(result.minCost)} - {formatBDT(result.maxCost)}
                 </h3>
-                <p className="text-sm text-muted-foreground mt-2">In Bangladeshi Taka (BDT)</p>
+                <p className="text-sm text-primary-foreground/75 mt-2">Approximate range in Bangladeshi Taka (BDT) — not a fixed quotation</p>
 
                 <div className="flex flex-wrap justify-center gap-6 mt-6 text-sm">
                   <div className="bg-background/80 px-4 py-2 rounded-lg border border-border">
@@ -329,7 +348,7 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                   <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                     <Button className="w-full h-14 text-base font-bold bg-[#25D366] hover:bg-[#20bd5a] text-white">
                       <WhatsAppIcon className="w-5 h-5 mr-3" />
-                      Discuss with Engineer on WhatsApp
+                      Discuss on WhatsApp
                     </Button>
                   </a>
                   <Dialog>
@@ -345,7 +364,7 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                       </DialogHeader>
                       <div className="space-y-4 mt-4">
                         <p className="text-sm text-muted-foreground">
-                          Our engineering team will call you to discuss your project in detail.
+                          We will contact you to discuss your project in detail.
                         </p>
                         <div className="bg-secondary/50 p-4 rounded-lg space-y-2 text-sm">
                           <p><strong>Name:</strong> {name}</p>
@@ -364,6 +383,7 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                   </Dialog>
                 </div>
 
+                <p className="text-center text-xs text-muted-foreground">Approximate estimate only — not a fixed quotation. Fixed quotation is agreed before work, with no hidden charges.</p>
                 {/* PDF Export */}
                 <EstimatePDFExport result={result} clientName={name} clientPhone={phone} />
 

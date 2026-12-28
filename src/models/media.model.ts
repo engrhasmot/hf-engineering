@@ -7,6 +7,9 @@ export interface IMedia extends Document {
   mimeType: string;
   sizeBytes: number;
   uploadedBy: string;
+  storage?: 'cloudinary' | 'database';
+  /** Image bytes, only for database-fallback uploads (Cloudinary not configured). */
+  data?: Buffer;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,6 +22,9 @@ const MediaSchema = new Schema<IMedia>(
     mimeType: { type: String, required: true },
     sizeBytes: { type: Number, required: true },
     uploadedBy: { type: String, default: 'admin' },
+    storage: { type: String, enum: ['cloudinary', 'database'], default: 'cloudinary' },
+    // select:false so media list queries never carry image bytes.
+    data: { type: Buffer, select: false },
   },
   { timestamps: true }
 );

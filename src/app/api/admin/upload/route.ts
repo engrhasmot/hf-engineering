@@ -1,25 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import cloudinary from '@/lib/cloudinary';
+import { uploadImageBuffer } from '@/lib/cloudinary';
 import { verifyToken, getTokenFromRequest } from '@/lib/auth';
-import dbConnect from '@/lib/db';
-import Media from '@/models/media.model';
 import { hasPermission } from '@/lib/permissions';
 
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml']);
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
-
-function uploadFromBuffer(buffer: Buffer, folder: string): Promise<any> {
-  return new Promise((resolve, reject) => {
-    const uploadStream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: 'image' },
-      (error, result) => {
-        if (error) reject(error);
-        else resolve(result);
-      }
-    );
-    uploadStream.end(buffer);
-  });
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -52,22 +37,18 @@ export async function POST(req: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    const result = await uploadFromBuffer(buffer, folder);
-
-    await dbConnect();
-    await Media.create({
-      url: result.secure_url,
-      publicId: result.public_id,
-      originalFilename: file.name,
+    // Cloudinary when configured, database fallback otherwise (no api_key error).
+    const result = await uploadImageBuffer(buffer, {
+      folder,
       mimeType: file.type,
-      sizeBytes: file.size,
-      uploadedBy: 'admin',
+      filename: file.name,
     });
 
     return NextResponse.json({
-      url: result.secure_url,
-      publicId: result.public_id,
-      secure_url: result.secure_url,
+      url: result.url,
+      publicId: result.publicId,
+      secure_url: result.url,
+      storage: result.storage,
     });
   } catch (error: any) {
     return NextResponse.json(

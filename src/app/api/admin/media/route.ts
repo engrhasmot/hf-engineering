@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken, getTokenFromRequest } from '@/lib/auth';
 import dbConnect from '@/lib/db';
 import Media from '@/models/media.model';
-import cloudinary, { deleteImage } from '@/lib/cloudinary';
+import { deleteImage, uploadImageBuffer } from '@/lib/cloudinary';
 import { hasPermission } from '@/lib/permissions';
 
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml']);
@@ -50,19 +50,6 @@ export async function GET(req: NextRequest) {
   }
 }
 
-function uploadFromBuffer(buffer: Buffer, folder: string): Promise<any> {
-  return new Promise((resolve, reject) => {
-    const uploadStream = cloudinary.uploader.upload_stream(
-      { folder, resource_type: 'image' },
-      (error, result) => {
-        if (error) reject(error);
-        else resolve(result);
-      }
-    );
-    uploadStream.end(buffer);
-  });
-}
-
 export async function POST(req: NextRequest) {
   try {
     const token = getTokenFromRequest(req);
@@ -94,17 +81,15 @@ export async function POST(req: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    const result = await uploadFromBuffer(buffer, folder);
+    // Cloudinary when configured, database fallback otherwise (no api_key error).
+    const result = await uploadImageBuffer(buffer, {
+      folder,
+      mimeType: file.type,
+      filename: file.name,
+    });
 
     await dbConnect();
-    const media = await Media.create({
-      url: result.secure_url,
-      publicId: result.public_id,
-      originalFilename: file.name,
-      mimeType: file.type,
-      sizeBytes: file.size,
-      uploadedBy: 'admin',
-    });
+    const media = await Media.findOne({ publicId: result.publicId }).lean();
 
     return NextResponse.json({ data: media }, { status: 201 });
   } catch (error: any) {

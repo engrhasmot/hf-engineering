@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -56,6 +57,7 @@ Gemini_Generated_Image_*
 
 .vercel
 .env*
+!.env.example
 
 # Local admin/maintenance scripts — NEVER commit (may touch users/passwords/DB).
 # Keep them in scripts/local/ (ignored) and run only against your own DB.

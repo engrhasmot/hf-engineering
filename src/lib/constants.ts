@@ -167,4 +167,5 @@ export const PROJECT_CATEGORIES = [
   { value: '3d-exterior', label: '3D Exterior' },
   { value: '3d-interior', label: '3D Interior' },
   { value: 'construction', label: 'Construction Sites' },
+  { value: 'complete-building-design', label: 'Complete Building Design' },
 ] as const;

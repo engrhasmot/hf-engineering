@@ -16,6 +16,7 @@ const COLORS: Record<string, string> = {
   "3d-exterior": "#3b82f6",
   "3d-interior": "#8b5cf6",
   construction: "#10b981",
+  "complete-building-design": "#e11d48",
 };
 
 const LEGEND = [
@@ -23,6 +24,7 @@ const LEGEND = [
   { key: "3d-exterior", label: "3D Exterior" },
   { key: "3d-interior", label: "3D Interior" },
   { key: "construction", label: "Construction" },
+  { key: "complete-building-design", label: "Complete Building Design" },
 ];
 
 // Default project locations (fallback when DB entries lack coords)

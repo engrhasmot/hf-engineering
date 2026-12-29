@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Montserrat, Hind_Siliguri } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
-import Script from "next/script";
 import { getSiteUrl } from "@/lib/constants";
 import "./globals.css";
 
@@ -27,8 +26,24 @@ const hindSiliguri = Hind_Siliguri({
   display: "swap",
 });
 
+// Search-engine site verification, only emitted when configured in the
+// environment (values live in Vercel env settings, never in the repo).
+const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+const bingSiteVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION;
+
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
+  alternates: { canonical: getSiteUrl() },
+  ...((googleSiteVerification || bingSiteVerification)
+    ? {
+        verification: {
+          ...(googleSiteVerification ? { google: googleSiteVerification } : {}),
+          ...(bingSiteVerification
+            ? { other: { "msvalidate.01": bingSiteVerification } }
+            : {}),
+        },
+      }
+    : {}),
   title: {
     default: "HF Design & Engineering Solutions | Planned Design, Safe Construction",
     template: "%s | HF Design & Engineering Solutions",
@@ -56,6 +71,22 @@ export const metadata: Metadata = {
     "construction cost estimator",
     "residential building design",
     "commercial building design",
+    // Bangladesh-wide + NRB / প্রবাসী audience (Savar/Dhaka above are
+    // examples only, not the service boundary).
+    "building design Bangladesh",
+    "house plan design Bangladesh",
+    "complete building design Bangladesh",
+    "structural design Bangladesh",
+    "soil test Bangladesh",
+    "site supervision Bangladesh",
+    "বাড়ির নকশা",
+    "বাড়ি নির্মাণ বাংলাদেশ",
+    "প্রবাসী বাড়ি নির্মাণ",
+    "প্রবাসীদের বাড়ির নকশা",
+    "NRB house construction Bangladesh",
+    "expatriate building design Bangladesh",
+    "probashi house design Bangladesh",
+    "build house in Bangladesh from abroad",
   ],
   authors: [{ name: "HF Design & Engineering Solutions" }],
   manifest: "/site.webmanifest",
@@ -73,9 +104,17 @@ export const metadata: Metadata = {
     description:
       "Planned Design, Safe Construction — Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka.",
     type: "website",
+    url: getSiteUrl(),
     locale: "en_BD",
     siteName: "HF Design & Engineering Solutions",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "HF Design & Engineering Solutions logo" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "HF Design & Engineering Solutions",
+    description:
+      "Planned Design, Safe Construction — Building design, 3D elevation, structural drawing, BOQ and plan approval in Bangladesh.",
+    images: ["/og-image.png"],
   },
 };
 
@@ -97,10 +136,17 @@ export default function RootLayout({
           {children}
         </LanguageProvider>
         <Toaster richColors position="top-right" />
-          <Script id="jsonld-organization" type="application/ld+json" strategy="afterInteractive">
-            {JSON.stringify({
+        {/* Server-rendered structured data (plain script, present in the
+            initial HTML for crawlers). Organization address stays in
+            schema only; it is not shown on the visible site. */}
+        <script
+          id="jsonld-organization"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
+              "@id": `${getSiteUrl()}/#organization`,
               name: "HF Design & Engineering Solutions",
               alternateName: "HF",
               description: "Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka.",
@@ -112,6 +158,10 @@ export default function RootLayout({
                 streetAddress: "Ayesha Manzil, House 14/05, Ward No. 1, Nayabari",
                 addressLocality: "Savar Radio Colony, Dhaka",
                 addressCountry: "BD",
+              },
+              areaServed: {
+                "@type": "Country",
+                name: "Bangladesh",
               },
               sameAs: [
                 `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801778506500"}`,
@@ -126,8 +176,25 @@ export default function RootLayout({
                 "Plan Passing",
                 "Construction Supervision",
               ],
-            })}
-          </Script>
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
+        <script
+          id="jsonld-website"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              "@id": `${getSiteUrl()}/#website`,
+              name: "HF Design & Engineering Solutions",
+              alternateName: "HF",
+              url: getSiteUrl(),
+              inLanguage: ["en-BD", "bn-BD"],
+              publisher: { "@id": `${getSiteUrl()}/#organization` },
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
       </body>
     </html>
   );

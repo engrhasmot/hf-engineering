@@ -7,6 +7,13 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
+        // Public media served from /api/media/ (database-storage fallback
+        // for uploads) must stay crawlable; listed before the /api/
+        // disallow below.
+        userAgent: '*',
+        allow: '/api/media/',
+      },
+      {
         userAgent: '*',
         allow: '/',
         disallow: ['/admin/', '/api/', '/client-portal', '/pay', '/view-estimate/'],

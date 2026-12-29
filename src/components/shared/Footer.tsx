@@ -78,6 +78,8 @@ export default function Footer() {
         { label: "অফিসিয়াল নোটিশ বোর্ড", href: "/notices" },
         { label: "সাধারণ জিজ্ঞাসা ও প্রশ্নোত্তর", href: "/faq" },
         { label: "ইঞ্জিনিয়ারিং ব্লগ ও টিপস", href: "/blog" },
+        { label: "বাড়ির নকশা ও প্রবাসীদের ডিজাইন", href: "/bn/house-plan-design" },
+        { label: "ওয়ার্ক অর্ডার", href: "/work-order" },
         { label: "যোগাযোগ", href: "/contact" },
       ]
     : [
@@ -88,6 +90,8 @@ export default function Footer() {
         { label: "Official Notice Board", href: "/notices" },
         { label: "Frequently Asked Questions (FAQ)", href: "/faq" },
         { label: "Engineering Blog & Insights", href: "/blog" },
+        { label: "House Plan Design (Bangladesh & NRB)", href: "/services/house-plan-design" },
+        { label: "Work Order", href: "/work-order" },
         { label: "Contact", href: "/contact" },
       ];
 

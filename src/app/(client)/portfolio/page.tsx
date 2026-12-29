@@ -98,6 +98,28 @@ function validImages(project: ProjectItem) {
   );
 }
 
+/**
+ * Gallery thumbnails for DB-stored media use the media route's server-side
+ * resize (?w=160) with a plain <img>, so they never depend on the Next.js
+ * image optimizer fetching the full-size original. External (Cloudinary)
+ * images keep the optimizer.
+ */
+function ThumbImage({ url }: { url: string }) {
+  if (url.startsWith("/api/media/")) {
+    const src = `${url}${url.includes("?") ? "&" : "?"}w=160`;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    );
+  }
+  return <Image src={url} alt="" fill sizes="64px" className="object-cover" />;
+}
+
 function coverImage(project: ProjectItem) {
   const images = validImages(project);
   return images.find((image) => !image.isBefore) || images[0] || null;
@@ -942,7 +964,7 @@ export default function PortfolioPage() {
                         }`}
                         aria-label={`Show photo ${index + 1} of ${detailImages.length}`}
                       >
-                        <Image src={image.url} alt="" fill sizes="64px" className="object-cover" />
+                        <ThumbImage url={image.url} />
                       </button>
                     ))}
                   </div>
@@ -1124,7 +1146,7 @@ export default function PortfolioPage() {
                     }`}
                     aria-label={`Photo ${index + 1} of ${lightboxImages.length}`}
                   >
-                    <Image src={image.url} alt="" fill sizes="64px" className="object-cover" />
+                    <ThumbImage url={image.url} />
                   </button>
                 ))}
               </div>

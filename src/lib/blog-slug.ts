@@ -1,4 +1,4 @@
-import { slugify } from "@/lib/utils";
+import { slugify } from "./utils";
 
 /**
  * Blog URL slug rules.

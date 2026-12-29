@@ -70,7 +70,9 @@ export default function EditBlogPage() {
     try {
       const body: Record<string, unknown> = {
         title: form.title,
-        ...(form.slug.trim() ? { slug: form.slug.trim().toLowerCase() } : {}),
+        // Always send the slug field (even blank): the server treats a
+        // blank/omitted slug as "preserve existing", never regenerate.
+        slug: form.slug.trim().toLowerCase(),
         content: form.content,
         excerpt: form.excerpt,
         author: form.author,
@@ -125,7 +127,7 @@ export default function EditBlogPage() {
             </div>
             <div className="space-y-2 col-span-2">
               <Label htmlFor="slug">URL Slug</Label>
-              <Input id="slug" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="e.g. bari-banate-koto-taka-lagbe" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={120} />
+              <Input id="slug" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="e.g. bari-banate-koto-taka-lagbe" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={120} required />
               <p className="text-xs text-muted-foreground">Title bodlale slug bodlabe na. Slug bodlale blog URL-o bodle jabe.</p>
             </div>
             <div className="space-y-2">

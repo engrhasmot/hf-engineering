@@ -31,6 +31,20 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Admin must never serve a stale bundle after a deploy: an old
+        // admin edit form once regenerated a published blog slug.
+        source: "/admin/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store, max-age=0, must-revalidate" },
+        ],
+      },
+      {
+        source: "/api/admin/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store, max-age=0, must-revalidate" },
+        ],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "X-Frame-Options", value: "SAMEORIGIN" },

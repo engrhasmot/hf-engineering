@@ -17,6 +17,8 @@ import { whatsappLeadHref } from "@/lib/lead-source";
 import dbConnect from "@/lib/db";
 import { generateSEOMeta } from "@/lib/seo";
 import Project from "@/models/project.model";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { PROJECT_LINKS } from "@/lib/internal-links";
 
 /**
  * Real project detail page (/portfolio/[slug]).
@@ -743,6 +745,12 @@ export default async function PortfolioProjectPage({
           </div>
         </section>
       )}
+
+      <InternalLinkSection
+        title="Plan a project like this"
+        titleBn="এরকম প্রজেক্টের পরিকল্পনা করুন"
+        links={PROJECT_LINKS}
+      />
 
       {/* Final CTA */}
       <section className="mx-auto max-w-[1180px] px-5 pb-16 pt-10 sm:px-8 lg:px-12">

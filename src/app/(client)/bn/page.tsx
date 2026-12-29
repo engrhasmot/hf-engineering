@@ -5,6 +5,8 @@ import { SITE_CONFIG, getSiteUrl } from "@/lib/constants";
 import { whatsappLeadHref } from "@/lib/lead-source";
 import { generateSEOMeta } from "@/lib/seo";
 import { SEO_LANDINGS } from "@/lib/seo-landings";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { BN_BLOG_LINKS } from "@/lib/internal-links";
 
 /**
  * Bangla landing index (/bn): বাড়ির নকশা, বাড়ি বানাতে কত টাকা লাগবে,
@@ -193,6 +195,13 @@ export default function BanglaIndexPage() {
           ))}
         </div>
       </section>
+
+      <InternalLinkSection
+        title="Bangla guides & calculators"
+        titleBn="বাংলা গাইড ও ক্যালকুলেটর"
+        links={BN_BLOG_LINKS}
+        forceLocale="bn"
+      />
     </div>
   );
 }

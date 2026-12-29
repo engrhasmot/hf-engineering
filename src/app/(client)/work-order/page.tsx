@@ -38,6 +38,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/context/LanguageContext";
 import { bengaliNumber } from "@/lib/constants";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { CLIENT_HELP_LINKS } from "@/lib/internal-links";
 
 // Same fields and validation rules as the /api/work-order endpoint.
 const createFormSchema = (tr: (en: string, bn: string) => string) =>
@@ -524,6 +526,7 @@ export default function WorkOrderPage() {
           </section>
         </aside>
       </div>
+      <InternalLinkSection title="Helpful pages" titleBn="দরকারি পেজ" links={CLIENT_HELP_LINKS} />
     </div>
   );
 }

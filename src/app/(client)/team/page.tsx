@@ -24,6 +24,8 @@ import { SITE_CONFIG, bengaliNumber } from "@/lib/constants";
 import { useSiteStats } from "@/lib/use-site-stats";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import { useLanguage } from "@/context/LanguageContext";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { ABOUT_LINKS } from "@/lib/internal-links";
 
 interface TeamMember {
   _id: string;
@@ -553,6 +555,7 @@ export default function TeamPage() {
           </div>
         </div>
       </section>
+      <InternalLinkSection title="Explore HF services & projects" titleBn="HF-এর সেবা ও প্রজেক্ট দেখুন" links={ABOUT_LINKS} />
     </div>
   );
 }

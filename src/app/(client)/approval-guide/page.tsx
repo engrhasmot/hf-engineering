@@ -5,6 +5,8 @@ import { Building, FileCheck, ShieldCheck, Phone, Printer, RotateCcw, Check, Ale
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import SEOHead from "@/components/shared/SEOHead";
 import { useLanguage } from "@/context/LanguageContext";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { FAQ_LINKS } from "@/lib/internal-links";
 
 interface ChecklistItem {
   id: string;
@@ -509,6 +511,7 @@ export default function ApprovalGuidePage() {
           </div>
         </div>
       </div>
+      <InternalLinkSection title="Related services & calculators" titleBn="সম্পর্কিত সেবা ও ক্যালকুলেটর" links={FAQ_LINKS} />
     </div>
   );
 }

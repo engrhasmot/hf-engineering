@@ -30,6 +30,8 @@ import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import dbConnect from "@/lib/db";
 import Blog from "@/models/blog.model";
 import BlogShareButtons from "./BlogShareButtons";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { blogLocale, blogTopicLinks } from "@/lib/internal-links";
 
 // Article content comes from the database (with built-in guides as a
 // fallback), so render per request instead of baking a build-time copy.
@@ -221,32 +223,6 @@ function BlueprintCover() {
   );
 }
 
-const EXPLORE_LINKS = [
-  {
-    href: "/services",
-    icon: Ruler,
-    title: "Our Services",
-    text: "Building design, structural drawing, BOQ and plan submission support anywhere in Bangladesh.",
-  },
-  {
-    href: "/portfolio",
-    icon: FolderOpen,
-    title: "Portfolio",
-    text: "See design projects we have worked on for clients at home and abroad.",
-  },
-  {
-    href: "/cost-estimator",
-    icon: Calculator,
-    title: "Cost Estimator",
-    text: "Get an initial idea of construction cost before you start building.",
-  },
-  {
-    href: "/approval-guide",
-    icon: FileCheck,
-    title: "Approval Guide",
-    text: "Documents and steps for building plan approval in Bangladesh.",
-  },
-] as const;
 
 export default async function BlogDetailPage({
   params,
@@ -484,38 +460,16 @@ export default async function BlogDetailPage({
           </div>
         </div>
 
-        {/* Internal links */}
-        <div className="mt-12">
-          <h2 className="mb-2 font-heading text-2xl font-bold text-foreground">
-            Planning a building in Bangladesh?
-          </h2>
-          <p className="mb-6 max-w-2xl text-sm text-muted-foreground">
-            Wherever your plot is in Bangladesh — and wherever you are
-            reading this from — these pages help you plan the next step.
-            প্রবাসী বাংলাদেশিরাও WhatsApp-এ পরামর্শ নিতে পারেন।
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {EXPLORE_LINKS.map(({ href, icon: Icon, title, text }) => (
-              <Link
-                key={href}
-                href={href}
-                className="group flex items-start gap-3 rounded-2xl border border-border bg-card p-4 transition-all hover:border-accent/50 hover:shadow-md"
-              >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="mb-1 flex items-center gap-1 text-sm font-bold text-foreground transition-colors group-hover:text-primary">
-                    {title}
-                    <ArrowRight className="h-3.5 w-3.5 text-accent transition-transform group-hover:translate-x-1" />
-                  </span>
-                  <span className="block text-xs leading-relaxed text-muted-foreground">
-                    {text}
-                  </span>
-                </span>
-              </Link>
-            ))}
-          </div>
+        {/* Internal links — topic-specific service/calculator/guide */}
+        <div className="mt-12 [&>section]:px-0 [&>section]:pb-0 [&>section]:pt-0">
+          <InternalLinkSection
+            title="Planning a building in Bangladesh?"
+            titleBn="বাংলাদেশে বাড়ি বানানোর পরিকল্পনা করছেন?"
+            intro="Wherever your plot is in Bangladesh — and wherever you are reading this from — these pages help you plan the next step."
+            introBn="বাংলাদেশের যেখানেই জমি হোক, কিংবা প্রবাস থেকে পড়লেও — পরের ধাপের পরিকল্পনায় এই পেজগুলো সাহায্য করবে।"
+            links={blogTopicLinks(blog.slug, blog.category)}
+            forceLocale={blogLocale(blog.slug)}
+          />
         </div>
 
         {/* Related articles */}

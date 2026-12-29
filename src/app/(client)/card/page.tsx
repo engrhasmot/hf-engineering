@@ -11,6 +11,8 @@ import { getSiteUrl } from "@/lib/constants";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import SEOHead from "@/components/shared/SEOHead";
 import { useLanguage } from "@/context/LanguageContext";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { ABOUT_LINKS } from "@/lib/internal-links";
 
 const SERVICES: [string, string][] = [
   ["2D Plan", "2D প্ল্যান"], ["3D Design", "3D ডিজাইন"],
@@ -295,6 +297,7 @@ export default function DigitalCardPage() {
           </div>
         </div>
       )}
+      <InternalLinkSection title="Explore HF services & projects" titleBn="HF-এর সেবা ও প্রজেক্ট দেখুন" links={ABOUT_LINKS} />
     </div>
   );
 }

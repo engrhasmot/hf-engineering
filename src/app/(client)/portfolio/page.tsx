@@ -32,6 +32,8 @@ import ImageSlider from "@/components/portfolio/ImageSlider";
 import { SITE_CONFIG } from "@/lib/constants";
 import { useLanguage, type Locale } from "@/context/LanguageContext";
 import { formatStat, useSiteStats } from "@/lib/use-site-stats";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { PROJECT_LINKS } from "@/lib/internal-links";
 
 const ProjectMap = dynamic(() => import("@/components/portfolio/ProjectMap"), {
   ssr: false,
@@ -1175,6 +1177,7 @@ export default function PortfolioPage() {
           </motion.div>
         )}
       </AnimatePresence>
+      <InternalLinkSection title="Plan your own project" titleBn="নিজের প্রজেক্টের পরিকল্পনা করুন" links={PROJECT_LINKS} />
     </div>
   );
 }

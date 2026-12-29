@@ -8,6 +8,8 @@ import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import dynamic from "next/dynamic";
 import SEOHead from "@/components/shared/SEOHead";
 import { useLanguage } from "@/context/LanguageContext";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { CALCULATOR_LINKS, SERVICE_LINKS_EN } from "@/lib/internal-links";
 
 const CostEstimator = dynamic(() => import("@/components/estimator/CostEstimator"), {
   loading: () => (
@@ -338,6 +340,7 @@ export default function CostEstimatorPage() {
           </a>
         </div>
       </section>
+      <InternalLinkSection title="More calculators & services" titleBn="আরও ক্যালকুলেটর ও সেবা" links={[...CALCULATOR_LINKS, ...SERVICE_LINKS_EN.slice(0,6)]} excludeHref="/cost-estimator" />
     </div>
   );
 }

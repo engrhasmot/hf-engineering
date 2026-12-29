@@ -37,6 +37,8 @@ import { formatStat, useSiteStats } from "@/lib/use-site-stats";
 import SEOHead from "@/components/shared/SEOHead";
 import { useLanguage } from "@/context/LanguageContext";
 import dynamic from "next/dynamic";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { HOME_EXPLORE_LINKS } from "@/lib/internal-links";
 
 const TestimonialCarousel = dynamic(
   () => import("@/components/testimonials/TestimonialCarousel"),
@@ -874,6 +876,7 @@ export default function HomePage({
           </motion.div>
         </div>
       </section>
+      <InternalLinkSection title="Explore services, calculators & guides" titleBn="সেবা, ক্যালকুলেটর ও গাইড দেখুন" links={HOME_EXPLORE_LINKS} />
     </main>
   );
 }

@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import Blog from "@/models/blog.model";
 import { verifyToken, getTokenFromRequest } from "@/lib/auth";
-import { slugify } from "@/lib/utils";
+import {
+  BLOG_SLUG_ERROR,
+  isValidBlogSlug,
+  normalizeBlogSlug,
+  resolveUpdateBlogSlug,
+} from "@/lib/blog-slug";
 import { logAction } from "@/lib/activity-log";
 import { hasPermission } from "@/lib/permissions";
 
@@ -52,15 +57,31 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const existing = await Blog.findById(id);
     if (!existing) return NextResponse.json({ error: "Blog not found" }, { status: 404 });
 
-    if (body.title && body.title !== existing.title) {
-      body.slug = slugify(body.title);
+    const explicitSlug = normalizeBlogSlug(body.slug);
+    if (explicitSlug !== undefined && !isValidBlogSlug(explicitSlug)) {
+      return NextResponse.json({ error: BLOG_SLUG_ERROR }, { status: 400 });
+    }
+
+    // Title edits preserve the published URL. The slug changes only
+    // when a new slug is explicitly supplied.
+    const nextSlug = resolveUpdateBlogSlug(existing.slug, explicitSlug);
+    if (nextSlug !== existing.slug) {
+      const duplicate = await Blog.findOne({ slug: nextSlug, _id: { $ne: id } });
+      if (duplicate) {
+        return NextResponse.json({ error: "A blog with this slug already exists" }, { status: 409 });
+      }
+    }
+
+    const updates: Record<string, unknown> = { slug: nextSlug };
+    for (const field of ["title", "content", "excerpt", "author", "category", "tags", "coverImage", "status"] as const) {
+      if (body[field] !== undefined) updates[field] = body[field];
     }
 
     if (body.status === "published" && existing.status !== "published") {
-      body.publishedAt = new Date();
+      updates.publishedAt = new Date();
     }
 
-    const blog = await Blog.findByIdAndUpdate(id, body, { new: true, runValidators: true });
+    const blog = await Blog.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
     await logAction("update_blog", "Blog", (payload as any).email, `Updated: ${body.title || existing.title}`, id);
     return NextResponse.json({ blog });
   } catch (error: any) {

@@ -6,6 +6,11 @@ import { DEFAULT_BLOG_POSTS } from "@/lib/default-blogs";
 
 const BASE_URL = getSiteUrl();
 
+// The sitemap lists every published DB blog post and project, so it
+// must never be served from a stale route cache after publishing.
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 // Fixed lastmod for static pages: claiming "changed today" on every
 // request teaches crawlers to ignore lastmod. Bump this date when the
 // static pages actually change. DB pages use their real updatedAt.
@@ -101,8 +106,10 @@ export async function GET() {
   try {
     await dbConnect();
     const [blogs, projects] = await Promise.all([
-      Blog.find({ status: "published" }).select("slug updatedAt").lean(),
-      Project.find({ status: "published" }).select("slug updatedAt").lean(),
+      // No limit/pagination: every published post belongs in the
+      // sitemap. Drafts are excluded by the status filter.
+      Blog.find({ status: "published" }).select("slug updatedAt").sort({ updatedAt: -1 }).lean(),
+      Project.find({ status: "published" }).select("slug updatedAt").sort({ updatedAt: -1 }).lean(),
     ]);
 
     for (const b of blogs as any[]) {
@@ -178,7 +185,9 @@ ${urlset}
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+      // Short CDN cache only, so a newly published blog/project
+      // appears in the sitemap within minutes, not after an hour.
+      "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
     },
   });
 }

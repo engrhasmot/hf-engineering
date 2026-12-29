@@ -2,13 +2,28 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import Blog from "@/models/blog.model";
 import { verifyToken, getTokenFromRequest } from "@/lib/auth";
-import { slugify } from "@/lib/utils";
+import {
+  BLOG_SLUG_ERROR,
+  isValidBlogSlug,
+  normalizeBlogSlug,
+  resolveCreateBlogSlug,
+  resolveUpdateBlogSlug,
+} from "@/lib/blog-slug";
 import { logAction } from "@/lib/activity-log";
 import { hasPermission } from "@/lib/permissions";
 import { z } from "zod";
 
+const BlogSlugSchema = z
+  .string()
+  .trim()
+  .max(120, BLOG_SLUG_ERROR)
+  .optional()
+  .transform((value) => normalizeBlogSlug(value))
+  .refine((value) => value === undefined || isValidBlogSlug(value), BLOG_SLUG_ERROR);
+
 const CreateBlogSchema = z.object({
   title: z.string().min(1, "Title is required"),
+  slug: BlogSlugSchema,
   content: z.string().min(1, "Content is required"),
   excerpt: z.string().min(1, "Excerpt is required"),
   author: z.string().min(1, "Author is required"),
@@ -23,6 +38,7 @@ const CreateBlogSchema = z.object({
 const UpdateBlogSchema = z.object({
   _id: z.string().min(1),
   title: z.string().optional(),
+  slug: BlogSlugSchema,
   content: z.string().optional(),
   excerpt: z.string().optional(),
   author: z.string().optional(),
@@ -83,7 +99,7 @@ export async function POST(req: NextRequest) {
     await dbConnect();
     const body = await req.json();
     const parsed = CreateBlogSchema.parse(body);
-    const slug = slugify(parsed.title);
+    const slug = resolveCreateBlogSlug(parsed.title, parsed.slug);
 
     const existingSlug = await Blog.findOne({ slug });
     if (existingSlug) {
@@ -128,9 +144,16 @@ export async function PATCH(req: NextRequest) {
     }
 
     const setFields: Record<string, unknown> = { ...updates };
-    if (updates.title && updates.title !== existing.title) {
-      setFields.slug = slugify(updates.title);
+    // Title edits preserve the published URL. The slug changes only
+    // when a new slug is explicitly supplied.
+    const nextSlug = resolveUpdateBlogSlug(existing.slug, updates.slug);
+    if (nextSlug !== existing.slug) {
+      const duplicate = await Blog.findOne({ slug: nextSlug, _id: { $ne: _id } });
+      if (duplicate) {
+        return NextResponse.json({ error: "A blog with this slug already exists" }, { status: 409 });
+      }
     }
+    setFields.slug = nextSlug;
 
     if (updates.status === "published" && existing.status !== "published") {
       setFields.publishedAt = new Date();

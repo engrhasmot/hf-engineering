@@ -28,6 +28,8 @@ import SEOHead from "@/components/shared/SEOHead";
 import { SITE_CONFIG } from "@/lib/constants";
 import { toast } from "sonner";
 import { useLanguage } from "@/context/LanguageContext";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { FAQ_LINKS } from "@/lib/internal-links";
 
 const BUILDING_TYPES = [
   { id: "Duplex Home", label: "ডুপ্লেক্স / ট্রিপ্লেক্স বাড়ি", labelEn: "Duplex / Triplex Home" },
@@ -612,6 +614,7 @@ export default function SketchUploadPage() {
           </div>
         </DialogContent>
       </Dialog>
+      <InternalLinkSection title="Related services & calculators" titleBn="সম্পর্কিত সেবা ও ক্যালকুলেটর" links={FAQ_LINKS} />
     </div>
   );
 }

@@ -8,6 +8,8 @@ import {
 } from "./AboutContent";
 import type { Metadata } from "next";
 import { SITE_STATS } from "@/lib/constants";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { ABOUT_LINKS } from "@/lib/internal-links";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -30,6 +32,7 @@ export default function AboutPage() {
       <AboutCTA>
         <AboutCTAButtons />
       </AboutCTA>
+      <InternalLinkSection title="Explore HF services & projects" titleBn="HF-এর সেবা ও প্রজেক্ট দেখুন" links={ABOUT_LINKS} />
     </div>
   );
 }

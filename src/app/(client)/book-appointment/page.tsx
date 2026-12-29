@@ -26,6 +26,8 @@ import { SITE_CONFIG, bengaliNumber } from "@/lib/constants";
 import { useSiteStats } from "@/lib/use-site-stats";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import { useLanguage } from "@/context/LanguageContext";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { FAQ_LINKS } from "@/lib/internal-links";
 
 function BookingFormLoading() {
   const { tr } = useLanguage();
@@ -299,6 +301,7 @@ export default function BookAppointmentPage() {
           </div>
         </div>
       </section>
+      <InternalLinkSection title="Before your consultation" titleBn="পরামর্শের আগে দেখে নিন" links={FAQ_LINKS} />
     </div>
   );
 }

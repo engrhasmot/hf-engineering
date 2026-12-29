@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import SEOHead from "@/components/shared/SEOHead";
 import { useLanguage } from "@/context/LanguageContext";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { CLIENT_HELP_LINKS } from "@/lib/internal-links";
 
 // Record types the /api/verify/[id] endpoint actually checks, in order.
 const RECORD_TYPES = [
@@ -167,6 +169,7 @@ export default function VerifyIndexPage() {
           </a>
         </div>
       </div>
+      <InternalLinkSection title="Helpful pages" titleBn="দরকারি পেজ" links={CLIENT_HELP_LINKS} />
     </div>
   );
 }

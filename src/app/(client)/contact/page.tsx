@@ -17,6 +17,8 @@ import { format } from "date-fns";
 import SEOHead from "@/components/shared/SEOHead";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { CLIENT_HELP_LINKS } from "@/lib/internal-links";
 
 // value is submitted with the request — keep it stable; labelBn is display only.
 const SERVICES = [
@@ -395,6 +397,7 @@ export default function ContactPage() {
           </div>
         </div>
       )}
+      <InternalLinkSection title="Helpful pages" titleBn="দরকারি পেজ" links={CLIENT_HELP_LINKS} />
     </div>
   );
 }

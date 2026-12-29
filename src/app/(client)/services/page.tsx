@@ -1,5 +1,7 @@
 import { ServicesHero, ServicesList, ServicesFAQ } from "./ServicesContent";
 import type { Metadata } from "next";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { SERVICES_INDEX_LINKS } from "@/lib/internal-links";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -19,6 +21,7 @@ export default function ServicesPage() {
       <ServicesList />
 
       <ServicesFAQ />
+      <InternalLinkSection title="Service pages, calculators & guides" titleBn="সেবা পেজ, ক্যালকুলেটর ও গাইড" links={SERVICES_INDEX_LINKS} />
     </div>
   );
 }

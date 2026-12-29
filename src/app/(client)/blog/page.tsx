@@ -21,6 +21,8 @@ import SEOHead from "@/components/shared/SEOHead";
 import { DEFAULT_BLOG_POSTS, BlogPost } from "@/lib/default-blogs";
 import { useLanguage } from "@/context/LanguageContext";
 import { bengaliNumber } from "@/lib/constants";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { BLOG_LINKS } from "@/lib/internal-links";
 
 /**
  * Blog list — premium compact redesign.
@@ -422,6 +424,7 @@ export default function BlogPage() {
           </div>
         )}
       </section>
+      <InternalLinkSection title="Related services & calculators" titleBn="সম্পর্কিত সেবা ও ক্যালকুলেটর" links={BLOG_LINKS} />
     </div>
   );
 }

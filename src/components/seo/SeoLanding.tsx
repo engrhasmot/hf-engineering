@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, MessageCircle, Phone } from "lucide-react";
 import { SITE_CONFIG, getSiteUrl } from "@/lib/constants";
 import { getSeoLanding, type SeoLanding } from "@/lib/seo-landings";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { landingExtraLinks } from "@/lib/internal-links";
 
 /**
  * Shared renderer for Phase 3 SEO landings:
@@ -337,6 +339,15 @@ export default function SeoLandingView({
           ))}
         </div>
       </section>
+
+      {/* Guides, calculators & projects */}
+      <InternalLinkSection
+        title="Guides, calculators & real projects"
+        titleBn="গাইড, ক্যালকুলেটর ও বাস্তব প্রজেক্ট"
+        links={landingExtraLinks(landing.slug, locale)}
+        excludeHrefs={landing.extraLinks.map((link) => link.href)}
+        forceLocale={locale}
+      />
 
       {/* Final CTA */}
       <section className="mx-auto max-w-[1180px] px-5 pb-16 pt-10 sm:px-8 lg:px-12">

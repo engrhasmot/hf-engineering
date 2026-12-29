@@ -22,6 +22,8 @@ import Link from "next/link";
 import SEOHead from "@/components/shared/SEOHead";
 import { SITE_CONFIG } from "@/lib/constants";
 import { useLanguage } from "@/context/LanguageContext";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { FAQ_LINKS } from "@/lib/internal-links";
 
 // Default FAQs. Admin-published FAQs from /api/faqs are merged in at runtime.
 const DEFAULT_FAQS = [
@@ -831,6 +833,7 @@ export default function FaqPage() {
           </div>
         </div>
       </section>
+      <InternalLinkSection title="Related services, guides & calculators" titleBn="সম্পর্কিত সেবা, গাইড ও ক্যালকুলেটর" links={FAQ_LINKS} />
     </div>
   );
 }

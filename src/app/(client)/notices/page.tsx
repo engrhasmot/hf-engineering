@@ -11,6 +11,8 @@ import SEOHead from "@/components/shared/SEOHead";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import { useLanguage } from "@/context/LanguageContext";
 import { bengaliNumber } from "@/lib/constants";
+import InternalLinkSection from "@/components/seo/InternalLinks";
+import { CLIENT_HELP_LINKS } from "@/lib/internal-links";
 
 interface NoticeItem {
   _id: string;
@@ -340,6 +342,7 @@ export default function PublicNoticesPage() {
           </div>
         </div>
       )}
+      <InternalLinkSection title="Helpful pages" titleBn="দরকারি পেজ" links={CLIENT_HELP_LINKS} />
     </div>
   );
 }

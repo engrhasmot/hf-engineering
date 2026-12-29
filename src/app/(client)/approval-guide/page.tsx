@@ -1,12 +1,9 @@
 "use client";
 
-import { useState, useId } from "react";
-import Link from "next/link";
-import { CheckSquare, Square, Building, FileCheck, ShieldCheck, Phone, ArrowRight, Printer, AlertCircle, HelpCircle, CheckCircle2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { Building, FileCheck, ShieldCheck, Phone, Printer, RotateCcw, Check, AlertCircle } from "lucide-react";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
+import SEOHead from "@/components/shared/SEOHead";
 
 interface ChecklistItem {
   id: string;
@@ -235,248 +232,207 @@ const STEPS = [
   },
   {
     step: "০৫",
-    titleBn: "মাঠ পরিদর্শন ও চূড়ান্ত অনুমোদন",
-    descBn: "ইন্সপেক্টর কর্তৃক প্লট পরিদর্শন ও যাচাই-বাছাই শেষে চূড়ান্ত বিল্ডিং পারমিট ও অনুমোদিত নকশা হস্তান্তর।",
+    titleBn: "মাঠ পরিদর্শন ও কর্তৃপক্ষের সিদ্ধান্ত",
+    descBn: "কর্তৃপক্ষের পরিদর্শন ও যাচাই শেষে অনুমোদনের সিদ্ধান্ত কর্তৃপক্ষই দেয়।",
   },
 ];
+
 
 export default function ApprovalGuidePage() {
   const [authority, setAuthority] = useState<"rajuk" | "municipality">("rajuk");
   const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>({});
 
-  const currentCategories = CHECKLIST_DATA[authority];
-  const allItems = currentCategories.flatMap((c) => c.items);
-  const totalCount = allItems.length;
-  const checkedCount = allItems.filter((i) => checkedIds[i.id]).length;
-  const percentage = Math.round((checkedCount / totalCount) * 100);
+  const categories = CHECKLIST_DATA[authority];
+  const allItems = categories.flatMap((c) => c.items);
+  const total = allItems.length;
+  const checked = allItems.filter((i) => checkedIds[i.id]).length;
+  const pct = total ? Math.round((checked / total) * 100) : 0;
+  const authorityLabel = authority === "rajuk" ? "RAJUK" : "Municipality / Union Parishad";
 
-  const toggleCheck = (id: string) => {
-    setCheckedIds((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
-
-  const handlePrint = () => {
-    window.print();
-  };
+  const toggle = (id: string) => setCheckedIds((p) => ({ ...p, [id]: !p[id] }));
+  const reset = () => setCheckedIds((p) => {
+    const next = { ...p };
+    allItems.forEach((i) => delete next[i.id]);
+    return next;
+  });
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      {/* Hero Header */}
-      <section className="relative bg-gradient-to-b from-primary/10 via-background to-background pt-12 pb-10 border-b border-border/60">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="text-center space-y-3">
-            <div className="flex justify-center mb-1">
-              <div className="w-14 h-14 rounded-2xl bg-white border border-border/80 shadow-xs p-1.5 flex items-center justify-center">
-                <img src="/images/logo.png" alt="HF Design & Engineering Solutions logo" className="w-full h-full object-contain" />
-              </div>
-            </div>
-            <Badge variant="outline" className="px-3 py-1 text-xs font-semibold bg-primary/10 text-primary border-primary/20">
-              <Building className="w-3.5 h-3.5 mr-1.5 inline" /> HF Design &amp; Engineering Solutions — অফিসিয়াল অনুমোদন গাইড
-            </Badge>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-              রাজউক ও পৌরসভা বিল্ডিং প্ল্যান অনুমোদন গাইড
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
-              নতুন বাড়ি নির্মাণের ক্ষেত্রে প্রয়োজনীয় সকল কাগজপত্র, ইঞ্জিনিয়ারিং ড্রয়িং ও সরকারি ছাড়পত্রের সঠিক চেকলিস্ট। নিজের ফাইলের অগ্রগতি এখনই যাচাই করুন।
-            </p>
+    <div className="flex-1 bg-slate-50 pb-10">
+      <SEOHead
+        title="Approval Guide — Documents & Process"
+        description="RAJUK and Municipality / Union Parishad building plan approval document checklist with a 5-step process. Tick what you have and see your file readiness."
+      />
+      <style jsx global>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
+        }
+      `}</style>
+
+      {/* Hero */}
+      <section className="bg-gradient-to-br from-[#071626] via-[#0B2A4A] to-[#071626] text-white">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <p className="text-[11px] font-extrabold tracking-[0.18em] uppercase text-amber-400">Building Plan Approval</p>
+          <h1 className="text-xl sm:text-3xl font-black font-heading tracking-tight mt-1.5">
+            Approval Guide: documents &amp; process, step by step
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mt-2 leading-relaxed">
+            Check which documents your file needs for RAJUK or Municipality / Union Parishad approval —
+            tick what you already have and see how ready your file is.
+          </p>
+          <div className="flex flex-wrap gap-1.5 mt-3.5 text-[11px] font-semibold">
+            {["Document checklist", "5-step process", "Free consultation"].map((t) => (
+              <span key={t} className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-slate-100">{t}</span>
+            ))}
           </div>
         </div>
       </section>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-8">
-        {/* Authority Switcher Tabs */}
-        <div className="flex justify-center mb-8">
-          <div className="inline-flex p-1.5 bg-secondary/80 rounded-2xl border border-border">
-            <button
-              onClick={() => setAuthority("rajuk")}
-              className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-2 ${
-                authority === "rajuk"
-                  ? "bg-card text-foreground shadow-md border border-border"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Building className="w-4 h-4 text-accent" />
-              রাজউক (ঢাকা মেগাসিটি এলাকা)
-            </button>
-            <button
-              onClick={() => setAuthority("municipality")}
-              className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-2 ${
-                authority === "municipality"
-                  ? "bg-card text-foreground shadow-md border border-border"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <FileCheck className="w-4 h-4 text-emerald-600" />
-              পৌরসভা ও ইউনিয়ন পরিষদ
-            </button>
-          </div>
-        </div>
-
-        {/* Readiness Meter Card */}
-        <Card className="mb-8 border-2 border-accent/20 bg-card shadow-lg overflow-hidden">
-          <CardHeader className="pb-3 bg-secondary/30">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <CardTitle className="text-base sm:text-lg font-bold flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-accent" /> আপনার ফাইল প্রস্তুতির স্কোর
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  নিচের যে যে কাগজপত্র ও ড্রয়িং আপনার প্রস্তুত আছে সেগুলোতে টিক দিন
-                </CardDescription>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={handlePrint} className="h-8 text-xs cursor-pointer">
-                  <Printer className="w-3.5 h-3.5 mr-1.5" /> প্রিন্ট চেকলিস্ট
-                </Button>
-                <Badge
-                  className={`text-xs font-bold px-3 py-1 ${
-                    percentage === 100
-                      ? "bg-emerald-600 text-white"
-                      : percentage >= 60
-                      ? "bg-amber-600 text-white"
-                      : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  {checkedCount} / {totalCount} টি প্রস্তুত ({percentage}%)
-                </Badge>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-4">
-            {/* Progress bar */}
-            <div className="w-full bg-secondary h-3.5 rounded-full overflow-hidden mb-3 p-0.5 border border-border">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  percentage === 100 ? "bg-emerald-500" : percentage >= 50 ? "bg-accent" : "bg-amber-500"
-                }`}
-                style={{ width: `${percentage}%` }}
-              ></div>
-            </div>
-
-            <div className="text-xs flex items-center justify-between text-muted-foreground">
-              <span>০% শুরু</span>
-              <span className="font-semibold text-foreground">
-                {percentage === 100
-                  ? "🎉 অভিনন্দন! আপনার ফাইল অনুমোদনের জন্য শতভাগ প্রস্তুত।"
-                  : percentage >= 50
-                  ? "👍 ভালো অগ্রগতি! বাকি ড্রয়িং বা ছাড়পত্র সংগ্রহ করুন।"
-                  : "⚠️ কিছু অতি প্রয়োজনীয় ডকুমেন্ট বা ড্রয়িং সংগ্রহ বাকি আছে।"}
-              </span>
-              <span>১০০% সম্পূর্ণ</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Interactive Checklist Sections */}
-        <div className="space-y-6">
-          {currentCategories.map((category, catIdx) => (
-            <div key={catIdx} className="space-y-3">
-              <h3 className="text-base font-bold text-foreground flex items-center gap-2 border-b border-border/80 pb-2">
-                {category.titleBn}
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {category.items.map((item) => {
-                  const isChecked = !!checkedIds[item.id];
-                  return (
-                    <div
-                      key={item.id}
-                      onClick={() => toggleCheck(item.id)}
-                      className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 select-none ${
-                        isChecked
-                          ? "bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-500/50 shadow-xs"
-                          : "bg-card border-border/80 hover:border-border hover:bg-secondary/40"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        className="mt-0.5 shrink-0 text-foreground cursor-pointer focus:outline-hidden"
-                        aria-label={isChecked ? "Uncheck" : "Check"}
-                      >
-                        {isChecked ? (
-                          <CheckSquare className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                        ) : (
-                          <Square className="w-5 h-5 text-muted-foreground/60" />
-                        )}
-                      </button>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span
-                            className={`text-xs sm:text-sm font-bold ${
-                              isChecked ? "text-emerald-900 dark:text-emerald-200 line-through opacity-80" : "text-foreground"
-                            }`}
-                          >
-                            {item.titleBn}
-                          </span>
-                          {item.required && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-300 font-semibold">
-                              বাধ্যতামূলক
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">{item.descBn}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-5">
+        {/* 5 steps */}
+        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mb-5">
+          {STEPS.map((s, i) => (
+            <li key={s.step} className="bg-white rounded-xl border border-slate-200 shadow-xs p-3">
+              <span className="inline-flex w-6 h-6 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-700 text-xs font-black">{i + 1}</span>
+              <h2 className="text-xs sm:text-[13px] font-bold text-slate-900 mt-2 leading-snug">{s.titleBn}</h2>
+              <p className="text-[11px] text-slate-500 leading-relaxed mt-1">{s.descBn}</p>
+            </li>
           ))}
-        </div>
+        </ol>
 
-        {/* 5-Step Approval Process Workflow */}
-        <section className="mt-14 pt-10 border-t border-border">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
-              বিল্ডিং প্ল্যান পাসিংয়ের ৫টি মূল ধাপ
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              জমির ডিজিটাল সার্ভে থেকে শুরু করে অনুমোদিত নকশা হাতে পাওয়ার সহজ রূপরেখা
-            </p>
-          </div>
+        <div className="grid lg:grid-cols-[1.6fr_1fr] gap-4 items-start">
+          {/* Checklist */}
+          <section className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
+            <h2 className="text-base font-extrabold font-heading text-slate-900">Document Checklist</h2>
+            <p className="text-[11px] text-slate-500 mt-0.5">Select your authority, then tick the documents you have.</p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {STEPS.map((s, idx) => (
-              <div key={idx} className="bg-card p-4 rounded-xl border border-border/80 shadow-xs relative flex flex-col justify-between">
-                <div>
-                  <span className="text-2xl font-black text-accent/30 block mb-1">{s.step}</span>
-                  <h4 className="text-xs sm:text-sm font-bold text-foreground mb-1.5">{s.titleBn}</h4>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">{s.descBn}</p>
-                </div>
+            <div className="grid grid-cols-2 gap-2 mt-3.5 no-print" role="tablist" aria-label="Approval authority">
+              {([
+                { id: "rajuk" as const, label: "RAJUK", sub: "Dhaka city area", icon: Building },
+                { id: "municipality" as const, label: "Municipality / Union Parishad", sub: "Pourashava & union area", icon: FileCheck },
+              ]).map((t) => (
+                <button key={t.id} role="tab" aria-selected={authority === t.id} onClick={() => setAuthority(t.id)}
+                  className={`text-left px-3 py-2.5 rounded-xl border transition-colors cursor-pointer ${
+                    authority === t.id
+                      ? "bg-[#0B2A4A] border-[#0B2A4A] text-white shadow-sm"
+                      : "bg-slate-50 border-slate-200 text-slate-700 hover:border-amber-400/60"
+                  }`}>
+                  <span className="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold">
+                    <t.icon className={`w-4 h-4 shrink-0 ${authority === t.id ? "text-amber-400" : "text-amber-600"}`} />
+                    <span className="leading-tight">{t.label}</span>
+                  </span>
+                  <span className={`block text-[10px] uppercase tracking-wide mt-0.5 ${authority === t.id ? "text-slate-300" : "text-slate-400"}`}>{t.sub}</span>
+                </button>
+              ))}
+            </div>
+            <p className="hidden print:block text-xs font-bold mt-2">Authority: {authorityLabel}</p>
+
+            <div className="space-y-5 mt-5">
+              {categories.map((cat) => {
+                const done = cat.items.filter((i) => checkedIds[i.id]).length;
+                return (
+                  <div key={cat.titleEn}>
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5">
+                      <h3 className="text-[13px] font-extrabold text-slate-900">{cat.titleBn}</h3>
+                      <span className="text-[11px] font-bold text-slate-400 shrink-0">{done} / {cat.items.length}</span>
+                    </div>
+                    <div className="mt-2 space-y-1.5">
+                      {cat.items.map((item) => {
+                        const on = !!checkedIds[item.id];
+                        return (
+                          <label key={item.id}
+                            className={`flex items-start gap-2.5 px-3 py-2.5 rounded-xl border cursor-pointer transition-colors ${
+                              on ? "bg-emerald-50/80 border-emerald-300" : "bg-white border-slate-200 hover:border-amber-400/60 hover:bg-amber-50/40"
+                            }`}>
+                            <input type="checkbox" checked={on} onChange={() => toggle(item.id)}
+                              className="peer sr-only" aria-label={item.titleEn} />
+                            <span aria-hidden="true"
+                              className={`mt-0.5 w-5 h-5 shrink-0 rounded-md border flex items-center justify-center transition-colors ${
+                                on ? "bg-emerald-600 border-emerald-600 text-white" : "border-slate-300 text-transparent"
+                              }`}>
+                              <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                            </span>
+                            <span className="flex-1 min-w-0">
+                              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                <span className={`text-xs sm:text-[13px] font-bold ${on ? "text-emerald-900" : "text-slate-900"}`}>{item.titleBn}</span>
+                                {item.required && (
+                                  <span className="text-[9px] px-1.5 py-px rounded bg-red-100 text-red-700 font-bold uppercase tracking-wide">Required</span>
+                                )}
+                              </span>
+                              <span className="block text-[11px] text-slate-500 leading-relaxed mt-0.5">{item.descBn}</span>
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Readiness + disclaimer + CTA */}
+          <div className="space-y-3 lg:sticky lg:top-28">
+            <section className="bg-[#0B2A4A] text-white rounded-2xl shadow-sm p-4 sm:p-5">
+              <h2 className="text-sm font-extrabold font-heading flex items-center gap-2">
+                <ShieldCheck className="w-4.5 h-4.5 text-amber-400" /> File Readiness
+              </h2>
+              <p className="text-[11px] text-slate-300 mt-1">{checked} of {total} documents ready · {authorityLabel}</p>
+              <div className="flex items-end gap-2 mt-3">
+                <span className="text-4xl font-black font-heading leading-none text-amber-400">{pct}%</span>
+                <span className="text-[11px] text-slate-300 pb-0.5">
+                  {pct === 100
+                    ? "File preparation complete — the approval decision still rests with the authority."
+                    : pct >= 50
+                    ? "Good progress — collect the remaining documents."
+                    : "Tick the documents you already have to see your readiness."}
+                </span>
               </div>
-            ))}
-          </div>
-        </section>
+              <div className="w-full bg-white/10 h-2.5 rounded-full overflow-hidden mt-3" role="progressbar"
+                aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="File readiness">
+                <div className={`h-full rounded-full transition-all duration-500 ${pct === 100 ? "bg-emerald-400" : "bg-amber-400"}`}
+                  style={{ width: `${pct}%` }} />
+              </div>
+              <div className="grid grid-cols-2 gap-2 mt-4 no-print">
+                <button onClick={() => window.print()}
+                  className="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                  <Printer className="w-3.5 h-3.5" /> Print Checklist
+                </button>
+                <button onClick={reset} disabled={checked === 0}
+                  className="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-40 border border-white/15 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                  <RotateCcw className="w-3.5 h-3.5" /> Reset
+                </button>
+              </div>
+            </section>
 
-        {/* HF Engineering Consultation CTA Card */}
-        <div className="mt-12 bg-gradient-to-r from-accent/15 via-primary/10 to-accent/15 border-2 border-accent/30 rounded-2xl p-6 sm:p-8 text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-accent/20 text-accent mb-1">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <h3 className="text-lg sm:text-2xl font-extrabold text-foreground">
-            কোনো ড্রয়িং, সয়েল টেস্ট বা ছাড়পত্র নিয়ে ভাবছেন?
-          </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto">
-            এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস কনসালটেন্সির অভিজ্ঞ স্ট্রাকচারাল ইঞ্জিনিয়ার ও প্রফেশনাল আর্কিটেক্ট ও ইঞ্জিনিয়ারদের মাধ্যমে সম্পূর্ণ প্ল্যান প্রস্তুত ও অনুমোদনের পূর্ণ সহায়তা নিন।
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <a
-              href={`https://wa.me/8801778506500?text=${encodeURIComponent(
-                "আসসালামু আলাইকুম ইঞ্জিনিয়ার হাসমত ভাই, আমি রাজউক/পৌরসভা প্ল্যান অনুমোদনের জন্য পরামর্শ চাই।"
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button className="w-full sm:w-auto font-bold bg-[#25D366] hover:bg-[#1EBE5D] text-white">
-                <WhatsAppIcon className="w-4 h-4 mr-2" /> হোয়াটসঅ্যাপে পরামর্শ নিন
-              </Button>
-            </a>
-            <Link href="/contact">
-              <Button variant="outline" className="w-full sm:w-auto font-bold border-accent/40 hover:bg-accent/10">
-                <Phone className="w-4 h-4 mr-2 text-accent" /> সরাসরি কল করুন: 01778-506500
-              </Button>
-            </Link>
+            <section className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+              <h2 className="text-[13px] font-extrabold text-amber-900 flex items-center gap-1.5">
+                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" /> Approval decision rests with the authority
+              </h2>
+              <p className="text-[11px] text-amber-800/90 leading-relaxed mt-1.5">
+                HF Engineering prepares your drawings and file. The final approval decision is made by the
+                concerned authority and is not guaranteed. A 100% checklist means your file preparation is
+                complete — not that approval is guaranteed.
+              </p>
+            </section>
+
+            <section className="bg-white border border-slate-200 rounded-2xl shadow-xs p-4 no-print">
+              <h2 className="text-sm font-extrabold font-heading text-slate-900">Not sure where to start?</h2>
+              <p className="text-[11px] text-slate-500 leading-relaxed mt-1">
+                Send your plot details for a free consultation. We will tell you which authority applies
+                and which documents you still need.
+              </p>
+              <a href="https://wa.me/8801778506500?text=Assalamu%20alaikum%2C%20I%20want%20a%20free%20consultation%20about%20building%20plan%20approval."
+                target="_blank" rel="noopener noreferrer"
+                className="mt-3 w-full py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors">
+                <WhatsAppIcon className="w-4 h-4" /> WhatsApp: 01778-506500
+              </a>
+              <a href="tel:+8801631186218"
+                className="mt-2 w-full py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                <Phone className="w-3.5 h-3.5 text-amber-600" /> Call: 01631-186218
+              </a>
+              <p className="text-[10px] text-slate-400 text-center mt-2">Free consultation — no obligation</p>
+            </section>
           </div>
         </div>
       </div>

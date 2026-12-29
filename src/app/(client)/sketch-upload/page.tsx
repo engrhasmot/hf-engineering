@@ -1,64 +1,78 @@
 "use client";
 
-import { useState } from "react";
-import { 
-  UploadCloud, 
-  CheckCircle2, 
-  FileText, 
-  Ruler, 
-  MapPin, 
-  Phone, 
-  User, 
-  Building2, 
-  Layers, 
-  MessageCircle, 
-  ArrowRight, 
-  HelpCircle, 
-  ShieldCheck, 
-  Sparkles, 
+import { useMemo, useRef, useState } from "react";
+import {
+  UploadCloud,
+  CheckCircle2,
+  FileText,
+  Ruler,
+  MapPin,
+  Phone,
+  User,
+  Building2,
+  Layers,
+  MessageCircle,
+  ArrowRight,
+  HelpCircle,
   Loader2,
-  Camera,
-  Compass,
-  ChevronDown
+  ChevronDown,
+  PenLine,
+  X,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import SEOHead from "@/components/shared/SEOHead";
+import { SITE_CONFIG } from "@/lib/constants";
 import { toast } from "sonner";
-import Link from "next/link";
 
 const BUILDING_TYPES = [
-  { id: "Duplex Home", label: "ডুপ্লেক্স / ট্রিপ্লেক্স বাড়ি", icon: "🏡" },
-  { id: "4-6 Storied Residential", label: "৪–৬ তলা আবাসিক ভবন", icon: "🏢" },
-  { id: "7-10 Storied High-rise", label: "৭–১০ তলা বহুতল ভবন", icon: "🏙️" },
-  { id: "Commercial / Market", label: "বাণিজ্যিক ভবন / মার্কেট", icon: "🏬" },
-  { id: "Industrial / Factory", label: "ইন্ডাস্ট্রিয়াল শেড / ফ্যাক্টরি", icon: "🏭" },
-  { id: "Interior Architecture", label: "লাক্সারি ইন্টেরিয়র ডিজাইন", icon: "🛋️" },
+  { id: "Duplex Home", label: "ডুপ্লেক্স / ট্রিপ্লেক্স বাড়ি" },
+  { id: "4-6 Storied Residential", label: "৪–৬ তলা আবাসিক ভবন" },
+  { id: "7-10 Storied High-rise", label: "৭–১০ তলা বহুতল ভবন" },
+  { id: "Commercial / Market", label: "বাণিজ্যিক ভবন / মার্কেট" },
+  { id: "Industrial / Factory", label: "ইন্ডাস্ট্রিয়াল শেড / ফ্যাক্টরি" },
+  { id: "Interior Architecture", label: "ইন্টেরিয়র ডিজাইন" },
 ];
+
+const FLOOR_OPTIONS = ["ডুপ্লেক্স (২ তলা)", "৩ তলা", "৪ তলা", "৫ তলা", "৬ তলা", "৭–১০ তলা"];
 
 const SKETCH_FAQS = [
   {
-    q: "সাদাকাগজে হাতে আঁকা স্কেচ কি গ্রহণযোগ্য?",
-    a: "হ্যাঁ, সম্পূর্ণ গ্রহণযোগ্য! কাগজের যেকোনো মাপজোখ, দৈর্ঘ্য ও প্রস্থ (ফুট বা ইঞ্চিতে), চারদিকের সীমানা এবং সামনের রাস্তার চওড়া লিখে মোবাইল দিয়ে একটি পরিষ্কার ছবি তুলে আপলোড করলেই হবে।"
+    q: "সাদা কাগজে হাতে আঁকা স্কেচ কি গ্রহণযোগ্য?",
+    a: "হ্যাঁ। জমির দৈর্ঘ্য-প্রস্থ, চারদিকের সীমানা ও সামনের রাস্তার প্রস্থ লিখে মোবাইলে পরিষ্কার ছবি তুলে আপলোড করলেই হবে। ছবি না থাকলেও ফর্মে মাপ লিখে পাঠানো যাবে।",
   },
   {
-    q: "স্কেচ পাঠানোর পর কত সময়ের মধ্যে ড্রয়িং ফিডব্যাক পাবো?",
-    a: "আমাদের প্রধান প্রকৌশলী ইঞ্জিনিয়ার মোঃ হাসমত আলী ২৪ থেকে সর্বোচ্চ ৪৮ কর্মঘণ্টার মধ্যে আপনার জমির মাপ পর্যালোচনা করে সরাসরি ফোনে বা হোয়াটসঅ্যাপে ড্রয়িংয়ের প্রাথমিক দিকনির্দেশনা প্রদান করেন।"
+    q: "স্কেচ পাঠানোর পর কী হবে?",
+    a: "আপনার দেওয়া তথ্য দেখে ফোন বা WhatsApp-এ যোগাযোগ করে সম্ভাব্য তলা, ফ্লোর প্ল্যানের ধারণা ও পরবর্তী ধাপ আলোচনা করা হবে।",
   },
   {
-    q: "প্রাথমিক স্কেচ মূল্যায়ন কি সম্পূর্ণ ফ্রি?",
-    a: "হ্যাঁ, জমির প্রাথমিক সাইট সম্ভাব্যতা (Feasibility), সম্ভাব্য তলা সংখ্যা ও প্রাথমিক ফ্লোর প্ল্যান লেআউট কনসালটেন্সি সম্পূর্ণ ফ্রি। এরপর পূর্ণাঙ্গ ওয়ার্কিং ড্রয়িং ও অনুমোদনের কাজে গেলে নামমাত্র প্রফেশনাল ফি প্রযোজ্য হয়।"
+    q: "প্রাথমিক স্কেচ মূল্যায়নে কি চার্জ লাগবে?",
+    a: "প্রাথমিক মূল্যায়ন ও পরামর্শ ফ্রি, কোনো বাধ্যবাধকতাও নেই। পূর্ণাঙ্গ ডিজাইনের কাজে গেলে ফি চুক্তিভিত্তিক — কাজের পরিধি অনুযায়ী কাজ শুরুর আগেই লিখিত কোটেশনে জানিয়ে দেওয়া হয়।",
   },
   {
-    q: "আমার জমির দলিল বা মৌজা ম্যাপের ছবি দিলে হবে?",
-    a: "অবশ্যই। দলিলের খতিয়ান/দাগের পরিমাপের অংশ বা মৌজা ম্যাপের ছবি দিলে আমাদের ইঞ্জিনিয়াররা আরও নিখুঁতভাবে রাস্তার সেটব্যাক ও বিএনবিসি বিধি অনুযায়ী ফ্লোর এলাকা হিসাব করতে পারবেন।"
-  }
+    q: "জমির দলিল বা মৌজা ম্যাপের ছবি দিলে হবে?",
+    a: "হবে। দাগ/খতিয়ানের পরিমাপের অংশ বা মৌজা ম্যাপের ছবি থাকলে সেটব্যাক ও সম্ভাব্য ফ্লোর এলাকার ধারণা দিতে সুবিধা হয়। চূড়ান্ত সিদ্ধান্তের জন্য মূল কাগজপত্র যাচাই প্রয়োজন।",
+  },
 ];
+
+const MAX_FILE_BYTES = 15 * 1024 * 1024;
+
+function SectionHead({ step, title, sub }: { step: string; title: string; sub: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent text-sm font-black text-accent-foreground">
+        {step}
+      </span>
+      <div>
+        <h2 className="font-heading text-base font-bold leading-tight text-foreground">{title}</h2>
+        <p className="text-xs text-muted-foreground">{sub}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function SketchUploadPage() {
   const [name, setName] = useState("");
@@ -71,25 +85,42 @@ export default function SketchUploadPage() {
   const [requirements, setRequirements] = useState("");
   const [sketchFile, setSketchFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [submitting, setSubmitting] = useState(false);
-  const [successData, setSuccessData] = useState<any>(null);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [successData, setSuccessData] = useState<{
+    trackingId: string;
+    name: string;
+    phone: string;
+    buildingType: string;
+    sketchUrl?: string;
+  } | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 15 * 1024 * 1024) {
-        toast.error("ফাইলের সর্বোচ্চ সাইজ ১৫ মেগাবাইট");
-        return;
-      }
-      setSketchFile(file);
-      if (file.type.startsWith("image/")) {
-        setFilePreview(URL.createObjectURL(file));
-      } else {
-        setFilePreview(null);
-      }
+  const buildingLabel = useMemo(
+    () => BUILDING_TYPES.find((t) => t.id === buildingType)?.label ?? buildingType,
+    [buildingType]
+  );
+
+  const acceptFile = (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
+      toast.error("শুধু ছবি (JPG/PNG) বা PDF ফাইল দেওয়া যাবে");
+      return;
     }
+    if (file.size > MAX_FILE_BYTES) {
+      toast.error("ফাইলের সর্বোচ্চ সাইজ ১৫ মেগাবাইট");
+      return;
+    }
+    setSketchFile(file);
+    setFilePreview(file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
+  };
+
+  const removeFile = () => {
+    setSketchFile(null);
+    setFilePreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -99,7 +130,7 @@ export default function SketchUploadPage() {
       return;
     }
     if (!phone.trim() || phone.replace(/\D/g, "").length < 10) {
-      toast.error("সঠিক ১১ ডিজিটের ফোন নম্বর লিখুন");
+      toast.error("সঠিক মোবাইল নম্বর লিখুন");
       return;
     }
 
@@ -114,447 +145,447 @@ export default function SketchUploadPage() {
       formData.append("buildingType", buildingType);
       formData.append("floors", floors);
       formData.append("requirements", requirements.trim());
-      if (sketchFile) {
-        formData.append("sketchFile", sketchFile);
-      }
+      if (sketchFile) formData.append("sketchFile", sketchFile);
 
-      const res = await fetch("/api/sketch-upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "সাবমিট করতে ব্যর্থ হয়েছে");
-      }
+      const res = await fetch("/api/sketch-upload", { method: "POST", body: formData });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "সাবমিট করতে ব্যর্থ হয়েছে");
 
       setSuccessData({
         trackingId: data.trackingId,
-        name,
-        phone,
+        name: name.trim(),
+        phone: phone.trim(),
         buildingType,
         sketchUrl: data.sketchUrl,
       });
-
-      toast.success("আপনার জমির স্কেচ সফলভাবে জমা হয়েছে!");
-    } catch (err: any) {
-      toast.error(err.message || "সার্ভারে সমস্যা হয়েছে, আবার চেষ্টা করুন");
+      toast.success("আপনার স্কেচ সফলভাবে জমা হয়েছে!");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "সার্ভারে সমস্যা হয়েছে, আবার চেষ্টা করুন");
     } finally {
       setSubmitting(false);
     }
   };
 
+  const summaryRows: Array<[string, string]> = [
+    ["নাম", name.trim() || "—"],
+    ["মোবাইল", phone.trim() || "—"],
+    ["অবস্থান", location.trim() || "—"],
+    ["জমির পরিমাণ", landArea.trim() || "—"],
+    ["সামনের রাস্তা", roadWidth.trim() || "—"],
+    ["ভবনের ধরন", buildingLabel],
+    ["সম্ভাব্য তলা", floors],
+    ["স্কেচ ফাইল", sketchFile ? sketchFile.name : "দেওয়া হয়নি (ঐচ্ছিক)"],
+  ];
+
   return (
-    <div className="min-h-screen bg-muted/20 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#eef2f8]">
       <SEOHead
-        title="জমির স্কেচ আপলোড ও ফ্রি প্ল্যান কনসালটেন্সি"
-        description="আপনার জমির খসড়া স্কেচ বা মাপ লিখে পাঠান। এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনসের প্রধান প্রকৌশলী সরাসরি পর্যালোচনা করে খসড়া প্ল্যান দেবেন।"
+        title="জমির স্কেচ পাঠান — ফ্রি প্ল্যান কনসালটেশন"
+        description="হাতে আঁকা জমির স্কেচ বা মাপ পাঠান। HF Design & Engineering Solutions থেকে ফোনে ফ্রি প্রাথমিক মূল্যায়ন ও পরবর্তী ধাপ জানিয়ে দেওয়া হবে।"
       />
 
-      <div className="max-w-4xl mx-auto space-y-10">
-        {/* Premium Hero Header */}
-        <div className="text-center space-y-4">
-          <Badge className="px-3.5 py-1.5 bg-accent/15 text-accent border border-accent/30 text-xs font-bold gap-1.5 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5" /> ফ্রি আর্কিটেকচারাল স্কেচ ইভ্যালুয়েশন ও ফ্লোর লেআউট গাইড
-          </Badge>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-foreground font-heading leading-tight">
-            জমির স্কেচ পাঠান, পান <span className="text-accent underline decoration-accent/40 decoration-wavy">পরিকল্পিত সেরা নকশা</span>
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-primary text-primary-foreground">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-10"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px)",
+            backgroundSize: "36px 36px",
+          }}
+        />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/25 blur-3xl" />
+        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/50 bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
+            <PenLine className="h-3.5 w-3.5" /> Free Sketch Evaluation
+          </span>
+          <h1 className="mt-4 max-w-2xl font-heading text-3xl font-extrabold leading-tight sm:text-4xl">
+            জমির স্কেচ পাঠান, <span className="text-accent">ফ্রি প্ল্যান কনসালটেশন</span> নিন
           </h1>
-          <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            কাগজে হাতে আঁকা জমির মাপের ছবি তুলুন অথবা জমির দাগ/পরিমাপ লিখে জমা দিন। আমাদের প্রধান পরামর্শক{" "}
-            <strong className="text-foreground">ইঞ্জিনিয়ার মোঃ হাসমত আলী (Diploma Engineer (Civil))</strong> সরাসরি খসড়া ফ্লোর প্ল্যান পর্যালোচনা করবেন।
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-primary-foreground/85 sm:text-base">
+            হাতে আঁকা স্কেচ, জমির মাপ বা কাগজের ছবি পাঠালেই হবে। আপনার জমির সম্ভাব্য তলা, ফ্লোর
+            প্ল্যানের ধারণা ও পরবর্তী ধাপ ফোনে বুঝিয়ে দেওয়া হবে।
           </p>
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-semibold">
+            {["ফ্রি প্রাথমিক মূল্যায়ন", "ফোনে কলব্যাক", "কোনো বাধ্যবাধকতা নেই"].map((t) => (
+              <li key={t} className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-accent" /> {t}
+              </li>
+            ))}
+          </ul>
         </div>
+      </section>
 
-        {/* 3 Step Process Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-card p-4 rounded-2xl border border-border shadow-xs">
-          <div className="flex items-center gap-3 p-2">
-            <div className="w-9 h-9 rounded-xl bg-accent/10 text-accent font-black text-sm flex items-center justify-center shrink-0">
-              ০১
-            </div>
-            <div>
-              <p className="text-xs font-bold text-foreground">জমির বিবরণ ও মাপ দিন</p>
-              <p className="text-[11px] text-muted-foreground">কাঠা/শতক ও রাস্তার মাপ লিখুন</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 p-2 border-t sm:border-t-0 sm:border-l border-border">
-            <div className="w-9 h-9 rounded-xl bg-accent/10 text-accent font-black text-sm flex items-center justify-center shrink-0">
-              ০২
-            </div>
-            <div>
-              <p className="text-xs font-bold text-foreground">হাতে আঁকা স্কেচ আপলোড</p>
-              <p className="text-[11px] text-muted-foreground">কাগজের ছবি বা মোবাইলে তোলা ছবি</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 p-2 border-t sm:border-t-0 sm:border-l border-border">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 font-black text-sm flex items-center justify-center shrink-0">
-              ০৩
-            </div>
-            <div>
-              <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400">২৪ ঘণ্টায় এক্সপার্ট রিভিউ</p>
-              <p className="text-[11px] text-muted-foreground">সরাসরি হোয়াটসঅ্যাপ ও ফোনে পরামর্শ</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Benefits Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Card className="border-border bg-card/70 backdrop-blur shadow-xs hover:border-accent/40 transition-colors">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center font-bold shrink-0">
-                <Compass className="w-5 h-5" />
-              </div>
-              <div className="text-xs">
-                <p className="font-bold text-foreground">ইমারত বিধিমালা ও বিএনবিসি মান</p>
-                <p className="text-muted-foreground">আইনসম্মত সেটব্যাক ও সর্বোচ্চ ফ্লোর হিসাব</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border bg-card/70 backdrop-blur shadow-xs hover:border-emerald-500/40 transition-colors">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold shrink-0">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div className="text-xs">
-                <p className="font-bold text-foreground">২৪ ঘণ্টার মধ্যে রেসপন্স</p>
-                <p className="text-muted-foreground">সরাসরি চীফ কনসালটেন্টের সাথে কথা</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border bg-card/70 backdrop-blur shadow-xs hover:border-blue-500/40 transition-colors">
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center font-bold shrink-0">
-                <MessageCircle className="w-5 h-5" />
-              </div>
-              <div className="text-xs">
-                <p className="font-bold text-foreground">হোয়াটসঅ্যাপে ড্রয়িং আপডেট</p>
-                <p className="text-muted-foreground">ছবি ও পিডিএফ সরাসরি মোবাইলে</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Form Card */}
-        <Card className="border-border shadow-xl bg-card overflow-hidden">
-          <CardHeader className="bg-muted/40 border-b border-border pb-6">
-            <CardTitle className="text-xl font-bold flex items-center gap-2 font-heading">
-              <Ruler className="w-5 h-5 text-accent" /> জমির বিবরণ ও স্কেচ সাবমিশন ফর্ম
-            </CardTitle>
-            <CardDescription className="text-xs sm:text-sm">
-              ফর্মটি পূরণ করে নিচে আপনার হাতে আঁকা খসড়া স্কেচের ছবি বা জমির নকশার কপি আপলোড করুন।
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="p-6 sm:p-8">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Row 1: Personal Info */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name" className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-accent" /> আপনার নাম *
-                  </Label>
-                  <Input
-                    id="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="যেমন: হাজী মোঃ রফিকুল ইসলাম"
-                    required
-                    className="h-11"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 text-accent" /> ফোন / হোয়াটসঅ্যাপ নম্বর *
-                  </Label>
-                  <Input
-                    id="phone"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="যেমন: 017XXXXXXXX"
-                    required
-                    className="h-11 font-mono"
-                  />
-                </div>
-              </div>
-
-              {/* Row 2: Land & Location */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="location" className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-accent" /> প্রজেক্টের অবস্থান
-                  </Label>
-                  <Input
-                    id="location"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="যেমন: সাভার, ঢাকা"
-                    className="h-11"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="landArea" className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-                    <Ruler className="w-3.5 h-3.5 text-accent" /> জমির পরিমাণ
-                  </Label>
-                  <Input
-                    id="landArea"
-                    value={landArea}
-                    onChange={(e) => setLandArea(e.target.value)}
-                    placeholder="যেমন: ৫ শতক / ৩ কাঠা (৪০'×৫৫')"
-                    className="h-11"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="roadWidth" className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-accent" /> সামনের রাস্তা
-                  </Label>
-                  <Input
-                    id="roadWidth"
-                    value={roadWidth}
-                    onChange={(e) => setRoadWidth(e.target.value)}
-                    placeholder="যেমন: ২০ ফুট / ১২ ফুট"
-                    className="h-11"
-                  />
-                </div>
-              </div>
-
-              {/* Building Type Selector */}
-              <div className="space-y-2.5">
-                <Label className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-                  <Building2 className="w-3.5 h-3.5 text-accent" /> আপনি কেমন ভবন নির্মাণ করতে চান?
+      <div className="mx-auto grid max-w-6xl items-start gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_320px] lg:py-8">
+        {/* Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-6 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
+        >
+          <section className="space-y-4">
+            <SectionHead step="১" title="আপনার তথ্য" sub="কলব্যাকের জন্য" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="name" className="flex items-center gap-1.5 text-xs font-bold">
+                  <User className="h-3.5 w-3.5 text-accent" /> নাম *
                 </Label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {BUILDING_TYPES.map((type) => (
-                    <button
-                      type="button"
-                      key={type.id}
-                      onClick={() => setBuildingType(type.id)}
-                      className={`p-3 rounded-xl border text-left transition-all flex items-center gap-2.5 ${
-                        buildingType === type.id
-                          ? "border-accent bg-accent/10 text-foreground font-bold ring-2 ring-accent/30"
-                          : "border-border bg-muted/20 hover:bg-muted/40 text-muted-foreground"
-                      }`}
-                    >
-                      <span className="text-xl">{type.icon}</span>
-                      <span className="text-xs leading-snug">{type.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Target Floors */}
-              <div className="space-y-2">
-                <Label htmlFor="floors" className="text-xs font-bold uppercase tracking-wider">
-                  সম্ভাব্য তলা সংখ্যা (Floor Height)
-                </Label>
-                <div className="flex flex-wrap gap-2">
-                  {["ডুপ্লেক্স (২ তলা)", "৩ তলা", "৪ তলা", "৫ তলা", "৬ তলা", "৭–১০ তলা"].map((f) => (
-                    <Button
-                      type="button"
-                      key={f}
-                      variant={floors === f ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setFloors(f)}
-                      className={`text-xs ${floors === f ? "bg-accent text-primary-foreground font-bold" : ""}`}
-                    >
-                      {f}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              {/* File Upload Box */}
-              <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Camera className="w-3.5 h-3.5 text-accent" /> হাতে আঁকা স্কেচ / জমির নকশা আপলোড করুন
-                  </span>
-                  <span className="text-[11px] text-muted-foreground font-normal">ছবি (JPG, PNG) বা PDF</span>
-                </Label>
-
-                <div className="border-2 border-dashed border-border hover:border-accent/50 rounded-2xl p-6 text-center transition-colors bg-muted/10 relative">
-                  <input
-                    type="file"
-                    id="sketchFile"
-                    accept="image/*,application/pdf"
-                    onChange={handleFileChange}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                  />
-
-                  {filePreview ? (
-                    <div className="space-y-3">
-                      <img
-                        src={filePreview}
-                        alt="Sketch Preview"
-                        className="max-h-48 mx-auto rounded-xl object-contain border border-border shadow"
-                      />
-                      <p className="text-xs text-emerald-600 font-bold flex items-center justify-center gap-1">
-                        <CheckCircle2 className="w-4 h-4" /> {sketchFile?.name} নির্বাচিত হয়েছে
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">পরিবর্তন করতে পুনরায় ক্লিক করুন</p>
-                    </div>
-                  ) : sketchFile ? (
-                    <div className="space-y-2">
-                      <FileText className="w-10 h-10 text-accent mx-auto" />
-                      <p className="text-sm font-semibold text-foreground">{sketchFile.name}</p>
-                      <p className="text-xs text-muted-foreground">ফাইলটি সফলভাবে যুক্ত হয়েছে</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      <div className="w-12 h-12 rounded-full bg-accent/10 text-accent flex items-center justify-center mx-auto">
-                        <UploadCloud className="w-6 h-6" />
-                      </div>
-                      <p className="text-sm font-bold text-foreground">এখানে ক্লিক করে ছবি নির্বাচন করুন বা ড্রপ করুন</p>
-                      <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                        মোবাইল থেকে সরাসরি কাগজের স্কেচের ছবি তুলে দিন অথবা জমির দাগ নম্বর/মৌজা ম্যাপ আপলোড করুন।
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Extra Requirements */}
-              <div className="space-y-2">
-                <Label htmlFor="requirements" className="text-xs font-bold uppercase tracking-wider">
-                  বিশেষ কোনো চাহিদা বা নির্দেশনা (ঐচ্ছিক)
-                </Label>
-                <Textarea
-                  id="requirements"
-                  value={requirements}
-                  onChange={(e) => setRequirements(e.target.value)}
-                  placeholder="যেমন: গ্রাউন্ড ফ্লোরে ৩টি গাড়ি পার্কিং ও একটি ইউনিট, উপরের তলাগুলোতে প্রতি ফ্লোরে ২টি করে ইউনিট চাই..."
-                  className="min-h-[90px] text-sm"
+                <Input
+                  id="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="আপনার নাম লিখুন"
+                  required
+                  className="h-11"
                 />
               </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="phone" className="flex items-center gap-1.5 text-xs font-bold">
+                  <Phone className="h-3.5 w-3.5 text-accent" /> মোবাইল / WhatsApp নম্বর *
+                </Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  inputMode="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="যেমন: 017XXXXXXXX"
+                  required
+                  className="h-11 font-mono"
+                />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="location" className="flex items-center gap-1.5 text-xs font-bold">
+                  <MapPin className="h-3.5 w-3.5 text-accent" /> জমির অবস্থান (এলাকা / জেলা)
+                </Label>
+                <Input
+                  id="location"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="যেমন: সাভার, ঢাকা"
+                  className="h-11"
+                />
+              </div>
+            </div>
+          </section>
 
-              {/* Submit Button */}
-              <Button
-                type="submit"
-                disabled={submitting}
-                className="w-full h-12 bg-accent hover:bg-accent/90 text-primary-foreground font-black text-base shadow-lg transition-all"
+          <section className="space-y-4 border-t border-border pt-6">
+            <SectionHead step="২" title="জমি ও ভবন" sub="Land & building details" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="landArea" className="flex items-center gap-1.5 text-xs font-bold">
+                  <Ruler className="h-3.5 w-3.5 text-accent" /> জমির পরিমাণ
+                </Label>
+                <Input
+                  id="landArea"
+                  value={landArea}
+                  onChange={(e) => setLandArea(e.target.value)}
+                  placeholder="যেমন: ৫ শতক / ৩ কাঠা (৪০'×৫৫')"
+                  className="h-11"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="roadWidth" className="flex items-center gap-1.5 text-xs font-bold">
+                  <Layers className="h-3.5 w-3.5 text-accent" /> সামনের রাস্তার প্রস্থ
+                </Label>
+                <Input
+                  id="roadWidth"
+                  value={roadWidth}
+                  onChange={(e) => setRoadWidth(e.target.value)}
+                  placeholder="যেমন: ২০ ফুট / ১২ ফুট"
+                  className="h-11"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="flex items-center gap-1.5 text-xs font-bold">
+                <Building2 className="h-3.5 w-3.5 text-accent" /> কী ধরনের ভবন করতে চান?
+              </Label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {BUILDING_TYPES.map((type) => (
+                  <button
+                    type="button"
+                    key={type.id}
+                    onClick={() => setBuildingType(type.id)}
+                    aria-pressed={buildingType === type.id}
+                    className={`min-h-11 rounded-xl border px-3 py-2.5 text-left text-[13px] leading-snug transition-colors ${
+                      buildingType === type.id
+                        ? "border-accent bg-accent/10 font-bold text-foreground ring-1 ring-accent/50"
+                        : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    {type.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-xs font-bold">সম্ভাব্য তলা সংখ্যা</Label>
+              <div className="flex flex-wrap gap-2">
+                {FLOOR_OPTIONS.map((f) => (
+                  <button
+                    type="button"
+                    key={f}
+                    onClick={() => setFloors(f)}
+                    aria-pressed={floors === f}
+                    className={`min-h-10 rounded-full border px-4 text-[13px] transition-colors ${
+                      floors === f
+                        ? "border-primary bg-primary font-bold text-primary-foreground"
+                        : "border-border bg-card text-muted-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-4 border-t border-border pt-6">
+            <SectionHead step="৩" title="স্কেচ আপলোড" sub="ছবি থাকলে দিন, না থাকলেও চলবে" />
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                acceptFile(e.dataTransfer.files?.[0]);
+              }}
+              className={`relative rounded-2xl border-2 border-dashed p-5 text-center transition-colors ${
+                dragging ? "border-accent bg-accent/10" : "border-border bg-muted/10 hover:border-accent/60"
+              }`}
+            >
+              <input
+                ref={fileInputRef}
+                type="file"
+                id="sketchFile"
+                accept="image/*,application/pdf"
+                onChange={(e) => acceptFile(e.target.files?.[0])}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                aria-label="স্কেচের ছবি বা PDF বেছে নিন"
+              />
+              {filePreview ? (
+                <div className="space-y-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={filePreview}
+                    alt="আপলোড করা স্কেচের প্রিভিউ"
+                    className="mx-auto max-h-48 rounded-xl border border-border object-contain"
+                  />
+                  <p className="flex items-center justify-center gap-1 text-xs font-bold text-emerald-600">
+                    <CheckCircle2 className="h-4 w-4" /> {sketchFile?.name}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">বদলাতে আবার ক্লিক করুন</p>
+                </div>
+              ) : sketchFile ? (
+                <div className="space-y-1.5">
+                  <FileText className="mx-auto h-9 w-9 text-accent" />
+                  <p className="text-sm font-semibold">{sketchFile.name}</p>
+                  <p className="text-xs text-muted-foreground">ফাইল যোগ হয়েছে — বদলাতে আবার ক্লিক করুন</p>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-accent/15 text-accent">
+                    <UploadCloud className="h-5 w-5" />
+                  </span>
+                  <p className="text-sm font-bold">স্কেচের ছবি এখানে ছাড়ুন বা ক্লিক করুন</p>
+                  <p className="mx-auto max-w-md text-xs text-muted-foreground">
+                    হাতে আঁকা স্কেচ, জমির মাপের কাগজ বা দলিলের ছবি — JPG/PNG/PDF, সর্বোচ্চ ১৫ MB।
+                    মোবাইলের ছবি হলেই চলবে।
+                  </p>
+                </div>
+              )}
+            </div>
+            {sketchFile && (
+              <button
+                type="button"
+                onClick={removeFile}
+                className="inline-flex min-h-9 items-center gap-1 text-xs font-bold text-red-600 hover:underline"
               >
-                {submitting ? (
-                  <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" /> ড্রয়িং রিকোয়েস্ট প্রস্তুত হচ্ছে...
-                  </>
-                ) : (
-                  <>
-                    বিনামূল্যে স্কেচ ও প্ল্যান পরামর্শ জমা দিন <ArrowRight className="w-4 h-4 ml-2" />
-                  </>
-                )}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+                <X className="h-3.5 w-3.5" /> ফাইল বাদ দিন
+              </button>
+            )}
 
-        {/* FAQs Accordion */}
-        <div className="bg-card rounded-2xl border border-border p-6 sm:p-8 space-y-4">
-          <div className="flex items-center gap-2 mb-2">
-            <HelpCircle className="w-5 h-5 text-accent" />
-            <h3 className="text-lg font-bold text-foreground font-heading">
-              স্কেচ আপলোড সংক্রান্ত সাধারণ প্রশ্নোত্তর
-            </h3>
+            <div className="space-y-1.5">
+              <Label htmlFor="requirements" className="flex items-center gap-1.5 text-xs font-bold">
+                আপনার চাহিদা (ঐচ্ছিক)
+              </Label>
+              <Textarea
+                id="requirements"
+                value={requirements}
+                onChange={(e) => setRequirements(e.target.value)}
+                placeholder="যেমন: নিচতলায় পার্কিং ও একটি ইউনিট, উপরের তলায় প্রতি ফ্লোরে ২টি ইউনিট চাই..."
+                className="min-h-[84px] text-sm"
+              />
+            </div>
+          </section>
+
+          <div>
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="h-12 w-full bg-accent text-base font-black text-accent-foreground shadow-md hover:bg-accent/90"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" /> পাঠানো হচ্ছে...
+                </>
+              ) : (
+                <>
+                  ফ্রি মূল্যায়নের জন্য পাঠান <ArrowRight className="ml-2 h-4 w-4" />
+                </>
+              )}
+            </Button>
+            <p className="mt-2.5 text-center text-xs text-muted-foreground">
+              পাঠালে ফোনে কল করে বিস্তারিত আলোচনা করা হবে। প্রাথমিক মূল্যায়নে কোনো চার্জ নেই,
+              কোনো বাধ্যবাধকতাও নেই।
+            </p>
+          </div>
+        </form>
+
+        {/* Sidebar */}
+        <aside className="space-y-4 lg:sticky lg:top-24">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <h3 className="font-heading text-sm font-bold">আপনার সারসংক্ষেপ</h3>
+            <dl className="mt-3 space-y-2 text-[13px]">
+              {summaryRows.map(([k, v]) => (
+                <div key={k} className="flex items-start justify-between gap-3">
+                  <dt className="shrink-0 text-muted-foreground">{k}</dt>
+                  <dd className="break-all text-right font-semibold">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <h3 className="font-heading text-sm font-bold">কীভাবে কাজ করে</h3>
+            <ol className="mt-3 space-y-3 text-[13px] leading-relaxed text-muted-foreground">
+              {[
+                "স্কেচ ও জমির তথ্য পাঠান — ফ্রি।",
+                "ফোনে কল করে সম্ভাব্য তলা ও প্ল্যানের ধারণা দেওয়া হবে।",
+                "পছন্দ হলে তবেই পূর্ণাঙ্গ ডিজাইনের কাজ — আগে লিখিত কোটেশন, তারপর কাজ।",
+              ].map((t, i) => (
+                <li key={t} className="flex gap-2.5">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-primary text-[11px] font-black text-accent">
+                    {i + 1}
+                  </span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 rounded-xl bg-accent/10 p-3 text-xs leading-relaxed text-foreground/80">
+              <strong>ফি সম্পর্কে:</strong> প্রাথমিক মূল্যায়ন ও পরামর্শ ফ্রি। পূর্ণাঙ্গ ডিজাইনের ফি
+              কাজের ধরন অনুযায়ী চুক্তিভিত্তিক — কাজ শুরুর আগেই লিখিত কোটেশনে জানিয়ে দেওয়া হয়।
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-primary p-5 text-primary-foreground shadow-sm">
+            <h3 className="font-heading text-sm font-bold">সরাসরি যোগাযোগ</h3>
+            <p className="mt-1 text-xs leading-relaxed text-primary-foreground/80">
+              ফর্মের বদলে WhatsApp-এও স্কেচের ছবি পাঠাতে পারেন।
+            </p>
+            <div className="mt-4 space-y-2">
+              <a
+                href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
+                  "আসসালামু আলাইকুম, আমার জমির একটি স্কেচ নিয়ে পরামর্শ করতে চাই।"
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-bold text-white hover:bg-[#20bd5a]"
+              >
+                <MessageCircle className="h-4 w-4" /> WhatsApp-এ স্কেচ পাঠান
+              </a>
+              <a
+                href={`tel:+88${SITE_CONFIG.phone.replace(/\D/g, "")}`}
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/30 px-4 text-sm font-bold hover:bg-white/10"
+              >
+                <Phone className="h-4 w-4" /> কল করুন: {SITE_CONFIG.phone}
+              </a>
+            </div>
+          </div>
+        </aside>
+
+        {/* FAQ */}
+        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6 lg:col-span-2">
+          <h3 className="flex items-center gap-2 font-heading text-base font-bold">
+            <HelpCircle className="h-5 w-5 text-accent" /> সাধারণ জিজ্ঞাসা
+          </h3>
+          <div className="mt-4 space-y-2">
             {SKETCH_FAQS.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div key={idx} className="border border-border/80 rounded-xl overflow-hidden bg-muted/20">
+                <div
+                  key={faq.q}
+                  className={`overflow-hidden rounded-xl border ${isOpen ? "border-accent/60" : "border-border"}`}
+                >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full p-4 text-left flex items-center justify-between gap-3 text-sm font-bold text-foreground hover:bg-muted/40 transition-colors"
+                    aria-expanded={isOpen}
+                    className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-bold hover:bg-muted/40"
                   >
                     <span>{faq.q}</span>
-                    <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? "rotate-180 text-accent" : ""}`} />
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${isOpen ? "rotate-180 text-accent" : ""}`}
+                    />
                   </button>
                   {isOpen && (
-                    <div className="px-4 pb-4 pt-1 text-xs text-muted-foreground leading-relaxed border-t border-border/40">
+                    <p className="border-t border-border/60 px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
                       {faq.a}
-                    </div>
+                    </p>
                   )}
                 </div>
               );
             })}
           </div>
-        </div>
-
-        {/* Direct Call / WhatsApp strip */}
-        <div className="p-4 rounded-2xl bg-accent/5 border border-accent/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-          <div>
-            <p className="text-xs font-bold text-foreground">সরাসরি কথা বলতে চান?</p>
-            <p className="text-[11px] text-muted-foreground">আমাদের প্রধান প্রকৌশলীর সাথে সরাসরি কথা বলে ড্রয়িং পরামর্শ নিন।</p>
-          </div>
-          <div className="flex gap-2">
-            <a href="tel:+8801778506500">
-              <Button size="sm" variant="outline" className="text-xs font-bold gap-1.5 h-9">
-                <Phone className="w-3.5 h-3.5" /> 01778-506500
-              </Button>
-            </a>
-            <a href="https://wa.me/8801778506500?text=আসসালামুয়ালাইকুম,%20আমার%20জমির%20একটি%20স্কেচ%20নিয়ে%20পরামর্শ%20করতে%20চাই।" target="_blank" rel="noreferrer">
-              <Button size="sm" className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs gap-1.5 h-9">
-                <MessageCircle className="w-3.5 h-3.5" /> হোয়াটসঅ্যাপ
-              </Button>
-            </a>
-          </div>
-        </div>
+        </section>
       </div>
 
-      {/* Success Dialog */}
+      {/* Success dialog */}
       <Dialog open={!!successData} onOpenChange={(open) => !open && setSuccessData(null)}>
-        <DialogContent className="sm:max-w-md text-center space-y-4">
-          <div className="w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-8 h-8" />
+        <DialogContent className="space-y-4 text-center sm:max-w-md">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-500/10 text-emerald-600">
+            <CheckCircle2 className="h-8 w-8" />
           </div>
-
           <DialogHeader className="space-y-2">
-            <DialogTitle className="text-2xl font-bold text-foreground">
-              আপনার রিকোয়েস্ট সফলভাবে জমা হয়েছে! 🎉
-            </DialogTitle>
+            <DialogTitle className="text-xl font-bold">ধন্যবাদ! স্কেচ পৌঁছেছে</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
-              ধন্যবাদ {successData?.name} সাহেব। আপনার জমির স্কেচ রিকোয়েস্ট নথিভুক্ত করা হয়েছে।
+              {successData?.name}, আপনার তথ্য পেয়েছি। ফোনে কল করে ফ্রি মূল্যায়ন ও পরবর্তী ধাপ
+              বুঝিয়ে দেওয়া হবে।
             </DialogDescription>
           </DialogHeader>
 
-          <div className="p-4 bg-muted/40 rounded-xl border border-border text-left space-y-2 text-xs">
-            <div className="flex justify-between">
+          <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-4 text-left text-xs">
+            <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">ট্র্যাকিং রেফারেন্স:</span>
-              <strong className="font-mono text-accent font-bold text-sm">{successData?.trackingId}</strong>
+              <strong className="font-mono text-sm font-bold text-primary">{successData?.trackingId}</strong>
             </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">প্রজেক্ট ধরণ:</span>
-              <span className="font-semibold text-foreground">{successData?.buildingType}</span>
+            <div className="flex justify-between gap-3">
+              <span className="text-muted-foreground">প্রজেক্টের ধরন:</span>
+              <span className="font-semibold">{successData?.buildingType}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">ফোন নম্বর:</span>
-              <span className="font-mono text-foreground">{successData?.phone}</span>
+              <span className="font-mono">{successData?.phone}</span>
             </div>
           </div>
 
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            আমাদের প্রধান প্রকৌশলী <strong>ইঞ্জিনিয়ার মোঃ হাসমত আলী</strong> দ্রুত আপনার স্কেচ দেখে ড্রয়িং সংক্রান্ত পরামর্শ দেবেন। আপনি সরাসরি হোয়াটসঅ্যাপেও আলোচনা করতে পারেন:
-          </p>
-
-          <div className="flex flex-col gap-2 pt-2">
+          <div className="flex flex-col gap-2 pt-1">
             <a
-              href={`https://wa.me/8801778506500?text=${encodeURIComponent(
-                `আসসালামুয়ালাইকুম ইঞ্জিনিয়ার হাসমত আলী সাহেব, আমি ওয়েবসাইটে আমার জমির একটি খসড়া স্কেচ জমা দিয়েছি (রেফারেন্স: ${successData?.trackingId})। আমার প্রজেক্ট: ${successData?.buildingType}। প্ল্যান ড্রয়িং নিয়ে বিস্তারিত আলোচনা করতে চাই।`
+              href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
+                `আসসালামু আলাইকুম, আমি ওয়েবসাইটে জমির স্কেচ জমা দিয়েছি (রেফারেন্স: ${successData?.trackingId})। প্রজেক্ট: ${successData?.buildingType}। বিস্তারিত আলোচনা করতে চাই।`
               )}`}
               target="_blank"
               rel="noreferrer"
             >
-              <Button className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold gap-2">
-                <MessageCircle className="w-4 h-4" /> হোয়াটসঅ্যাপে ড্রয়িং নিয়ে কথা বলুন
+              <Button className="w-full gap-2 bg-[#25D366] font-bold text-white hover:bg-[#20bd5a]">
+                <MessageCircle className="h-4 w-4" /> WhatsApp-এ কথা বলুন
               </Button>
             </a>
-
             <Button variant="outline" onClick={() => setSuccessData(null)}>
               ঠিক আছে
             </Button>

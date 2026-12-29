@@ -2,99 +2,157 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, Search, ArrowRight, FileCheck, CheckCircle2, Lock, Award, FileText } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import Link from "next/link";
+import {
+  ShieldCheck,
+  Search,
+  ArrowRight,
+  FileText,
+  AlertCircle,
+  MessageCircle,
+  Route,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import SEOHead from "@/components/shared/SEOHead";
-import Link from "next/link";
+
+// Record types the /api/verify/[id] endpoint actually checks, in order.
+const RECORD_TYPES = [
+  "Plan / Drawing File",
+  "Service Agreement",
+  "Site Inspection Report",
+  "Payment Receipt",
+  "Cost Estimate",
+];
 
 export default function VerifyIndexPage() {
   const [docId, setDocId] = useState("");
+  const [error, setError] = useState("");
   const router = useRouter();
 
   const handleVerify = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!docId.trim()) return;
-    router.push(`/verify/${encodeURIComponent(docId.trim())}`);
+    const id = docId.trim();
+    if (!id) {
+      setError("রেফারেন্স আইডি লিখুন — নথিতে ছাপা নম্বরটি হুবহু দিন।");
+      return;
+    }
+    setError("");
+    router.push(`/verify/${encodeURIComponent(id)}`);
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-16 px-4 bg-muted/20">
+    <div className="bg-slate-50 dark:bg-background pb-16 print:pb-0">
       <SEOHead
         title="ডকুমেন্ট ও ড্রয়িং ভেরিফিকেশন"
-        description="এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস কর্তৃক ইস্যুকৃত অফিসিয়াল ড্রয়িং, কোটেশন, বিল ও প্ল্যানের সত্যতা যাচাই।"
+        description="HF Design & Engineering Solutions কর্তৃক ইস্যুকৃত ড্রয়িং, কোটেশন, বিল ও প্ল্যানের রেফারেন্স আইডি দিয়ে রেকর্ড যাচাই করুন।"
       />
 
-      <div className="max-w-xl w-full space-y-6 text-center">
-        <div className="space-y-3">
-          <Badge variant="outline" className="px-3 py-1 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 text-xs font-bold">
-            <ShieldCheck className="w-3.5 h-3.5 mr-1" /> HF Engineering Authentication Seal
-          </Badge>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground font-heading">
+      {/* Compact navy hero */}
+      <section className="bg-[#0B2A4A] text-white">
+        <div className="mx-auto max-w-3xl px-4 py-8 sm:py-10 text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F2A900]/40 bg-white/5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F2A900]">
+            <ShieldCheck className="h-3.5 w-3.5" /> Document Verification
+          </span>
+          <h1 className="mt-3 font-heading text-2xl font-black tracking-tight sm:text-3xl">
             ডকুমেন্ট ও ড্রয়িং ভেরিফিকেশন
           </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            আপনার ড্রয়িং, কোটেশন, বিল, মানি রিসিট অথবা ইঞ্জিনিয়ারিং রিপোর্টের রেফারেন্স আইডি দিয়ে এর অফিসিয়াল বৈধতা ও ডিজিটাল সিল যাচাই করুন।
+          <p className="mx-auto mt-2 max-w-xl text-[13px] leading-relaxed text-slate-300">
+            আপনার ড্রয়িং, কোটেশন, বিল, মানি রিসিট বা ইঞ্জিনিয়ারিং রিপোর্টের
+            রেফারেন্স আইডি দিন — মিল থাকলে সেই রেকর্ডের তথ্য দেখানো হবে,
+            মিল না থাকলে স্পষ্টভাবে “পাওয়া যায়নি” জানানো হবে।
           </p>
         </div>
+      </section>
 
-        <Card className="border-2 border-border shadow-md text-left bg-card">
-          <CardContent className="p-6 sm:p-8">
-            <form onSubmit={handleVerify} className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-accent" /> Document Reference ID / ফাইল নম্বর *
-                </label>
-                <div className="relative">
-                  <FileCheck className="w-5 h-5 absolute left-3.5 top-3.5 text-muted-foreground" />
-                  <Input
-                    className="pl-11 h-12 text-base font-mono uppercase tracking-wide bg-background"
-                    placeholder="যেমন: HF-20261101-0001 বা REC-20260908"
-                    value={docId}
-                    onChange={(e) => setDocId(e.target.value)}
-                    required
-                  />
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  নথির উপরে বা সিল মোহরে মুদ্রিত রেফারেন্স নম্বরটি লিখুন।
-                </p>
-              </div>
+      <div className="mx-auto -mt-5 max-w-xl px-4">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-lg sm:p-6">
+          <form onSubmit={handleVerify} noValidate className="space-y-3">
+            <label
+              htmlFor="verify-ref"
+              className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-foreground"
+            >
+              <FileText className="h-3.5 w-3.5 text-[#B97E00] dark:text-[#F2A900]" />
+              Document Reference ID / ফাইল নম্বর
+              <span className="text-rose-500">*</span>
+            </label>
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="verify-ref"
+                className="h-12 bg-background pl-11 font-mono text-base uppercase tracking-wide"
+                placeholder="যেমন: HF-20261101-0001"
+                value={docId}
+                onChange={(e) => {
+                  setDocId(e.target.value);
+                  if (error) setError("");
+                }}
+                autoComplete="off"
+                autoCapitalize="characters"
+                aria-invalid={!!error}
+                aria-describedby={error ? "verify-ref-error" : "verify-ref-hint"}
+              />
+            </div>
+            {error ? (
+              <p
+                id="verify-ref-error"
+                role="alert"
+                className="flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" /> {error}
+              </p>
+            ) : (
+              <p id="verify-ref-hint" className="text-[11px] text-muted-foreground">
+                নথির উপরে বা সিলে ছাপা রেফারেন্স নম্বরটি হুবহু লিখুন।
+              </p>
+            )}
+            <Button
+              type="submit"
+              className="h-11 w-full gap-2 bg-[#F2A900] text-base font-black text-[#0B2A4A] shadow-sm hover:bg-[#d89600]"
+            >
+              যাচাই করুন (Verify) <ArrowRight className="h-4 w-4" />
+            </Button>
+          </form>
 
-              <Button type="submit" className="w-full h-12 font-black bg-accent hover:bg-accent/90 text-primary-foreground gap-2 text-base shadow-sm">
-                যাচাই করুন (Verify Now) <ArrowRight className="w-4 h-4" />
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-
-        {/* Security badges */}
-        <div className="grid grid-cols-3 gap-3 pt-2 text-xs text-muted-foreground">
-          <div className="p-3.5 bg-card rounded-2xl border border-border shadow-xs">
-            <Award className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mx-auto mb-1.5" />
-            <p className="font-bold text-foreground">Diploma Engineer (Civil)</p>
-            <p className="text-[10px] text-muted-foreground">Engineer Validation</p>
-          </div>
-          <div className="p-3.5 bg-card rounded-2xl border border-border shadow-xs">
-            <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400 mx-auto mb-1.5" />
-            <p className="font-bold text-foreground">Anti-Fraud</p>
-            <p className="text-[10px] text-muted-foreground">Tamper Proof Record</p>
-          </div>
-          <div className="p-3.5 bg-card rounded-2xl border border-border shadow-xs">
-            <Lock className="w-5 h-5 text-accent mx-auto mb-1.5" />
-            <p className="font-bold text-foreground">Record Verified</p>
-            <p className="text-[10px] text-muted-foreground">HF Document Record</p>
+          <div className="mt-5 border-t border-border pt-4">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              যে রেকর্ডগুলো খোঁজা হয়
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {RECORD_TYPES.map((t) => (
+                <li
+                  key={t}
+                  className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-semibold text-foreground"
+                >
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+              শুধু হুবহু রেফারেন্স আইডি মিললেই রেকর্ড দেখানো হয়। কোনো মিল না
+              পাওয়া গেলে নথিটিকে যাচাইকৃত বলা হয় না।
+            </p>
           </div>
         </div>
 
-        {/* Quick link to track plan */}
-        <p className="text-xs text-muted-foreground">
-          ফাইল স্ট্যাটাস বা কাজের অগ্রগতি দেখতে চান?{" "}
-          <Link href="/track-plan" className="text-accent font-bold hover:underline">
-            প্ল্যান ট্র্যাকার দেখুন →
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <Link
+            href="/track-plan"
+            className="flex items-center gap-2.5 rounded-2xl border border-border bg-card px-4 py-3 text-xs font-bold text-foreground shadow-xs transition-colors hover:border-[#F2A900]/60"
+          >
+            <Route className="h-4 w-4 shrink-0 text-[#B97E00] dark:text-[#F2A900]" />
+            ফাইল স্ট্যাটাস দেখুন — প্ল্যান ট্র্যাকার
           </Link>
-        </p>
+          <a
+            href="https://wa.me/8801778506500?text=Hello%20HF%20Engineering%2C%20I%20need%20help%20verifying%20a%20document%20reference%20ID."
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2.5 rounded-2xl border border-border bg-card px-4 py-3 text-xs font-bold text-foreground shadow-xs transition-colors hover:border-[#F2A900]/60"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0 text-[#12805c]" />
+            আইডি খুঁজে পাচ্ছেন না? WhatsApp করুন
+          </a>
+        </div>
       </div>
     </div>
   );

@@ -277,13 +277,21 @@ export default function Footer() {
           <p className="text-xs text-[#93a3ba] text-center sm:text-left">
             &copy; {currentYear} HF Design &amp; Engineering Solutions. All rights reserved.
           </p>
-          <div className="flex items-center gap-4 text-xs text-[#93a3ba]">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-[#93a3ba]">
             <Link href="/approval-guide" className="hover:text-amber-400 transition-colors">
               {isBn ? "অনুমোদন গাইড" : "Approval Guide"}
             </Link>
             <span>·</span>
             <Link href="/faq" className="hover:text-amber-400 transition-colors">
               FAQ
+            </Link>
+            <span>·</span>
+            <Link href="/privacy" className="hover:text-amber-400 transition-colors">
+              {isBn ? "গোপনীয়তা নীতি" : "Privacy Policy"}
+            </Link>
+            <span>·</span>
+            <Link href="/terms" className="hover:text-amber-400 transition-colors">
+              {isBn ? "সেবার শর্তাবলী" : "Terms of Service"}
             </Link>
             <span>·</span>
             <Link href="/contact" className="hover:text-amber-400 transition-colors">

@@ -1,42 +1,28 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   HelpCircle,
   Search,
   Phone,
   MessageCircle,
-  MapPin,
-  CheckCircle2,
   ArrowRight,
   FileText,
   Building2,
   Sparkles,
   Calculator,
-  ShieldCheck,
   Layers,
   HardHat,
   X,
-  BadgeCheck,
   ChevronDown,
   Clock,
+  PenLine,
 } from "lucide-react";
 import Link from "next/link";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/components/ui/accordion";
 import SEOHead from "@/components/shared/SEOHead";
-import { SITE_CONFIG, bengaliNumber } from "@/lib/constants";
-import { useSiteStats } from "@/lib/use-site-stats";
+import { SITE_CONFIG } from "@/lib/constants";
 
-// Comprehensive verified FAQs covering all aspects of HF Design & Engineering Solutions
+// Default FAQs. Admin-published FAQs from /api/faqs are merged in at runtime.
 const DEFAULT_FAQS = [
   // ─── 1. Plan Approval & Legal ───
   {
@@ -53,7 +39,7 @@ const DEFAULT_FAQS = [
       "• সিএস, আরএস ও বিএস খতিয়ান এবং মৌজা ম্যাপ (CS/RS/BS Porcha & Mouza Map)\n" +
       "• জমির মালিকের জাতীয় পরিচয়পত্র (NID) ও ছবি\n" +
       "• রেজিস্টার্ড ইঞ্জিনিয়ারিং ফার্মের স্বাক্ষরিত আর্কিটেকচারাল নকশা, স্ট্রাকচারাল ডিজাইন ও সয়েল টেস্ট রিপোর্ট।\n\n" +
-      "আমাদের টিম প্রয়োজনীয় সব ড্রয়িং ও টেকনিক্যাল ফাইল প্রস্তুত করে অনুমোদন প্রক্রিয়ায় সম্পূর্ণ সহযোগিতা প্রদান করে।",
+      "কোন কাগজ কোথায় লাগবে তা প্রকল্প ও কর্তৃপক্ষ অনুযায়ী আলাদা হতে পারে। প্রয়োজনীয় ড্রয়িং ও টেকনিক্যাল ফাইল প্রস্তুতিতে সহযোগিতা করা হয়; অনুমোদনের চূড়ান্ত সিদ্ধান্ত সংশ্লিষ্ট কর্তৃপক্ষের।",
     tags: ["কাগজপত্র", "দলিল", "নামজারি", "খাজনা", "অনুমোদন"],
   },
   {
@@ -63,8 +49,8 @@ const DEFAULT_FAQS = [
     question: "সাভারে ইউনিয়ন পরিষদ ও পৌরসভা প্ল্যান পাসে কতদিন সময় লাগে?",
     questionEn: "How long does Union Parishad and Paurashava plan approval take?",
     answer:
-      "জমির কাগজপত্র শতভাগ নির্ভুল থাকলে সাভার ও আশেপাশের ইউনিয়ন পরিষদের প্ল্যান অনুমোদন সাধারণত ১ থেকে ২ সপ্তাহের মধ্যে সম্পন্ন হয়।\n\n" +
-      "সাভার পৌরসভা কিংবা বিশেষ উন্নয়ন কর্তৃপক্ষের ক্ষেত্রে ড্রয়িং যাচাই, সাইট ইন্সপেকশন ও বোর্ড মিটিং সাপেক্ষে সাধারণত ৩ থেকে ৬ সপ্তাহ পর্যন্ত সময় লাগতে পারে। এইচএফ ইঞ্জিনিয়ারিং সব নথিপত্র যথাযথভাবে প্রস্তুত করে দ্রুততম সময়ে অনুমোদন নিশ্চিত করতে সহায়তা করে।",
+      "জমির কাগজপত্র ঠিক থাকলে ইউনিয়ন পরিষদের প্ল্যান অনুমোদনে সাধারণত কয়েক সপ্তাহ সময় লাগতে পারে।\n\n" +
+      "পৌরসভা বা উন্নয়ন কর্তৃপক্ষের ক্ষেত্রে ড্রয়িং যাচাই, সাইট ইন্সপেকশন ও সভার ওপর নির্ভর করে আরও বেশি সময় লাগতে পারে। প্রকৃত সময় কর্তৃপক্ষের প্রক্রিয়া ও কাগজপত্রের অবস্থার ওপর নির্ভর করে — নির্দিষ্ট সময়ের প্রতিশ্রুতি দেওয়া হয় না।",
     tags: ["সময়", "ইউনিয়ন পরিষদ", "পৌরসভা", "সাভার"],
   },
   {
@@ -79,7 +65,7 @@ const DEFAULT_FAQS = [
       "২. ব্যাংক লোন বা হাউজিং ফাইন্যান্স পাওয়ার অযোগ্যতা\n" +
       "৩. পৌরসভা বা স্থানীয় প্রশাসন কর্তৃক কাজ বন্ধের নোটিশ, জরিমানা কিংবা উচ্ছেদের ঝুঁকি\n" +
       "৪. পাশের জমির সীমানা নিয়ে প্রতিবেশীর সাথে দীর্ঘস্থায়ী মামলা-মোকদ্দমা।\n\n" +
-      "তাই নির্মাণ শুরুর পূর্বেই যথাযথ অনুমোদন নেওয়া আপনার আজীবনের বিনিয়োগকে শতভাগ নিরাপদ রাখে।",
+      "তাই নির্মাণ শুরুর আগেই যথাযথ অনুমোদন নেওয়া আইনি ঝুঁকি কমাতে সাহায্য করে।",
     tags: ["ঝুঁকি", "বিদ্যুৎ সংযোগ", "ব্যাংক লোন", "জরিমানা"],
   },
   {
@@ -90,7 +76,7 @@ const DEFAULT_FAQS = [
     questionEn: "What are the setback and open space rules according to building code?",
     answer:
       "বাংলাদেশ ন্যাশনাল বিল্ডিং কোড (BNBC) ও স্থানীয় বিল্ডিং বাই-ল অনুযায়ী রাস্তার প্রশস্ততা ও ভবনের উচ্চতা ভেদে সামনে, পেছনে ও দুই পাশে নির্দিষ্ট পরিমাণ জায়গা খালি রাখতে হয়।\n\n" +
-      "সাধারণত আবাসিক প্লটে রাস্তার দিক থেকে ন্যূনতম ৫ ফুট এবং পাশ ও পেছনে ন্যূনতম ৩ থেকে ৫ ফুট বা তদূর্ধ্ব ছাড়তে হয়। সঠিক সেটব্যাক রাখলে ভবনে পর্যাপ্ত আলো-বাতাস প্রবেশ করে, অগ্নি-নিরাপত্তা বজায় থাকে এবং আইনি ঝামেলামুক্ত থাকা যায়।",
+      "প্রয়োজনীয় ছাড় এলাকা, রাস্তা ও ভবনের ধরন অনুযায়ী বদলায়। আপনার প্লটের ক্ষেত্রে কোন নিয়ম প্রযোজ্য তা কাগজপত্র ও অবস্থান দেখে যাচাই করে জানানো যাবে। সঠিক সেটব্যাক আলো-বাতাস ও নিরাপত্তার জন্যও জরুরি।",
     tags: ["সেটব্যাক", "BNBC", "জমি ছাড়া", "আলো বাতাস"],
   },
 
@@ -103,7 +89,7 @@ const DEFAULT_FAQS = [
     questionEn: "What is the difference between Architectural and Structural design?",
     answer:
       "আর্কিটেকচারাল প্ল্যান হলো ভবনের বাহ্যিক রূপ, রুমের বিন্যাস, দরজা-জানালার মাপ, আলো-বাতাস চলাচল ও নান্দনিক 3D ভিউ।\n\n" +
-      "অন্যদিকে স্ট্রাকচারাল ডিজাইন হলো ভবনের 'হাড়গোড় ও শক্তি'। এতে ভবনের লোড ক্যালকুলেশন করে কোন কলামে কত সুতা রড লাগবে, বিমের গভীরতা কত হবে, ফাউন্ডেশন কত শক্তিশালী হবে তা সফটওয়্যার এনালাইসিসের (ETABS, SAFE) মাধ্যমে নির্ধারণ করা হয় যাতে ভবন ভূমিকম্প ও ঝড় সহনশীল হয়।",
+      "অন্যদিকে স্ট্রাকচারাল ডিজাইন হলো ভবনের 'হাড়গোড় ও শক্তি'। এতে ভবনের লোড ক্যালকুলেশন করে কোন কলামে কত সুতা রড লাগবে, বিমের গভীরতা কত হবে, ফাউন্ডেশন কত শক্তিশালী হবে তা সফটওয়্যার এনালাইসিসের (ETABS, SAFE) মাধ্যমে নির্ধারণ করা হয় যাতে ভবন নির্ধারিত লোড ও ঝুঁকি বিবেচনায় নিরাপদভাবে ডিজাইন করা যায়।",
     tags: ["আর্কিটেকচার", "স্ট্রাকচারাল", "রড", "কলাম", "লোডিং"],
   },
   {
@@ -113,8 +99,8 @@ const DEFAULT_FAQS = [
     question: "3D ডিজাইন কেন জরুরি? কাজ শুরুর আগেই কি বাড়ি দেখতে পারব?",
     questionEn: "Why is 3D visualization essential before construction?",
     answer:
-      "হ্যাঁ, কাজ শুরুর আগেই আপনার বাড়ি বাস্তবিকভাবে কেমন দেখাবে তা আমরা হাই-ডেফিনিশন 3D এক্সটেরিয়র ও ইন্টেরিয়র রেন্ডারের মাধ্যমে উপস্থাপন করি।\n\n" +
-      "3D ভিউ দেখে আপনি রঙের কম্বিনেশন, ব্যালকনি ডিজাইন, গ্লাস ও টাইলসের বিন্যাস আগেই পছন্দ করতে পারেন। নির্মাণ চলাকালীন ভাঙচুর বা পরিবর্তন করার প্রয়োজন পড়ে না, যা লাখ লাখ টাকার অপচয় বাঁচিয়ে দেয়।",
+      "কাজের পরিধিতে থাকলে কাজ শুরুর আগেই 3D এক্সটেরিয়র/ইন্টেরিয়র ভিউ দেখে নেওয়া যায়।\n\n" +
+      "3D ভিউ দেখে আপনি রঙের কম্বিনেশন, ব্যালকনি ডিজাইন, গ্লাস ও টাইলসের বিন্যাস আগেই পছন্দ করতে পারেন। আগে থেকে সিদ্ধান্ত নেওয়া থাকলে নির্মাণ চলাকালীন পরিবর্তন ও অপচয় কমতে পারে।",
     tags: ["3D ডিজাইন", "এলিভেশন", "রেন্ডার", "ইন্টেরিয়র"],
   },
   {
@@ -124,8 +110,8 @@ const DEFAULT_FAQS = [
     question: "আপনারা কি বিএনবিসি (BNBC 2020) কোড অনুসরণ করে ডিজাইন করেন?",
     questionEn: "Do you design strictly adhering to the BNBC 2020 code?",
     answer:
-      "শতভাগ। আমাদের প্রতিটি স্ট্রাকচারাল ডিজাইন বাংলাদেশ ন্যাশনাল বিল্ডিং কোড (BNBC 2020) এবং আমেরিকান কংক্রিট ইনস্টিটিউট (ACI) স্ট্যান্ডার্ড অনুসরণ করে তৈরি করা হয়।\n\n" +
-      "সাভার ও ঢাকা অঞ্চলের সিসমিক জোন (Earthquake Zone), উইন্ড স্পিড (Wind Load), ডেড লোড ও লাইভ লোডের বৈজ্ঞানিক হিসাব-নিকাশ করেই আমরা নিরাপদ স্ট্রাকচারাল স্পেসিফিকেশন প্রণয়ন করি।",
+      "স্ট্রাকচারাল ডিজাইনে বাংলাদেশ ন্যাশনাল বিল্ডিং কোড (BNBC) ও প্রযোজ্য স্ট্যান্ডার্ড বিবেচনা করা হয়।\n\n" +
+      "এলাকার সিসমিক জোন, উইন্ড লোড, ডেড লোড ও লাইভ লোড বিবেচনা করে স্ট্রাকচারাল স্পেসিফিকেশন ঠিক করা হয়।",
     tags: ["BNBC", "ভূমিকম্প", "কোড", "নিরাপত্তা"],
   },
 
@@ -137,8 +123,8 @@ const DEFAULT_FAQS = [
     question: "সয়েল টেস্ট (মাটি পরীক্ষা) করা কি সত্যিই বাধ্যতামূলক?",
     questionEn: "Is soil testing mandatory before constructing a building?",
     answer:
-      "অবশ্যই। মাটির ভারবহন ক্ষমতা (Bearing Capacity) না জেনে ফাউন্ডেশন বানালে ভবন দেবে যাওয়া, হেলে পড়া বা ক্র্যাক ধরার মারাত্মক ঝুঁকি থাকে।\n\n" +
-      "সয়েল টেস্ট রিপোর্টের ভিত্তিতেই স্ট্রাকচারাল ইঞ্জিনিয়ার সিদ্ধান্ত নেন অগভীর ফাউন্ডেশন (Isolated/Mat Footing) হবে নাকি গভীর পাইল (Cast-in-situ Pile) প্রয়োজন। সঠিক সয়েল টেস্ট অতিরিক্ত রড-সিমেন্টের অপচয় রোধ করে লাখ লাখ টাকা সাশ্রয় করে।",
+      "খুবই জরুরি। মাটির ভারবহন ক্ষমতা (Bearing Capacity) না জেনে ফাউন্ডেশন বানালে ভবন দেবে যাওয়া, হেলে পড়া বা ক্র্যাক ধরার মারাত্মক ঝুঁকি থাকে।\n\n" +
+      "সয়েল টেস্ট রিপোর্টের ভিত্তিতেই স্ট্রাকচারাল ইঞ্জিনিয়ার সিদ্ধান্ত নেন অগভীর ফাউন্ডেশন (Isolated/Mat Footing) হবে নাকি গভীর পাইল (Cast-in-situ Pile) প্রয়োজন। সঠিক সয়েল টেস্ট অপ্রয়োজনীয় খরচ এড়াতেও সাহায্য করতে পারে।",
     tags: ["সয়েল টেস্ট", "মাটি পরীক্ষা", "ফাউন্ডেশন", "পাইল"],
   },
   {
@@ -148,8 +134,8 @@ const DEFAULT_FAQS = [
     question: "কত কাঠা জমিতে কয়টি বোরহোল (Borehole) টেস্ট করতে হয়?",
     questionEn: "How many boreholes are required for a building plot?",
     answer:
-      "সাধারণত ৩ থেকে ৫ কাঠা আয়তনের আবাসিক প্লটে ন্যূনতম ৩টি বোরহোল করা বাধ্যতামূলক, যাতে প্লটের সব প্রান্তের মাটির চরিত্র সঠিকভাবে জানা যায়। প্লটের আয়তন বড় হলে প্রতি অতিরিক্ত ২-৩ কাঠায় আরও বোরহোল যোগ করতে হয়।\n\n" +
-      "ভবনের সম্ভাব্য তলার সংখ্যার ওপর নির্ভর করে বোরহোলের গভীরতা ৫০ ফুট থেকে ১০০ ফুট বা তার বেশি নির্ধারিত হয়।",
+      "বোরহোলের সংখ্যা প্লটের আকার, ভবনের ধরন ও মাটির অবস্থা অনুযায়ী ঠিক করা হয় — ছোট আবাসিক প্লটে সাধারণত একাধিক বোরহোল করা হয় যাতে বিভিন্ন প্রান্তের মাটির চরিত্র জানা যায়।\n\n" +
+      "বোরহোলের গভীরতাও সম্ভাব্য তলা ও মাটির স্তর অনুযায়ী নির্ধারিত হয়।",
     tags: ["বোরহোল", "গভীরতা", "কাঠা", "এসপিটি"],
   },
   {
@@ -172,8 +158,8 @@ const DEFAULT_FAQS = [
     question: "BOQ বা কস্ট এস্টিমেশন কেন জরুরি? ঠিকাদাররা কি বেশি বিল করতে পারে?",
     questionEn: "Why is BOQ estimation critical and how does it prevent contractor over-billing?",
     answer:
-      "BOQ (Bill of Quantities) হলো পুরো ভবনে মোট কত ব্যাগ সিমেন্ট, কত টন রড, কত সিএফটি বালু ও খোয়া লাগবে তার পাই-টু-পাই নির্ভুল হিসাব।\n\n" +
-      "অভিজ্ঞ ইঞ্জিনিয়ারের তৈরি প্রফেশনাল BOQ থাকলে ঠিকাদার কাল্পনিক বা অতিরিক্ত উপাদান দাবি করতে পারে না। কাজের প্রতিটি ধাপের রানিং বিল সঠিকভাবে নিয়ন্ত্রণ করা যায় এবং মোট নির্মাণ ব্যয়ের প্রায় ১৫-২০% অপচয় রোধ হয়।",
+      "BOQ (Bill of Quantities) হলো পুরো ভবনে মোট কত ব্যাগ সিমেন্ট, কত টন রড, কত সিএফটি বালু ও খোয়া লাগবে তার পাই-টু-পাই হিসাব।\n\n" +
+      "BOQ থাকলে ঠিকাদারের দাবি যাচাই করা সহজ হয় এবং ধাপে ধাপে রানিং বিল নিয়ন্ত্রণে রাখা যায়।",
     tags: ["BOQ", "এস্টিমেশন", "ঠিকাদার", "খরচ সাশ্রয়"],
   },
   {
@@ -183,8 +169,8 @@ const DEFAULT_FAQS = [
     question: "সাভার ও ঢাকায় বর্তমানে প্রতি স্কয়ার ফুট ভবন নির্মাণে কত খরচ হয়?",
     questionEn: "What is the approximate building construction cost per sq ft in Savar/Dhaka?",
     answer:
-      "মালামালের বর্তমান বাজারদর অনুযায়ী স্ট্যান্ডার্ড কোয়ালিটির আরসিসি ফ্রেম ভবনে ফিনিশিংসহ প্রতি বর্গফুটে আনুমানিক ১,৯০০ থেকে ২,৩০০ টাকা খরচ হয়। প্রিমিয়াম ফিনিশিং বা লিফটসহ বহুতল ভবনে ২,৬০০ থেকে ৩,২০০+ টাকা হতে পারে।\n\n" +
-      "আমাদের ওয়েবসাইটের 'Cost Estimator' টুলটি ব্যবহার করে অথবা জমির মাপ WhatsApp-এ পাঠিয়ে প্রাথমিক খরচের ধারণা নিতে পারেন।",
+      "খরচ মালামালের বাজারদর, ফিনিশিংয়ের মান, তলা ও এলাকা অনুযায়ী বদলায় — তাই নির্দিষ্ট দর আগাম বলা ঠিক নয়।\n\n" +
+      "ওয়েবসাইটের 'Cost Estimator' টুলে প্রাথমিক ধারণা নিতে পারেন, অথবা জমির মাপ WhatsApp-এ পাঠালে প্রকল্প অনুযায়ী আলোচনা করা যাবে।",
     tags: ["স্কয়ার ফুট", "খরচ", "বাজেট", "সাভার"],
   },
   {
@@ -195,7 +181,7 @@ const DEFAULT_FAQS = [
     questionEn: "How are your architectural and structural design fees calculated?",
     answer:
       "সব সার্ভিস ফি চুক্তিভিত্তিক (contractual)। ভবনের মোট আয়তন, তলার সংখ্যা এবং প্রয়োজনীয় সেবার পরিধি ঠিক হওয়ার পর ফি নির্ধারণ করা হয়।\n\n" +
-      "কাজ শুরুর আগে লিখিত অ্যাগ্রিমেন্টে ফিক্সড কোটেশন দেওয়া হয়। কোনো গোপন চার্জ নেই।",
+      "কাজ শুরুর আগে লিখিত কোটেশনে ফি জানিয়ে দেওয়া হয়।",
     tags: ["ফি", "রেট", "কোটেশন", "খরচ"],
   },
 
@@ -207,7 +193,7 @@ const DEFAULT_FAQS = [
     question: "সাইট সুপারভিশনে ইঞ্জিনিয়ার কোন কোন বিষয় গভীরভাবে পরীক্ষা করেন?",
     questionEn: "What specific items do civil engineers inspect during on-site supervision?",
     answer:
-      "আমাদের সাইট ভিজিটে অভিজ্ঞ সিভিল ইঞ্জিনিয়ার নিম্নলিখিত বিষয়গুলো পুঙ্খানুপুঙ্খভাবে চেক করেন:\n\n" +
+      "সাইট ভিজিটে সাধারণত নিম্নলিখিত বিষয়গুলো চেক করা হয়:\n\n" +
       "• রডের সাইজ, গ্রেড, স্পেসিং ও ল্যাপিং লেন্থ (Lapping Length & Clear Cover)\n" +
       "• কলাম ও বিমের সংযোগস্থলে টাই রডের সঠিক বিন্যাস\n" +
       "• সেন্টারিং ও সাটারিংয়ের লেভেল ও স্ট্যাবিলিটি\n" +
@@ -223,7 +209,7 @@ const DEFAULT_FAQS = [
     questionEn: "Why is civil engineer supervision critical during roof casting and foundation pouring?",
     answer:
       "ঢালাইয়ের সময় করা একটি মাত্র ছোট ভুল (যেমন রড বাঁকা হওয়া, ক্লিয়ার কভার না থাকা বা অতিরিক্ত পানি মেশানো) সারা জীবনের জন্য ভবনে ফাটল বা ড্যাম তৈরির কারণ হয়। ঢালাই একবার হয়ে গেলে ভেতরের ত্রুটি চোখে দেখা যায় না।\n\n" +
-      "অভিজ্ঞ ইঞ্জিনিয়ারের উপস্থিতিতে ঢালাই হলে ডিজাইনের শতভাগ বাস্তবায়ন নিশ্চিত হয় এবং ভবনের স্থায়িত্ব ৫০-১০০ বছর অক্ষুণ্ণ থাকে।",
+      "তদারকিতে ঢালাই হলে ডিজাইন অনুযায়ী কাজ হচ্ছে কিনা যাচাই করা যায় এবং ভুল ধরা পড়লে তখনই সংশোধন করা সম্ভব হয়।",
     tags: ["ছাদ ঢালাই", "ফাউন্ডেশন", "মান নিয়ন্ত্রণ", "ইঞ্জিনিয়ার"],
   },
 
@@ -245,7 +231,7 @@ const DEFAULT_FAQS = [
     question: "একটি পূর্ণাঙ্গ ড্রয়িং প্যাকেজ হাতে পেতে কতদিন সময় লাগে?",
     questionEn: "How long does a complete design package delivery take?",
     answer:
-      "ক্লায়েন্টের সাথে প্রাথমিক আর্কিটেকচারাল ফ্লোর প্ল্যান চূড়ান্ত হওয়ার পর সাধারণত ৭ থেকে ১৪ কর্মদিবসের মধ্যে সম্পূর্ণ ওয়ার্কিং ড্রয়িং (আর্কিটেকচারাল, স্ট্রাকচারাল, ইলেকট্রিক্যাল, প্লাম্বিং ও 3D এক্সটেরিয়র) হস্তান্তর করা হয়। জরুরি প্রয়োজনে দ্রুততম ডেলিভারির বিশেষ সুবিধাও রয়েছে।",
+      "সময় নির্ভর করে প্রকল্পের আকার, প্রয়োজনীয় ড্রয়িংয়ের সংখ্যা ও সংশোধনের ওপর। কাজ শুরুর আগে আনুমানিক সময়সূচি আলোচনা করে জানিয়ে দেওয়া হয়।",
     tags: ["ডেলিভারি", "সময়", "ড্রয়িং প্যাকেজ"],
   },
   {
@@ -255,7 +241,7 @@ const DEFAULT_FAQS = [
     question: "পেমেন্ট কীভাবে পরিশোধ করতে হয়? কিস্তির সুবিধা আছে কি?",
     questionEn: "What are your payment terms and milestone installments?",
     answer:
-      "সব ফি চুক্তিভিত্তিক এবং কাজের পরিধি ঠিক হওয়ার পর ফিক্সড কোটেশনে জানানো হয় — কোনো গোপন চার্জ নেই।\n\n" +
+      "সব ফি চুক্তিভিত্তিক এবং কাজের পরিধি ঠিক হওয়ার পর লিখিত কোটেশনে জানানো হয়।\n\n" +
       "কাজ শুরুর আগে অ্যাডভান্স পরিশোধ করতে হয়। বাকি টাকা লিখিত অ্যাগ্রিমেন্টে ঠিক করা ধাপ (milestone) অনুযায়ী চূড়ান্ত ডেলিভারি পর্যন্ত পরিশোধ করা হয়। পেমেন্ট বিকাশ ও নগদে নেওয়া হয়।",
     tags: ["পেমেন্ট", "কিস্তি", "বুকিং", "স্বচ্ছতা"],
   },
@@ -285,52 +271,69 @@ export default function FaqPage() {
   const [faqs, setFaqs] = useState(DEFAULT_FAQS);
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [search, setSearch] = useState("");
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const liveStats = useSiteStats();
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set([DEFAULT_FAQS[0].id]));
+  const [openAll, setOpenAll] = useState(false);
 
-  // Fetch dynamic FAQs from DB and merge seamlessly
+  // Fetch admin-published FAQs from DB and merge ahead of the defaults.
   useEffect(() => {
     fetch("/api/faqs")
       .then((res) => res.json())
       .then((json) => {
-        if (json && json.faqs && Array.isArray(json.faqs) && json.faqs.length > 0) {
+        if (json && Array.isArray(json.faqs) && json.faqs.length > 0) {
           const dynamicItems: typeof DEFAULT_FAQS = [];
-          json.faqs.forEach((group: { category: string; items: Array<{ _id: string; question: string; answer: string; category?: string }> }) => {
-            if (group.items && Array.isArray(group.items)) {
-              group.items.forEach((item) => {
-                dynamicItems.push({
-                  id: item._id,
-                  category: group.category || "General",
-                  categoryBn: group.category || "সাধারণ",
-                  question: item.question,
-                  questionEn: item.question,
-                  answer: item.answer,
-                  tags: [group.category || "General"],
+          json.faqs.forEach(
+            (group: {
+              category: string;
+              items: Array<{ _id: string; question: string; answer: string; category?: string }>;
+            }) => {
+              if (Array.isArray(group.items)) {
+                group.items.forEach((item) => {
+                  dynamicItems.push({
+                    id: item._id,
+                    category: group.category || "General",
+                    categoryBn: group.category || "সাধারণ",
+                    question: item.question,
+                    questionEn: item.question,
+                    answer: item.answer,
+                    tags: [group.category || "General"],
+                  });
                 });
-              });
+              }
             }
-          });
+          );
           if (dynamicItems.length > 0) {
-            // Put custom admin items at top, followed by default verified items
-            setFaqs([...dynamicItems, ...DEFAULT_FAQS]);
+            const seen = new Set(dynamicItems.map((f) => f.question.trim().toLowerCase()));
+            setFaqs([
+              ...dynamicItems,
+              ...DEFAULT_FAQS.filter((f) => !seen.has(f.question.trim().toLowerCase())),
+            ]);
           }
         }
       })
       .catch(() => {
-        // Fallback gracefully to default FAQs
+        // Fall back to the default FAQs.
       });
   }, []);
 
+  // Known categories plus any extra category coming from the DB, so
+  // admin-published questions stay reachable through the filter.
+  const categories = useMemo(() => {
+    const known = new Set(CATEGORIES.map((c) => c.id.toLowerCase()));
+    const extra: typeof CATEGORIES = [];
+    faqs.forEach((f) => {
+      if (!known.has(f.category.toLowerCase())) {
+        known.add(f.category.toLowerCase());
+        extra.push({ id: f.category, labelEn: f.category, labelBn: f.categoryBn || f.category, icon: HelpCircle });
+      }
+    });
+    return [...CATEGORIES, ...extra];
+  }, [faqs]);
 
-  // Filter items by category and search keyword
   const filteredFaqs = useMemo(() => {
     return faqs.filter((item) => {
       const matchCategory =
-        activeCategory === "all" ||
-        item.category.toLowerCase() === activeCategory.toLowerCase();
-
+        activeCategory === "all" || item.category.toLowerCase() === activeCategory.toLowerCase();
       if (!search.trim()) return matchCategory;
-
       const q = search.toLowerCase();
       const matchSearch =
         item.question.toLowerCase().includes(q) ||
@@ -339,32 +342,44 @@ export default function FaqPage() {
         item.category.toLowerCase().includes(q) ||
         (item.categoryBn && item.categoryBn.toLowerCase().includes(q)) ||
         (item.tags && item.tags.some((tag) => tag.toLowerCase().includes(q)));
-
       return matchCategory && matchSearch;
     });
   }, [faqs, activeCategory, search]);
 
-  // Count by category
-  const getCategoryCount = (catId: string) => {
-    if (catId === "all") return faqs.length;
-    return faqs.filter(
-      (f) => f.category.toLowerCase() === catId.toLowerCase()
-    ).length;
+  const getCategoryCount = (catId: string) =>
+    catId === "all"
+      ? faqs.length
+      : faqs.filter((f) => f.category.toLowerCase() === catId.toLowerCase()).length;
+
+  const toggleItem = (id: string) => {
+    if (openAll) {
+      setOpenAll(false);
+      setOpenIds(new Set());
+      return;
+    }
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
-  const createWhatsAppInquiryUrl = (question: string) => {
-    const text = `আসসালামু আলাইকুম HF Engineering, আমি FAQ থেকে জানতে চাইছি: "${question}" — এ বিষয়ে বিস্তারিত পরামর্শ প্রয়োজন।`;
-    return `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
-  };
+  const waUrl = (text: string) =>
+    `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
+  const telHref = `tel:+88${SITE_CONFIG.phone.replace(/\D/g, "")}`;
+  const activeLabel =
+    activeCategory === "all"
+      ? "সব প্রশ্ন"
+      : categories.find((c) => c.id.toLowerCase() === activeCategory.toLowerCase())?.labelBn ??
+        activeCategory;
 
   return (
-    <div className="w-full min-h-screen bg-background selection:bg-accent/20 selection:text-accent">
+    <div className="min-h-screen bg-[#eef2f8]">
       <SEOHead
-        title="FAQ - Frequently Asked Questions"
-        description="ভবন নির্মাণের প্ল্যান অনুমোদন, স্ট্রাকচারাল ডিজাইন, সয়েল টেস্ট, BOQ ও সাইট তদারকি সংক্রান্ত প্রয়োজনীয় প্রশ্নোত্তর। HF Design & Engineering Solutions, Savar."
+        title="FAQ - সাধারণ জিজ্ঞাসা"
+        description="ভবন নির্মাণের প্ল্যান অনুমোদন, ডিজাইন, সয়েল টেস্ট, BOQ ও সাইট তদারকি সংক্রান্ত প্রয়োজনীয় প্রশ্নোত্তর। HF Design & Engineering Solutions।"
       />
-
-      {/* Structured JSON-LD Schema for Google Rich Snippets */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -374,435 +389,320 @@ export default function FaqPage() {
             mainEntity: DEFAULT_FAQS.slice(0, 10).map((f) => ({
               "@type": "Question",
               name: f.question,
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: f.answer.replace(/\n+/g, " "),
-              },
+              acceptedAnswer: { "@type": "Answer", text: f.answer.replace(/\n+/g, " ") },
             })),
           }),
         }}
       />
 
-      {/* ─── HERO SECTION ─── */}
-      <section className="relative bg-primary pt-32 pb-20 overflow-hidden text-primary-foreground border-b border-primary/20">
-        {/* Subtle Engineering Grid */}
+      {/* Hero + search */}
+      <section className="relative overflow-hidden bg-primary text-primary-foreground">
         <div
-          className="absolute inset-0 opacity-15 pointer-events-none"
+          className="pointer-events-none absolute inset-0 opacity-10"
           style={{
             backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
+              "linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px)",
+            backgroundSize: "36px 36px",
           }}
         />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/25 blur-3xl" />
+        <div className="relative mx-auto max-w-3xl px-4 py-10 text-center sm:px-6 sm:py-12">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/50 bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
+            <HelpCircle className="h-3.5 w-3.5" /> সাধারণ জিজ্ঞাসা · FAQ
+          </span>
+          <h1 className="mt-4 font-heading text-3xl font-extrabold leading-tight sm:text-4xl">
+            আপনার প্রশ্নের <span className="text-accent">স্পষ্ট</span> উত্তর
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-primary-foreground/85 sm:text-base">
+            অনুমোদন, ডিজাইন, সয়েল টেস্ট, খরচ ও কাজের প্রক্রিয়া নিয়ে সবচেয়ে বেশি জিজ্ঞাসা করা
+            প্রশ্নগুলোর উত্তর এক জায়গায়।
+          </p>
 
-        {/* Ambient Gradient Glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-accent/20 blur-[130px] rounded-full pointer-events-none" />
-
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Top Pill Badge */}
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/40 text-accent text-sm font-semibold mb-6 shadow-sm"
-          >
-            <HelpCircle className="w-4 h-4 text-accent" />
-            HF Knowledge Base & Help Center
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-4xl sm:text-5xl md:text-6xl font-extrabold font-heading tracking-tight mb-5"
-          >
-            Frequently Asked <span className="text-accent">Questions</span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="text-lg md:text-xl text-primary-foreground/85 max-w-3xl mx-auto font-normal leading-relaxed mb-10"
-          >
-            পরিকল্পিত ও নিরাপদ ভবন নির্মাণের প্রয়োজনীয় সব প্রশ্নের সুস্পষ্ট উত্তর। প্ল্যান অনুমোদন,
-            স্ট্রাকচারাল ডিজাইন, সয়েল টেস্ট ও নির্মাণ ব্যয়ের পেশাদার সমাধান।
-          </motion.p>
-
-          {/* Interactive Search Bar in Hero */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="max-w-2xl mx-auto"
-          >
-            <div className="relative group">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground group-focus-within:text-accent transition-colors" />
-              <Input
-                type="text"
-                placeholder="প্রশ্ন বা বিষয় লিখে খুঁজুন... (e.g. প্ল্যান অনুমোদন, সয়েল টেস্ট, খরচ)"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-12 pr-10 h-14 bg-background text-foreground text-base rounded-2xl shadow-xl border-2 border-white/20 focus:border-accent focus:ring-4 focus:ring-accent/20 transition-all placeholder:text-muted-foreground"
-              />
-              {search && (
-                <button
-                  onClick={() => setSearch("")}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-full hover:bg-muted transition-colors"
-                  aria-label="Clear search"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-
-            {/* Quick Keyword Chips */}
-            <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
-              <span className="text-xs text-primary-foreground/60 font-medium">জনপ্রিয় বিষয়:</span>
-              {QUICK_CHIPS.map((chip) => (
-                <button
-                  key={chip.label}
-                  onClick={() => setSearch(chip.query)}
-                  className={`text-xs px-3 py-1 rounded-full transition-all border ${
-                    search === chip.query
-                      ? "bg-accent text-primary font-semibold border-accent"
-                      : "bg-white/10 hover:bg-white/20 text-primary-foreground/90 border-white/15"
-                  }`}
-                >
-                  {chip.label}
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ─── CREDENTIALS & STATS BAR ─── */}
-      <section className="bg-card border-b border-border shadow-xs">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-border">
-            <div className="pt-2 md:pt-0">
-              <p className="text-2xl sm:text-3xl font-extrabold font-heading text-primary">১০+ বছর</p>
-              <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">সাভার ও ঢাকায় অভিজ্ঞতা</p>
-            </div>
-            <div className="pt-2 md:pt-0">
-              <p className="text-2xl sm:text-3xl font-extrabold font-heading text-accent">{liveStats ? bengaliNumber(liveStats.projects) : "—"} প্রজেক্ট</p>
-              <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">প্রজেক্ট রেকর্ড অনুযায়ী</p>
-            </div>
-            <div className="pt-2 md:pt-0">
-              <p className="text-xl sm:text-2xl font-extrabold font-heading text-primary">Diploma Engineer (Civil)</p>
-              <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">সিভিল ইঞ্জিনিয়ারিং অভিজ্ঞতা</p>
-            </div>
-            <div className="pt-2 md:pt-0">
-              <p className="text-2xl sm:text-3xl font-extrabold font-heading text-emerald-600">ফ্রি কনসালটেশন</p>
-              <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-0.5">ফোন / WhatsApp-এ আলোচনা</p>
-            </div>
+          <div className="relative mx-auto mt-6 max-w-xl">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="প্রশ্ন বা বিষয় লিখে খুঁজুন... (যেমন: সয়েল টেস্ট, খরচ)"
+              aria-label="FAQ খুঁজুন"
+              className="h-12 w-full rounded-2xl border-2 border-white/20 bg-white pl-12 pr-11 text-[15px] text-foreground shadow-lg outline-none placeholder:text-muted-foreground focus:border-accent"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="অনুসন্ধান মুছুন"
+                className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-muted text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
-        </div>
-      </section>
 
-      {/* ─── MAIN CONTENT AREA ─── */}
-      <section className="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Category Tabs */}
-        <div className="mb-10">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold font-heading text-foreground flex items-center gap-2">
-              <BadgeCheck className="w-5 h-5 text-accent" />
-              ক্যাটাগরি অনুযায়ী প্রশ্নসমূহ
-            </h2>
-            <span className="text-sm text-muted-foreground">
-              মোট <strong className="text-foreground">{filteredFaqs.length}</strong> টি উত্তর প্রদর্শিত
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <span className="text-xs font-semibold text-primary-foreground/70">জনপ্রিয়:</span>
+            {QUICK_CHIPS.map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={() => setSearch(chip.query)}
+                className={`min-h-9 rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${
+                  search === chip.query
+                    ? "border-accent bg-accent text-accent-foreground"
+                    : "border-white/25 bg-white/10 text-primary-foreground hover:bg-white/20"
+                }`}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+
+          <p className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-1 text-[13px] font-semibold text-primary-foreground/85">
+            <span>
+              <strong className="text-accent">{faqs.length}</strong>টি প্রশ্ন
             </span>
-          </div>
+            <span>
+              <strong className="text-accent">{categories.length - 1}</strong>টি বিভাগ
+            </span>
+            <span>
+              প্রথম পরামর্শ <strong className="text-accent">ফ্রি</strong>
+            </span>
+          </p>
+        </div>
+      </section>
 
-          <div className="flex flex-wrap gap-2.5">
-            {CATEGORIES.map((cat) => {
-              const Icon = cat.icon;
-              const isActive = activeCategory.toLowerCase() === cat.id.toLowerCase();
-              const count = getCategoryCount(cat.id);
-
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => {
-                    setActiveCategory(cat.id);
-                  }}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
-                    isActive
-                      ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20 scale-[1.02]"
-                      : "bg-card text-foreground hover:bg-muted/80 border-border"
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 ${isActive ? "text-accent" : "text-muted-foreground"}`} />
-                  <span>{cat.labelBn}</span>
-                  <span
-                    className={`ml-1 px-2 py-0.5 rounded-full text-xs font-bold ${
-                      isActive ? "bg-accent text-primary" : "bg-muted text-muted-foreground"
+      {/* Category rail / chips + accordion */}
+      <div className="mx-auto grid max-w-6xl items-start gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[250px_1fr] lg:py-8">
+        <aside className="space-y-4 lg:sticky lg:top-24">
+          <nav aria-label="FAQ বিভাগ" className="lg:rounded-2xl lg:border lg:border-border lg:bg-card lg:p-3 lg:shadow-sm">
+            <h2 className="mb-2 hidden px-2 text-xs font-bold uppercase tracking-wide text-muted-foreground lg:block">
+              বিভাগ অনুযায়ী দেখুন
+            </h2>
+            <div className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+              {categories.map((cat) => {
+                const Icon = cat.icon;
+                const isActive = activeCategory.toLowerCase() === cat.id.toLowerCase();
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setActiveCategory(cat.id)}
+                    aria-pressed={isActive}
+                    className={`flex min-h-10 items-center gap-2.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors lg:w-full lg:rounded-xl lg:border-0 lg:px-3 lg:py-2.5 lg:text-left lg:text-sm ${
+                      isActive
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-foreground/80 hover:bg-muted/60"
                     }`}
                   >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+                    <span
+                      className={`hidden h-7 w-7 shrink-0 place-items-center rounded-lg lg:grid ${
+                        isActive ? "bg-accent/25 text-accent" : "bg-muted text-primary"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{cat.labelBn}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        isActive ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {getCategoryCount(cat.id)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
 
-        {/* Search Active Notification */}
-        {search && (
-          <div className="mb-6 p-4 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-between">
-            <p className="text-sm text-foreground">
-              অনুসন্ধান ফিল্টার: <strong>&ldquo;{search}&rdquo;</strong> সম্পর্কিত{" "}
-              <strong>{filteredFaqs.length}</strong> টি ফলাফল পাওয়া গেছে।
+          <div className="hidden rounded-2xl bg-primary p-5 text-primary-foreground shadow-sm lg:block">
+            <h3 className="font-heading text-base font-bold">উত্তর খুঁজে পাচ্ছেন না?</h3>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-primary-foreground/85">
+              আপনার জমি ও পরিকল্পনা নিয়ে সরাসরি আলোচনা করুন। প্রথম পরামর্শ ফ্রি, কোনো
+              বাধ্যবাধকতা নেই।
             </p>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSearch("")}
-              className="text-xs h-8 text-muted-foreground hover:text-foreground"
-            >
-              ফিল্টার মুছুন
-            </Button>
+            <div className="mt-4 space-y-2">
+              <a
+                href={telHref}
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-foreground hover:bg-accent/90"
+              >
+                <Phone className="h-4 w-4" /> কল করুন
+              </a>
+              <a
+                href={waUrl("আসসালামু আলাইকুম, ফ্রি পরামর্শ নিতে চাই।")}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-bold text-white hover:bg-[#20bd5a]"
+              >
+                <MessageCircle className="h-4 w-4" /> WhatsApp করুন
+              </a>
+            </div>
+            <p className="mt-3 text-center font-mono text-[13px] text-primary-foreground/85">
+              {SITE_CONFIG.phone} · {SITE_CONFIG.phoneSecondary}
+            </p>
           </div>
-        )}
+        </aside>
 
-        {/* ─── FAQ ACCORDION LIST ─── */}
-        <AnimatePresence mode="wait">
+        <section>
+          <div className="mb-3 flex items-center gap-3 px-1">
+            <h2 className="font-heading text-lg font-bold">{activeLabel}</h2>
+            <span className="text-[13px] font-semibold text-muted-foreground">
+              {filteredFaqs.length}টি প্রশ্ন
+            </span>
+            {filteredFaqs.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenAll((v) => !v);
+                  setOpenIds(new Set());
+                }}
+                className="ml-auto min-h-9 px-2 text-[13px] font-bold text-primary hover:text-accent"
+              >
+                {openAll ? "সব বন্ধ করুন" : "সব খুলুন"}
+              </button>
+            )}
+          </div>
+
+          {search && (
+            <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/10 px-4 py-2.5 text-[13px]">
+              <span>
+                “<strong>{search}</strong>” — {filteredFaqs.length}টি ফলাফল
+              </span>
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="min-h-8 shrink-0 font-bold text-primary hover:underline"
+              >
+                ফিল্টার মুছুন
+              </button>
+            </div>
+          )}
+
           {filteredFaqs.length > 0 ? (
-            <motion.div
-              key={`${activeCategory}-${search}`}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3 }}
-            >
-              <Accordion defaultValue={["item-0"]} className="space-y-4">
-                {filteredFaqs.map((faq, idx) => (
-                  <AccordionItem
-                    key={faq.id || idx}
-                    value={`item-${idx}`}
-                    className="border border-border/80 rounded-2xl bg-card overflow-hidden shadow-xs hover:border-accent/50 transition-all data-[state=open]:border-accent data-[state=open]:shadow-md"
+            <div className="space-y-2.5">
+              {filteredFaqs.map((faq, idx) => {
+                const isOpen = openAll || openIds.has(faq.id);
+                return (
+                  <div
+                    key={faq.id}
+                    className={`overflow-hidden rounded-2xl border bg-card shadow-sm transition-colors ${
+                      isOpen ? "border-accent/70" : "border-border"
+                    }`}
                   >
-                    <AccordionTrigger className="px-6 py-5 text-left hover:no-underline hover:bg-muted/30 transition-colors group">
-                      <div className="flex flex-col items-start gap-2 pr-4 text-left">
-                        <div className="flex items-center gap-2">
-                          <Badge
-                            variant="secondary"
-                            className="text-[11px] font-semibold bg-muted text-foreground/80 border border-border/50"
-                          >
-                            {faq.categoryBn || faq.category}
-                          </Badge>
-                          {faq.tags && faq.tags[0] && (
-                            <span className="text-[11px] text-muted-foreground hidden sm:inline">
-                              #{faq.tags[0]}
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-base sm:text-lg font-bold font-heading text-foreground group-hover:text-primary transition-colors leading-snug">
+                    <button
+                      type="button"
+                      onClick={() => toggleItem(faq.id)}
+                      aria-expanded={isOpen}
+                      className="flex min-h-14 w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-muted/40 sm:px-5"
+                    >
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent/15 text-[13px] font-black text-accent-foreground">
+                        {idx + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                          {faq.categoryBn || faq.category}
+                        </span>
+                        <span className="block font-heading text-[15px] font-bold leading-snug sm:text-base">
                           {faq.question}
                         </span>
+                      </span>
+                      <span
+                        className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-transform ${
+                          isOpen ? "rotate-180 bg-accent text-accent-foreground" : "bg-muted text-primary"
+                        }`}
+                      >
+                        <ChevronDown className="h-4 w-4" />
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <div className="border-t border-border/60 px-4 py-4 sm:pl-[60px] sm:pr-5">
+                        <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                          {faq.answer}
+                        </p>
+                        <a
+                          href={waUrl(`আসসালামু আলাইকুম, এই বিষয়ে জানতে চাই: ${faq.question}`)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-[13px] font-bold text-emerald-700 hover:underline dark:text-emerald-400"
+                        >
+                          <MessageCircle className="h-4 w-4" /> এই বিষয়ে জিজ্ঞাসা করুন
+                        </a>
                       </div>
-                    </AccordionTrigger>
-
-                    <AccordionContent className="px-6 pb-6 pt-2 text-foreground/85 border-t border-border/50 bg-card/60">
-                      <div className="prose prose-sm max-w-none text-muted-foreground leading-relaxed whitespace-pre-line text-sm sm:text-base mb-6">
-                        {faq.answer}
-                      </div>
-
-                      {/* Bottom Action Footer for Each FAQ */}
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border/40">
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                          <span>যাচাইকৃত তথ্য · HF Engineering কারিগরি টিম</span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <a
-                            href={createWhatsAppInquiryUrl(faq.question)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600/20 border border-emerald-600/20 transition-all"
-                          >
-                            <MessageCircle className="w-3.5 h-3.5" />
-                            <span>এই বিষয়ে হোয়াটসঅ্যাপে কথা বলুন</span>
-                          </a>
-                        </div>
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </motion.div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           ) : (
-            /* Search Zero State */
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-center py-16 px-6 bg-card rounded-2xl border-2 border-dashed border-border"
-            >
-              <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-4 text-accent">
-                <Search className="w-8 h-8" />
-              </div>
-              <h3 className="text-xl font-bold font-heading text-foreground mb-2">
-                কোনো ফলাফল পাওয়া যায়নি
-              </h3>
-              <p className="text-muted-foreground max-w-md mx-auto mb-6 text-sm">
-                আপনার খোঁজা &ldquo;{search}&rdquo; সম্পর্কিত প্রশ্ন পাওয়া যায়নি। সরাসরি আমাদের সিভিল
-                ইঞ্জিনিয়ারের সাথে কথা বলে আপনার উত্তর জেনে নিন।
+            <div className="rounded-2xl border-2 border-dashed border-border bg-card px-6 py-12 text-center">
+              <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent/15 text-accent">
+                <Search className="h-7 w-7" />
+              </span>
+              <h3 className="mt-4 font-heading text-lg font-bold">কোনো প্রশ্ন মিললো না</h3>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+                “{search}” দিয়ে কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন, অথবা সরাসরি জিজ্ঞাসা করুন —
+                প্রথম পরামর্শ ফ্রি।
               </p>
-              <div className="flex flex-wrap justify-center gap-3">
-                <Button variant="outline" onClick={() => setSearch("")} className="rounded-xl">
+              <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setActiveCategory("all");
+                  }}
+                  className="min-h-11 rounded-xl border border-border bg-card px-5 text-sm font-bold hover:bg-muted/60"
+                >
                   সব প্রশ্ন দেখুন
-                </Button>
+                </button>
                 <a
-                  href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
-                    `আসসালামু আলাইকুম, আমি এই বিষয়ে জানতে চাই: ${search}`
-                  )}`}
+                  href={waUrl(`আসসালামু আলাইকুম, আমি এই বিষয়ে জানতে চাই: ${search}`)}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#25D366] px-5 text-sm font-bold text-white hover:bg-[#20bd5a]"
                 >
-                  <Button className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white gap-2">
-                    <MessageCircle className="w-4 h-4" />
-                    হোয়াটসঅ্যাপে সরাসরি প্রশ্ন করুন
-                  </Button>
+                  <MessageCircle className="h-4 w-4" /> WhatsApp-এ জিজ্ঞাসা করুন
                 </a>
               </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
-      </section>
+        </section>
+      </div>
 
-      {/* ─── "STILL HAVE QUESTIONS?" SUPPORT SECTION ─── */}
-      <section className="bg-muted/40 py-20 border-t border-border">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-accent text-sm font-bold uppercase tracking-wider mb-2 block">
-              সরাসরি যোগাযোগ
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-foreground mb-4">
-              নির্দিষ্ট কোনো প্রশ্ন বা কৌতূহল আছে?
-            </h2>
-            <p className="text-muted-foreground text-base">
-              আপনার জমির কাগজপত্র, প্ল্যান অনুমোদন বা বাজেট নিয়ে সরাসরি আমাদের অভিজ্ঞ ইঞ্জিনিয়ারের সাথে কথা বলুন।
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* 1. Direct Phone Call */}
-            <div className="bg-card rounded-2xl p-7 border border-border shadow-xs hover:border-accent/40 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-5">
-                  <Phone className="w-6 h-6" />
-                </div>
-                <h3 className="text-xl font-bold font-heading text-foreground mb-2">সরাসরি ফোন কল</h3>
-                <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-                  জরুরি পরামর্শ ও সাইট ভিজিটের জন্য সরাসরি আমাদের প্রধান ইঞ্জিনিয়ারকে কল করুন।
-                </p>
-              </div>
-              <div className="space-y-2">
-                <a
-                  href="tel:01778506500"
-                  className="block w-full py-3 px-4 rounded-xl text-center text-sm font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                >
-                  কল করুন: 01778-506500
-                </a>
-                <p className="text-center text-xs text-muted-foreground">সকাল ৯টা - রাত ৯টা (সপ্তাহে ৭ দিন)</p>
-              </div>
+      {/* Bottom CTA */}
+      <section className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
+        <div className="relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground sm:p-8">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/25 blur-3xl" />
+          <div className="relative flex flex-wrap items-center gap-6">
+            <div className="min-w-[240px] flex-1">
+              <h2 className="font-heading text-2xl font-extrabold leading-tight">
+                আরও কিছু জানতে চান? <span className="text-accent">ফ্রি পরামর্শ নিন</span>
+              </h2>
+              <p className="mt-2 max-w-lg text-sm leading-relaxed text-primary-foreground/85">
+                জমির কাগজপত্র, স্কেচ বা পরিকল্পনা নিয়ে আলোচনা করুন। কাজের ফি চুক্তিভিত্তিক —
+                পরিধি অনুযায়ী লিখিত কোটেশনে আগেই জানিয়ে দেওয়া হয়।
+              </p>
+              <p className="mt-3 text-xs text-primary-foreground/70">
+                অনুমোদনের চূড়ান্ত সিদ্ধান্ত সংশ্লিষ্ট কর্তৃপক্ষের।
+              </p>
             </div>
-
-            {/* 2. WhatsApp Direct Chat */}
-            <div className="bg-card rounded-2xl p-7 border-2 border-emerald-500/30 shadow-xs hover:border-emerald-500/60 transition-all flex flex-col justify-between relative overflow-hidden">
-              <div className="absolute top-3 right-3">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600/10 text-emerald-600 border border-emerald-600/20">
-                  দ্রুত রিপ্লাই
-                </span>
-              </div>
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-emerald-600/10 text-emerald-600 flex items-center justify-center mb-5">
-                  <MessageCircle className="w-6 h-6" />
-                </div>
-                <h3 className="text-xl font-bold font-heading text-foreground mb-2">হোয়াটসঅ্যাপ চ্যাট</h3>
-                <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-                  জমির মাপ বা ড্রয়িংয়ের ছবি হোয়াটসঅ্যাপে পাঠিয়ে তাৎক্ষণিক পরামর্শ ও মতামত নিন।
-                </p>
-              </div>
-              <div>
-                <a
-                  href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
-                    "আসসালামু আলাইকুম HF Engineering, আমি বাড়ি নির্মাণের ব্যাপারে পরামর্শ নিতে চাই।"
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block w-full py-3 px-4 rounded-xl text-center text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-sm"
-                >
-                  WhatsApp-এ চ্যাট করুন
-                </a>
-                <p className="text-center text-xs text-muted-foreground mt-2">মেসেজ পাঠান, উত্তর দেওয়া হবে</p>
-              </div>
-            </div>
-
-            {/* 3. Consultation */}
-            <div className="bg-card rounded-2xl p-7 border border-border shadow-xs hover:border-accent/40 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-accent/20 text-accent flex items-center justify-center mb-5">
-                  <MapPin className="w-6 h-6" />
-                </div>
-                <h3 className="text-xl font-bold font-heading text-foreground mb-2">ফোনে পরামর্শ</h3>
-                <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-                  জমির তথ্য WhatsApp-এ পাঠান অথবা সরাসরি ফোনে ড্রয়িং নিয়ে আলোচনা করুন।
-                </p>
-              </div>
-              <div>
-                <Link
-                  href="/contact"
-                  className="block w-full py-3 px-4 rounded-xl text-center text-sm font-bold border border-border bg-background hover:bg-muted text-foreground transition-colors"
-                >
-                  যোগাযোগ করুন
-                </Link>
-                <p className="text-center text-xs text-muted-foreground mt-2">
-                  01778-506500 · 01631-186218
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── BOTTOM CTA BANNER ─── */}
-      <section className="bg-primary text-primary-foreground py-16 relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.2) 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
-
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl sm:text-4xl font-extrabold font-heading mb-4">
-            স্বপ্নের বাড়ির নির্মাণ খরচ হিসাব করতে চান?
-          </h2>
-          <p className="text-primary-foreground/80 text-base sm:text-lg max-w-2xl mx-auto mb-8">
-            আমাদের ইন্টারেক্টিভ কস্ট এস্টিমেটর দিয়ে মাত্র ২ মিনিটে রড, সিমেন্ট, বালু ও মোট খরচের
-            প্রাথমিক হিসাব পেয়ে যান।
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/cost-estimator">
-              <Button size="lg" className="bg-accent hover:bg-accent/90 text-primary font-bold rounded-xl px-8 h-12 shadow-lg">
-                <Calculator className="w-5 h-5 mr-2" />
-                খরচ ক্যালকুলেট করুন
-              </Button>
-            </Link>
-            <Link href="/track-plan">
-              <Button
-                size="lg"
-                variant="outline"
-                className="bg-white/10 hover:bg-white/20 text-white border-white/25 font-bold rounded-xl px-8 h-12"
+            <div className="w-full space-y-2 sm:w-64">
+              <Link
+                href="/sketch-upload"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-accent-foreground hover:bg-accent/90"
               >
-                <FileText className="w-5 h-5 mr-2" />
-                চলমান প্ল্যানের স্ট্যাটাস ট্র্যাক করুন
-              </Button>
-            </Link>
+                <PenLine className="h-4 w-4" /> স্কেচ পাঠান <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/cost-estimator"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/30 px-4 text-sm font-bold hover:bg-white/10"
+              >
+                <Calculator className="h-4 w-4" /> নির্মাণ খরচের ধারণা নিন
+              </Link>
+              <p className="text-center font-mono text-[13px] text-primary-foreground/85">
+                {SITE_CONFIG.phone} · {SITE_CONFIG.phoneSecondary}
+              </p>
+            </div>
           </div>
         </div>
       </section>

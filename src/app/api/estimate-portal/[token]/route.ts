@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import CEPEstimate from "@/models/cost-estimator-pro/cep-estimate.model";
 import CEPAudit from "@/models/cost-estimator-pro/cep-audit.model";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ token: string }> }
 ) {
+  const limited = rateLimit(req, "estimate-portal-view", 60, 600000);
+  if (limited) return limited;
   try {
     const { token } = await params;
     if (!token) {
@@ -33,7 +36,7 @@ export async function GET(
       company: {
         name: "HF Design & Engineering Solutions",
         tagline: "Architecture • Structural Design • Estimation • Supervision",
-        hotline: "+880 1711-000000",
+        hotline: "+880 1778-506500",
         whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801778506500",
         email: "hfdesignengineering@gmail.com",
         website: "https://hf-engineering.vercel.app",
@@ -86,7 +89,7 @@ export async function GET(
     return NextResponse.json({ success: true, data: clientData });
   } catch (err: any) {
     console.error("Portal API Error:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to load estimate" }, { status: 500 });
   }
 }
 
@@ -94,6 +97,8 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ token: string }> }
 ) {
+  const limited = rateLimit(req, "estimate-portal-action", 10, 3600000);
+  if (limited) return limited;
   try {
     const { token } = await params;
     const body = await req.json();
@@ -104,6 +109,19 @@ export async function POST(
 
     if (!estimate) {
       return NextResponse.json({ error: "Estimate not found" }, { status: 404 });
+    }
+
+    // An expired estimate can still be read, but it can no longer be
+    // accepted or sent for revision at the old prices.
+    if (
+      estimate.clientStatus !== "accepted" &&
+      estimate.validityDate &&
+      new Date(estimate.validityDate).getTime() < Date.now()
+    ) {
+      return NextResponse.json(
+        { error: "This estimate has expired. Please ask for an updated estimate." },
+        { status: 410 }
+      );
     }
 
     if (action === "accept") {
@@ -151,6 +169,6 @@ export async function POST(
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });
   } catch (err: any) {
     console.error("Client action error:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to submit" }, { status: 500 });
   }
 }

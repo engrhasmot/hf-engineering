@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import CEPEstimate from "@/models/cost-estimator-pro/cep-estimate.model";
 import { generateEstimatePDF } from "@/lib/cost-estimator-pro/pdf-generator";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ token: string }> }
 ) {
+  const limited = rateLimit(req, "estimate-portal-pdf", 30, 600000);
+  if (limited) return limited;
   try {
     const { token } = await params;
     if (!token) {
@@ -32,6 +35,6 @@ export async function GET(
     });
   } catch (err: any) {
     console.error("Portal PDF Error:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to generate PDF" }, { status: 500 });
   }
 }

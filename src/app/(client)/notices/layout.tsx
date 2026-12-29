@@ -3,8 +3,8 @@ import { generateSEOMeta } from "@/lib/seo";
 
 // Server-rendered per-page metadata (the page itself is a client component).
 export const metadata: Metadata = generateSEOMeta({
-  title: "Official Notice Board",
-  description: "Official notices, building code updates and site safety guidance from HF Design & Engineering Solutions.",
+  title: "Notices & Updates",
+  description: "Official notices, regulatory updates, site guidance, holidays and offers published by HF Engineering — pinned first, then newest.",
   path: "/notices",
 });
 

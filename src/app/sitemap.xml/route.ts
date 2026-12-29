@@ -26,6 +26,8 @@ export async function GET() {
     { loc: `${BASE_URL}/approval-guide`, lastmod: new Date(), changefreq: "monthly", priority: "0.7" },
     { loc: `${BASE_URL}/notices`, lastmod: new Date(), changefreq: "weekly", priority: "0.5" },
     { loc: `${BASE_URL}/sketch-upload`, lastmod: new Date(), changefreq: "monthly", priority: "0.6" },
+    { loc: `${BASE_URL}/privacy`, lastmod: new Date(), changefreq: "yearly", priority: "0.3" },
+    { loc: `${BASE_URL}/terms`, lastmod: new Date(), changefreq: "yearly", priority: "0.3" },
   ];
 
   const pages = [...staticPages];

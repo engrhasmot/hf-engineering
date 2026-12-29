@@ -19,6 +19,7 @@ export default function NewBlogPage() {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     title: "",
+    slug: "",
     content: "",
     excerpt: "",
     author: "",
@@ -39,6 +40,7 @@ export default function NewBlogPage() {
     try {
       const body: Record<string, unknown> = {
         title: form.title,
+        ...(form.slug.trim() ? { slug: form.slug.trim().toLowerCase() } : {}),
         content: form.content,
         excerpt: form.excerpt,
         author: form.author,
@@ -86,6 +88,11 @@ export default function NewBlogPage() {
             <div className="space-y-2 col-span-2">
               <Label htmlFor="title">Title *</Label>
               <Input id="title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Enter blog title" required />
+            </div>
+            <div className="space-y-2 col-span-2">
+              <Label htmlFor="slug">URL Slug (optional)</Label>
+              <Input id="slug" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="e.g. bari-banate-koto-taka-lagbe" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={120} />
+              <p className="text-xs text-muted-foreground">English kebab-case only. Bangla title hole ekhane English slug din; khali rakhle title theke auto hobe.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="category">Category *</Label>

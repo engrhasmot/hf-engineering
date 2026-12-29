@@ -21,6 +21,7 @@ export default function EditBlogPage() {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     title: "",
+    slug: "",
     content: "",
     excerpt: "",
     author: "",
@@ -41,6 +42,7 @@ export default function EditBlogPage() {
         const blog = data.blog || data;
         setForm({
           title: blog.title || "",
+          slug: blog.slug || "",
           content: blog.content || "",
           excerpt: blog.excerpt || "",
           author: blog.author || "",
@@ -68,6 +70,7 @@ export default function EditBlogPage() {
     try {
       const body: Record<string, unknown> = {
         title: form.title,
+        ...(form.slug.trim() ? { slug: form.slug.trim().toLowerCase() } : {}),
         content: form.content,
         excerpt: form.excerpt,
         author: form.author,
@@ -119,6 +122,11 @@ export default function EditBlogPage() {
             <div className="space-y-2 col-span-2">
               <Label htmlFor="title">Title *</Label>
               <Input id="title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+            </div>
+            <div className="space-y-2 col-span-2">
+              <Label htmlFor="slug">URL Slug</Label>
+              <Input id="slug" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="e.g. bari-banate-koto-taka-lagbe" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={120} />
+              <p className="text-xs text-muted-foreground">Title bodlale slug bodlabe na. Slug bodlale blog URL-o bodle jabe.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="category">Category *</Label>

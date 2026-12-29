@@ -18,6 +18,35 @@ function isAdminPayload(payload: any): boolean {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Blog article soft-404 guard: the (client) loading.tsx Suspense
+  // boundary streams a 200 shell before the article page can call
+  // notFound(), so unknown slugs answered HTTP 200. Check existence
+  // here, before streaming starts, and answer a real 404. Valid DB
+  // posts and built-in guides pass through untouched; a lookup
+  // failure also passes through so the page keeps its own honest
+  // guide/500 handling instead of a false 404.
+  const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/);
+  if (blogMatch) {
+    try {
+      const lookup = await fetch(
+        new URL(`/api/blog/${blogMatch[1]}`, request.url),
+        { headers: { accept: "application/json" }, cache: "no-store" }
+      );
+      if (lookup.status === 404) {
+        return NextResponse.rewrite(
+          new URL("/blog-article-not-found", request.url),
+          {
+            status: 404,
+            headers: { "x-robots-tag": "noindex, nofollow" },
+          }
+        );
+      }
+    } catch {
+      // Lookup unreachable: fall through to the article page.
+    }
+    return NextResponse.next();
+  }
+
   // Protect all /admin routes except /admin/login
   if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) {
     const token = request.cookies.get('admin_token')?.value;
@@ -56,5 +85,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/admin/:path*'],
+  matcher: ['/admin/:path*', '/api/admin/:path*', '/blog/:slug'],
 };

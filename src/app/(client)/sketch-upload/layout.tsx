@@ -3,8 +3,8 @@ import { generateSEOMeta } from "@/lib/seo";
 
 // Server-rendered per-page metadata (the page itself is a client component).
 export const metadata: Metadata = generateSEOMeta({
-  title: "Send Floor Sketch - Free Plan Consultation",
-  description: "Upload your land sketch or measurements for a free draft plan review by the principal engineer of HF Design & Engineering Solutions.",
+  title: "Send Sketch - Free Plan Consultation",
+  description: "Send your land sketch or measurements for a free initial review and phone consultation from HF Design & Engineering Solutions.",
   path: "/sketch-upload",
 });
 

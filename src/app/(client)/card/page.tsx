@@ -1,723 +1,293 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  Phone,
-  MessageCircle,
-  Mail,
-  MapPin,
-  Share2,
-  Download,
-  Copy,
-  Check,
-  QrCode,
-  Calendar,
-  Calculator,
-  Search,
-  ExternalLink,
-  ShieldCheck,
-  Building2,
-  Clock,
-  Compass,
-  ArrowRight,
-  Briefcase,
-  Award,
-  RotateCw,
-  Printer,
-  Sparkles,
-  Layers,
-  HardHat,
-  FileText,
-  BadgeCheck,
-  Globe,
-  ChevronRight,
-  Send,
-  X,
+  Phone, Share2, Download, Copy, Check, QrCode, RotateCw, X, Globe,
 } from "lucide-react";
 import QRCode from "qrcode";
 import { toast } from "sonner";
-import { SITE_CONFIG, getSiteUrl, SITE_STATS } from "@/lib/constants";
-import { formatStat, useSiteStats } from "@/lib/use-site-stats";
+import { getSiteUrl } from "@/lib/constants";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import SEOHead from "@/components/shared/SEOHead";
 
+const SERVICES = [
+  "2D Plan", "3D Design", "Structural Design", "BOQ",
+  "Soil & Survey", "Supervision", "Plan Submission Support",
+];
+
 export default function DigitalCardPage() {
-  const liveStats = useSiteStats();
   const [copied, setCopied] = useState(false);
   const [showQR, setShowQR] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [qrDataUrl, setQrDataUrl] = useState<string>("");
+  const [qrDataUrl, setQrDataUrl] = useState("");
 
   const cardUrl =
-    typeof window !== "undefined"
-      ? window.location.href
-      : `${getSiteUrl()}/card`;
+    typeof window !== "undefined" ? window.location.href : `${getSiteUrl()}/card`;
 
-  // Generate High-Res QR Code for the card URL
   useEffect(() => {
     QRCode.toDataURL(cardUrl, {
-      width: 480,
-      margin: 2,
-      color: {
-        dark: "#071626",
-        light: "#FFFFFF",
-      },
-    })
-      .then((url) => setQrDataUrl(url))
-      .catch((err) => console.error("QR Code generation error:", err));
+      width: 480, margin: 2, color: { dark: "#071626", light: "#FFFFFF" },
+    }).then(setQrDataUrl).catch((e) => console.error("QR generation error:", e));
   }, [cardUrl]);
 
-  // vCard (.vcf) download handler in clean English
   const handleDownloadVCard = () => {
-    const vCardData = [
-      "BEGIN:VCARD",
-      "VERSION:3.0",
+    const vCard = [
+      "BEGIN:VCARD", "VERSION:3.0",
       "N:Ali;Md. Hasmot;Engr.;;",
       "FN:Engr. Md. Hasmot Ali",
       "ORG:HF Design & Engineering Solutions",
-      "TITLE:Founder & Principal Structural Consultant",
-      "ROLE:Civil & Structural Engineer",
+      "TITLE:Founder",
       "TEL;TYPE=CELL,VOICE,pref:+8801778506500",
       "TEL;TYPE=WORK,VOICE:+8801631186218",
-      "URL;TYPE=WORK:https://hf-engineering.vercel.app",
-      "NOTE:Diploma Engineer (Civil) | Structural Designer, BNBC Standard Detailing, Architectural 2D/3D Design, Soil Investigation, BOQ Estimation & Plan Submission Support in Savar, Dhaka.",
+      "URL;TYPE=WORK:https://hf-engineering.vercel.app/card",
+      "NOTE:Building design & engineering — 2D Plan, 3D Design, Structural Design, BOQ, Soil & Survey, Supervision, Plan Submission Support. 10+ years practical work experience.",
       "END:VCARD",
     ].join("\r\n");
-
-    const blob = new Blob([vCardData], { type: "text/vcard;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", "Engr_Md_Hasmot_Ali_HF_Engineering.vcf");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const url = URL.createObjectURL(new Blob([vCard], { type: "text/vcard;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Engr_Md_Hasmot_Ali_HF_Engineering.vcf";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(url);
-
-    toast.success("Contact file downloaded! Save directly to your smartphone.");
+    toast.success("Contact file downloaded — save it to your phone.");
   };
 
-  // Copy card link
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(cardUrl);
+  const handleCopyLink = async () => {
+    try { await navigator.clipboard.writeText(cardUrl); } catch { /* clipboard unavailable */ }
     setCopied(true);
-    toast.success("Digital Visiting Card URL copied to clipboard!");
+    toast.success("Card link copied.");
     setTimeout(() => setCopied(false), 2500);
   };
 
-  // Share card (Web Share API fallback to copy)
   const handleShare = async () => {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "Engr. Md. Hasmot Ali — Official Digital Business Card",
-          text: "Engr. Md. Hasmot Ali | Founder & Principal Structural Consultant at HF Design & Engineering Solutions, Savar, Dhaka.",
+          title: "Engr. Md. Hasmot Ali — HF Digital Card",
+          text: "Engr. Md. Hasmot Ali | Founder, HF Design & Engineering Solutions.",
           url: cardUrl,
         });
-      } catch {
-        // User cancelled share
-      }
-    } else {
-      handleCopyLink();
-    }
+      } catch { /* user cancelled */ }
+    } else handleCopyLink();
   };
 
-  // Download QR Code image
   const handleDownloadQR = () => {
     if (!qrDataUrl) return;
-    const link = document.createElement("a");
-    link.href = qrDataUrl;
-    link.download = "Engr_Hasmot_Ali_Business_Card_QR.png";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("High-resolution QR Code image downloaded for printing!");
+    const a = document.createElement("a");
+    a.href = qrDataUrl;
+    a.download = "HF_Digital_Card_QR.png";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast.success("QR code image downloaded.");
   };
 
-  // Trigger browser print for physical card stock
-  const handlePrint = () => {
-    window.print();
-  };
+  const face =
+    "absolute inset-0 w-full h-full rounded-2xl p-5 sm:p-6 flex flex-col justify-between overflow-hidden shadow-2xl border border-amber-500/40 bg-gradient-to-br from-[#071626] via-[#0B2A4A] to-[#040e1a]";
+  const grid = {
+    backgroundImage:
+      "linear-gradient(rgba(242,169,0,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(242,169,0,.22) 1px,transparent 1px)",
+    backgroundSize: "24px 24px",
+  } as const;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 py-10 px-3 sm:px-6 relative overflow-x-hidden selection:bg-amber-400 selection:text-slate-950">
+    <div className="flex-1 bg-[#050f1c] text-slate-100 py-5 px-3 sm:px-6 relative overflow-x-hidden">
       <SEOHead
-        title="Engr. Md. Hasmot Ali | Official Digital Business Card"
-        description="Official Digital Business Card of Engr. Md. Hasmot Ali, Founder & Principal Structural Consultant at HF Design & Engineering Solutions, Savar, Dhaka."
+        title="Engr. Md. Hasmot Ali | HF Digital Card"
+        description="Digital card of Engr. Md. Hasmot Ali, Founder of HF Design & Engineering Solutions. Call, WhatsApp, save contact or share."
       />
+      <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 bg-amber-500/15 rounded-full blur-[110px]" />
+      <div className="pointer-events-none absolute top-1/3 -right-24 w-72 h-72 bg-blue-600/15 rounded-full blur-[120px]" />
 
-      {/* ─── PRINT-ONLY STYLES ─── */}
-      <style jsx global>{`
-        @media print {
-          body {
-            background: white !important;
-            color: black !important;
-          }
-          .no-print {
-            display: none !important;
-          }
-          .print-card-container {
-            display: block !important;
-            box-shadow: none !important;
-            border: 1px solid #ccc !important;
-            margin: 0 auto !important;
-            page-break-inside: avoid !important;
-          }
-        }
-      `}</style>
-
-      {/* ─── AMBIENT BACKGROUND GLOW & GEOMETRIC GRID ─── */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden opacity-35 no-print">
-        <div className="absolute -top-32 -left-32 w-96 h-96 bg-amber-500/20 rounded-full blur-[120px]" />
-        <div className="absolute top-1/3 -right-32 w-96 h-96 bg-blue-600/20 rounded-full blur-[140px]" />
-        <div className="absolute bottom-10 left-1/3 w-80 h-80 bg-emerald-500/15 rounded-full blur-[110px]" />
-      </div>
-
-      <div className="relative max-w-xl mx-auto">
-        {/* ─── TOP EXECUTIVE BADGE & ACTIONS ─── */}
-        <div className="flex items-center justify-between mb-6 px-1 no-print">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-amber-500/30 text-amber-400 text-xs font-semibold shadow-sm backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Available for Project Consultation</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowQR(true)}
-              className="p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 text-slate-300 hover:text-amber-400 transition-all shadow-sm backdrop-blur-md"
-              title="Show QR Code"
-              aria-label="Show QR Code"
-            >
-              <QrCode className="w-4 h-4 text-amber-400" />
-            </button>
-            <button
-              onClick={handleShare}
-              className="p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 text-slate-300 hover:text-amber-400 transition-all shadow-sm backdrop-blur-md"
-              title="Share Card"
-              aria-label="Share Card"
-            >
-              <Share2 className="w-4 h-4" />
-            </button>
-            <button
-              onClick={handlePrint}
-              className="p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 text-slate-300 hover:text-amber-400 transition-all shadow-sm backdrop-blur-md hidden sm:block"
-              title="Print Business Card"
-              aria-label="Print Business Card"
-            >
-              <Printer className="w-4 h-4" />
-            </button>
+      <div className="relative max-w-4xl mx-auto">
+        <div className="flex items-center justify-between mb-3 px-0.5">
+          <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-amber-400">HF Digital Card</p>
+          <div className="flex gap-1.5">
+            {[
+              { label: "Show QR Code", icon: <QrCode className="w-4 h-4 text-amber-400" />, fn: () => setShowQR(true) },
+              { label: "Share Card", icon: <Share2 className="w-4 h-4" />, fn: handleShare },
+              { label: "Copy Card Link", icon: copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />, fn: handleCopyLink },
+            ].map((b) => (
+              <button key={b.label} onClick={b.fn} title={b.label} aria-label={b.label}
+                className="p-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 text-slate-300 transition-colors">
+                {b.icon}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* ─── 3D INTERACTIVE PHYSICAL BUSINESS CARD SIMULATOR ─── */}
-        <div className="mb-4 text-center no-print">
-          <button
-            onClick={() => setIsFlipped(!isFlipped)}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold text-slate-300 bg-slate-900/90 border border-slate-700/60 hover:border-amber-400/50 hover:text-amber-400 transition-all shadow-md group"
-          >
-            <RotateCw
-              className={`w-3.5 h-3.5 text-amber-400 transition-transform duration-500 ${
-                isFlipped ? "rotate-180" : "group-hover:rotate-45"
-              }`}
-            />
-            <span>{isFlipped ? "Flip to Front Side" : "Flip to Back Side (QR & Details)"}</span>
-          </button>
-        </div>
-
-        {/* 3D Flip Card Container */}
-        <div
-          className="relative w-full aspect-[1.75/1] min-h-[260px] sm:min-h-[300px] mb-8 cursor-pointer select-none perspective-[1200px]"
-          onClick={() => setIsFlipped(!isFlipped)}
-          title="Click to flip business card"
-        >
-          <div
-            className="relative w-full h-full transition-transform duration-700 ease-in-out"
-            style={{
-              transformStyle: "preserve-3d",
-              transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
-            }}
-          >
-            {/* ════════ FRONT FACE (Obsidian & Gold Executive Foil) ════════ */}
+        <div className="grid lg:grid-cols-[1.25fr_1fr] gap-4 items-start">
+          <div>
+            {/* Flip card */}
             <div
-              className="absolute inset-0 w-full h-full rounded-2xl sm:rounded-3xl p-6 sm:p-8 flex flex-col justify-between overflow-hidden shadow-2xl border border-amber-500/40 bg-gradient-to-br from-[#071626] via-[#0B2A4A] to-[#040e1a]"
-              style={{
-                backfaceVisibility: "hidden",
-                WebkitBackfaceVisibility: "hidden",
-              }}
+              className="relative w-full aspect-[1.75/1] min-h-[230px] cursor-pointer select-none [perspective:1200px]"
+              onClick={() => setIsFlipped((f) => !f)}
+              role="button" tabIndex={0}
+              aria-label={isFlipped ? "Flip card to front" : "Flip card to see QR back"}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setIsFlipped((f) => !f); } }}
             >
-              {/* Engineering Blueprint Watermark */}
-              <div
-                className="absolute inset-0 opacity-10 pointer-events-none"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(rgba(242, 169, 0, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(242, 169, 0, 0.25) 1px, transparent 1px)",
-                  backgroundSize: "24px 24px",
-                }}
-              />
-
-              {/* Gold Foil Accent Glow */}
-              <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-amber-400/20 via-amber-500/5 to-transparent rounded-full blur-2xl pointer-events-none" />
-
-              {/* Front Top: Company Brand & Monogram */}
-              <div className="relative z-10 flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400" />
-                    <span className="text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] text-amber-400 uppercase">
-                      HF Design & Engineering
-                    </span>
-                  </div>
-                  <p className="text-[9px] sm:text-[10px] tracking-wider text-slate-300 uppercase font-medium">
-                    Civil & Structural Engineering Solutions
-                  </p>
-                </div>
-
-                {/* Metallic Gold Monogram Emblem */}
-                <div className="relative group">
-                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-600 p-[1.5px] shadow-lg shadow-amber-500/20">
-                    <div className="w-full h-full rounded-[10px] bg-[#071626] flex items-center justify-center">
-                      <span className="font-extrabold text-sm sm:text-base tracking-tighter bg-gradient-to-br from-amber-200 via-amber-400 to-amber-500 bg-clip-text text-transparent font-heading">
-                        HF
-                      </span>
+              <div className="relative w-full h-full transition-transform duration-700"
+                style={{ transformStyle: "preserve-3d", transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
+                {/* Front */}
+                <div className={face} style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+                  <div className="absolute inset-0 opacity-10 pointer-events-none" style={grid} />
+                  <div className="absolute top-0 right-0 w-40 h-40 bg-amber-400/15 rounded-full blur-2xl pointer-events-none" />
+                  <div className="relative flex items-start justify-between">
+                    <div>
+                      <p className="text-[10px] sm:text-[11px] font-extrabold tracking-[0.18em] text-amber-400 uppercase">
+                        HF Design &amp; Engineering Solutions
+                      </p>
+                      <p className="text-[9px] sm:text-[10px] tracking-wider text-slate-300 uppercase mt-0.5">
+                        Building design &amp; engineering
+                      </p>
+                    </div>
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 p-[1.5px] shrink-0">
+                      <div className="w-full h-full rounded-[10px] bg-[#071626] flex items-center justify-center">
+                        <span className="font-extrabold text-sm bg-gradient-to-br from-amber-200 to-amber-500 bg-clip-text text-transparent font-heading">HF</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
-
-              {/* Front Center: Executive Name & Title */}
-              <div className="relative z-10 my-auto">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/20 text-[10px] font-semibold text-amber-300 uppercase tracking-wider mb-2">
-                  <ShieldCheck className="w-3 h-3 text-amber-400" />
-                  <span>Diploma Engineer (Civil)</span>
-                </div>
-                <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white font-heading tracking-tight drop-shadow-sm">
-                  Engr. Md. Hasmot Ali
-                </h2>
-                <p className="text-xs sm:text-sm font-semibold text-amber-400 tracking-wide mt-0.5">
-                  Founder & Principal Structural Consultant
-                </p>
-                <p className="text-[10px] sm:text-xs text-slate-300 font-medium mt-1 flex items-center gap-1.5">
-                  <span>Diploma Engineer (Civil)</span>
-                  <span className="text-slate-500">·</span>
-                  <span>BNBC 2020 Compliant Structural Designer</span>
-                </p>
-              </div>
-
-              {/* Front Bottom: Coordinates & Flip Prompt */}
-              <div className="relative z-10 pt-2 border-t border-slate-700/60 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-300">
-                <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1 text-slate-200 font-medium">
-                    <Phone className="w-3 h-3 text-amber-400" />
-                    +880 1778-506500
-                  </span>
-                  <span className="hidden sm:flex items-center gap-1 text-slate-300">
-                    <MapPin className="w-3 h-3 text-amber-400" />
-                    Savar, Dhaka
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1 text-amber-400/80 text-[10px] font-medium animate-pulse">
-                  <span>Tap to flip</span>
-                  <RotateCw className="w-2.5 h-2.5" />
-                </div>
-              </div>
-            </div>
-
-            {/* ════════ BACK FACE (QR Code & Full Coordinates) ════════ */}
-            <div
-              className="absolute inset-0 w-full h-full rounded-2xl sm:rounded-3xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden shadow-2xl border border-amber-500/40 bg-gradient-to-br from-[#05111e] via-[#081f37] to-[#040e1a]"
-              style={{
-                backfaceVisibility: "hidden",
-                WebkitBackfaceVisibility: "hidden",
-                transform: "rotateY(180deg)",
-              }}
-            >
-              {/* Blueprint Grid */}
-              <div
-                className="absolute inset-0 opacity-10 pointer-events-none"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(rgba(242, 169, 0, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(242, 169, 0, 0.2) 1px, transparent 1px)",
-                  backgroundSize: "20px 20px",
-                }}
-              />
-
-              {/* Back Top: Services Headline */}
-              <div className="relative z-10 flex items-center justify-between pb-2 border-b border-slate-700/60">
-                <div>
-                  <p className="text-[10px] sm:text-xs font-bold text-amber-400 uppercase tracking-widest">
-                    Core Specializations
-                  </p>
-                  <p className="text-[9px] text-slate-400">
-                    Architectural Design · Structural Analysis · Soil Test · BOQ
-                  </p>
-                </div>
-                <span className="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                  Scan to Connect
-                </span>
-              </div>
-
-              {/* Back Center: QR Code & Detailed Coordinates */}
-              <div className="relative z-10 grid grid-cols-[auto_1fr] gap-4 sm:gap-6 items-center my-auto">
-                {/* Embedded QR Code */}
-                <div className="p-2 bg-white rounded-xl shadow-lg border border-amber-400/30 shrink-0">
-                  {qrDataUrl ? (
-                    <img
-                      src={qrDataUrl}
-                      alt="Scan Engr. Hasmot Ali's Business Card"
-                      className="w-20 h-20 sm:w-24 sm:h-24 object-contain"
-                    />
-                  ) : (
-                    <div className="w-20 h-20 sm:w-24 sm:h-24 bg-slate-200 animate-pulse rounded" />
-                  )}
-                </div>
-
-                {/* Contact List */}
-                <div className="space-y-1.5 text-[11px] sm:text-xs text-slate-200">
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                    <span className="font-bold text-white tracking-wider">
-                      +880 1778-506500
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-normal">
-                      (WhatsApp)
-                    </span>
+                  <div className="relative">
+                    <h1 className="text-xl sm:text-3xl font-black text-white font-heading tracking-tight">Engr. Md. Hasmot Ali</h1>
+                    <p className="text-xs sm:text-sm font-semibold text-amber-400 mt-0.5">Founder</p>
+                    <p className="text-[10px] sm:text-xs text-slate-300 mt-1">10+ years practical work experience</p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span className="font-medium text-slate-300 tracking-wider">
-                      +880 1631-186218
+                  <div className="relative pt-2 border-t border-slate-700/60 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-200">
+                    <span className="flex items-center gap-2.5">
+                      <span className="flex items-center gap-1"><Phone className="w-3 h-3 text-amber-400" />01778-506500</span>
+                      <span className="hidden sm:inline">01631-186218</span>
                     </span>
+                    <span className="flex items-center gap-1 text-amber-400/90">Tap to flip <RotateCw className="w-2.5 h-2.5" /></span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Globe className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                    <span className="text-slate-300 truncate">
-                      hf-engineering.vercel.app/contact
-                    </span>
+                </div>
+                {/* Back */}
+                <div className={face} style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
+                  <div className="absolute inset-0 opacity-10 pointer-events-none" style={grid} />
+                  <div className="relative flex items-center justify-between pb-2 border-b border-slate-700/60">
+                    <p className="text-[10px] sm:text-xs font-bold text-amber-400 uppercase tracking-widest">Scan to open the digital card</p>
+                    <span className="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">QR</span>
+                  </div>
+                  <div className="relative grid grid-cols-[auto_1fr] gap-4 items-center">
+                    <div className="p-1.5 bg-white rounded-xl shadow-lg shrink-0">
+                      {qrDataUrl
+                        ? <img src={qrDataUrl} alt="QR code linking to hf-engineering.vercel.app/card" className="w-20 h-20 sm:w-24 sm:h-24 object-contain" />
+                        : <div className="w-20 h-20 sm:w-24 sm:h-24 bg-slate-200 animate-pulse rounded" />}
+                    </div>
+                    <div className="space-y-1.5 text-[11px] sm:text-xs text-slate-200 min-w-0">
+                      <p className="font-bold text-white">Engr. Md. Hasmot Ali</p>
+                      <p className="text-amber-400 font-semibold">Founder · HF Design &amp; Engineering Solutions</p>
+                      <p className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-amber-400 shrink-0" />01778-506500 <span className="text-slate-400">(Call &amp; WhatsApp)</span></p>
+                      <p className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />01631-186218</p>
+                      <p className="flex items-center gap-1.5 truncate"><Globe className="w-3.5 h-3.5 text-amber-400 shrink-0" />hf-engineering.vercel.app/card</p>
+                    </div>
+                  </div>
+                  <div className="relative pt-2 border-t border-slate-700/60 flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="text-amber-400 font-medium">hf-engineering.vercel.app/card</span>
+                    <span className="flex items-center gap-1">Tap to flip front <RotateCw className="w-2.5 h-2.5" /></span>
                   </div>
                 </div>
               </div>
-
-              {/* Back Bottom: Official Website & Tap */}
-              <div className="relative z-10 pt-2 border-t border-slate-700/60 flex items-center justify-between text-[10px] text-slate-400">
-                <span className="text-amber-400 font-medium">
-                  hf-engineering.vercel.app
-                </span>
-                <span className="text-slate-400 flex items-center gap-1">
-                  <span>Tap to flip front</span>
-                  <RotateCw className="w-2.5 h-2.5" />
-                </span>
-              </div>
             </div>
-          </div>
-        </div>
 
-        {/* ─── PRIMARY ACTION BUTTON: SAVE CONTACT (.vcf) ─── */}
-        <div className="mb-6 no-print">
-          <button
-            onClick={handleDownloadVCard}
-            className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-amber-500/20 hover:shadow-amber-500/35 flex items-center justify-center gap-3 transition-all duration-200 transform active:scale-[0.98] group"
-          >
-            <Download className="w-5 h-5 transition-transform group-hover:-translate-y-0.5" />
-            <span>Save Contact to Phone (Add to Contacts)</span>
-          </button>
-          <p className="text-center text-xs text-slate-400 mt-2">
-            One-tap direct download · Compatible with iPhone, Android & Outlook
-          </p>
-        </div>
-
-        {/* ─── QUICK INTERACTION GRID (4 LARGE GLASS CARDS) ─── */}
-        <div className="grid grid-cols-3 gap-3 mb-6 no-print">
-          {/* Direct Call */}
-          <a
-            href="tel:+8801778506500"
-            className="flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-400/50 text-slate-200 hover:text-amber-400 transition-all shadow-md group"
-          >
-            <div className="w-12 h-12 rounded-xl bg-blue-500/10 group-hover:bg-blue-500/20 flex items-center justify-center mb-2 text-blue-400 transition-colors">
-              <Phone className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-bold">Call Direct</span>
-            <span className="text-[10px] text-slate-400 mt-0.5">01778-506500</span>
-          </a>
-
-          {/* WhatsApp Direct */}
-          <a
-            href="https://wa.me/8801778506500?text=Hello%20Engr.%20Hasmot%20Ali%2C%20I%20would%20like%20to%20consult%20with%20you%20regarding%20building%20design%20and%20engineering%20services."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-400/50 text-slate-200 hover:text-emerald-400 transition-all shadow-md group"
-          >
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 group-hover:bg-emerald-500/20 flex items-center justify-center mb-2 text-emerald-400 transition-colors">
-              <WhatsAppIcon className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-bold">WhatsApp</span>
-            <span className="text-[10px] text-emerald-400/80 mt-0.5">Message</span>
-          </a>
-
-          {/* Contact form */}
-          <a
-            href="/contact"
-            className="flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-400/50 text-slate-200 hover:text-amber-400 transition-all shadow-md group"
-          >
-            <div className="w-12 h-12 rounded-xl bg-amber-500/10 group-hover:bg-amber-500/20 flex items-center justify-center mb-2 text-amber-400 transition-colors">
-              <Send className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-bold">Contact Form</span>
-            <span className="text-[10px] text-slate-400 mt-0.5">Send Inquiry</span>
-          </a>
-
-        </div>
-
-        {/* ─── EXECUTIVE CREDENTIALS CARD ─── */}
-        <div className="bg-slate-900/85 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-xl mb-6 no-print">
-          <div className="flex items-center gap-3 pb-4 border-b border-slate-800 mb-5">
-            <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-amber-400">
-              <Award className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-white font-heading">
-                Professional Credentials
-              </h3>
-              <p className="text-xs text-slate-400">
-                Building design and engineering practice in Savar & Dhaka
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mb-6">
-            <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-              <p className="text-xl font-extrabold text-amber-400 font-heading">{SITE_STATS.yearsExperience}+ Years</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Real Work Experience</p>
-            </div>
-            <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-              <p className="text-xl font-extrabold text-white font-heading">{formatStat(liveStats?.projects)}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Projects in Records</p>
-            </div>
-            <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-              <p className="text-xl font-extrabold text-blue-400 font-heading">BNBC</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">2020 Standard</p>
-            </div>
-            <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-              <p className="text-xl font-extrabold text-emerald-400 font-heading">{formatStat(liveStats?.clients)}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Clients in List</p>
-            </div>
-          </div>
-
-          {/* Core Services Tag Cloud */}
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
-              <Layers className="w-3.5 h-3.5 text-amber-400" />
-              <span>Full-Spectrum Engineering Services</span>
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {[
-                "Architectural 2D Working Drawings",
-                "Photorealistic 3D Exterior & Interior",
-                "BNBC 2020 Structural Load Calculation",
-                "Earthquake & Cyclone Resilient Design",
-                "Plan Preparation & Submission Support",
-                "Soil Investigation & Deep Foundation",
-                "Plumbing & Electrical (MEP) Layouts",
-                "Accurate BOQ & Material Estimation",
-                "On-Site Quality Supervision & Casting Checks",
-              ].map((service) => (
-                <span
-                  key={service}
-                  className="text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60 text-slate-200 font-medium"
-                >
-                  {service}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* ─── ONLINE PORTAL SHORTCUTS ─── */}
-        <div className="bg-slate-900/85 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-xl mb-6 no-print">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
-            <Globe className="w-3.5 h-3.5 text-amber-400" />
-            <span>Interactive Client Tools & Links</span>
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Link
-              href="/book-appointment"
-              className="flex items-center justify-between p-3.5 rounded-xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/40 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-amber-400/10 text-amber-400 flex items-center justify-center">
-                  <Calendar className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-white group-hover:text-amber-400 transition-colors">
-                    Book Consultation
-                  </p>
-                  <p className="text-[10px] text-slate-400">Request a consultation</p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors" />
-            </Link>
-
-            <Link
-              href="/cost-estimator"
-              className="flex items-center justify-between p-3.5 rounded-xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800 hover:border-emerald-400/40 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                  <Calculator className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-white group-hover:text-emerald-400 transition-colors">
-                    Construction Estimator
-                  </p>
-                  <p className="text-[10px] text-slate-400">Calculate materials & budget</p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-emerald-400 transition-colors" />
-            </Link>
-
-            <Link
-              href="/track-plan"
-              className="flex items-center justify-between p-3.5 rounded-xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800 hover:border-blue-400/40 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
-                  <Search className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-white group-hover:text-blue-400 transition-colors">
-                    Track Plan Status
-                  </p>
-                  <p className="text-[10px] text-slate-400">Plan submission file tracker</p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-blue-400 transition-colors" />
-            </Link>
-
-            <Link
-              href="/portfolio"
-              className="flex items-center justify-between p-3.5 rounded-xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800 hover:border-purple-400/40 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
-                  <Building2 className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-white group-hover:text-purple-400 transition-colors">
-                    Project Portfolio
-                  </p>
-                  <p className="text-[10px] text-slate-400">View published projects</p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-purple-400 transition-colors" />
-            </Link>
-          </div>
-        </div>
-
-        {/* ─── SHARE & COPY BAR ─── */}
-        <div className="flex items-center gap-2 mb-8 no-print">
-          <button
-            onClick={handleCopyLink}
-            className="flex-1 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition-colors shadow-sm"
-          >
-            {copied ? (
-              <>
-                <Check className="w-4 h-4 text-emerald-400" />
-                <span className="text-emerald-400">Card Link Copied!</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-4 h-4 text-slate-400" />
-                <span>Copy Card Link</span>
-              </>
-            )}
-          </button>
-
-          <button
-            onClick={() => setShowQR(true)}
-            className="py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 text-xs font-semibold text-amber-400 flex items-center justify-center gap-2 transition-colors shadow-sm"
-          >
-            <QrCode className="w-4 h-4" />
-            <span>QR Code</span>
-          </button>
-
-          <Link
-            href="/"
-            className="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-xs font-semibold text-slate-300 flex items-center justify-center gap-1.5 transition-colors shadow-sm"
-          >
-            <span>Home</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {/* ─── FOOTER COPYRIGHT ─── */}
-        <div className="text-center text-xs text-slate-500 pb-8 no-print">
-          <p>© {new Date().getFullYear()} HF Design & Engineering Solutions. All rights reserved.</p>
-          <p className="text-[11px] text-slate-600 mt-1">Planned Design · Safe Construction · Savar, Dhaka</p>
-        </div>
-      </div>
-
-      {/* ─── QR CODE MODAL FOR PRINTING & SHARING ─── */}
-      {showQR && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative bg-slate-900 border border-slate-700/80 rounded-3xl p-6 sm:p-7 max-w-sm w-full text-center shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            <button
-              onClick={() => setShowQR(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-              aria-label="Close modal"
-            >
-              <X className="w-5 h-5" />
+            <button onClick={() => setIsFlipped((f) => !f)}
+              className="mt-2.5 w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-slate-900/90 border border-slate-700/60 hover:border-amber-400/50 hover:text-amber-400 transition-colors">
+              <RotateCw className={`w-3.5 h-3.5 text-amber-400 transition-transform duration-500 ${isFlipped ? "rotate-180" : ""}`} />
+              {isFlipped ? "Flip card — see the front" : "Flip card — see the QR back"}
             </button>
 
-            <div className="w-10 h-10 rounded-full bg-amber-400/10 text-amber-400 flex items-center justify-center mx-auto mb-3">
-              <QrCode className="w-5 h-5" />
+            {/* Primary actions */}
+            <div className="grid grid-cols-2 gap-2 mt-2.5">
+              <a href="tel:+8801778506500"
+                className="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition-colors">
+                <Phone className="w-4 h-4" /> Call now
+              </a>
+              <a href="https://wa.me/8801778506500" target="_blank" rel="noopener noreferrer"
+                className="py-3 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-colors">
+                <WhatsAppIcon className="w-4 h-4" /> WhatsApp
+              </a>
+            </div>
+            <div className="grid grid-cols-3 gap-2 mt-2">
+              <button onClick={handleDownloadVCard}
+                className="py-2.5 px-1 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 text-[11px] sm:text-xs font-bold text-slate-100 flex items-center justify-center gap-1.5 transition-colors">
+                <Download className="w-3.5 h-3.5 text-amber-400" /> Save Contact
+              </button>
+              <button onClick={handleShare}
+                className="py-2.5 px-1 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 text-[11px] sm:text-xs font-bold text-slate-100 flex items-center justify-center gap-1.5 transition-colors">
+                <Share2 className="w-3.5 h-3.5 text-amber-400" /> Share Card
+              </button>
+              <button onClick={() => setShowQR(true)}
+                className="py-2.5 px-1 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/50 text-[11px] sm:text-xs font-bold text-slate-100 flex items-center justify-center gap-1.5 transition-colors">
+                <QrCode className="w-3.5 h-3.5 text-amber-400" /> QR Code
+              </button>
+            </div>
+          </div>
+
+          {/* Side panel */}
+          <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-5">
+            <h2 className="text-base font-extrabold text-white font-heading">Engr. Md. Hasmot Ali</h2>
+            <p className="text-xs text-slate-400 mt-0.5">Founder · HF Design &amp; Engineering Solutions · 10+ years practical work experience</p>
+
+            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-400 mt-4 mb-2">Services</p>
+            <div className="flex flex-wrap gap-1.5">
+              {SERVICES.map((s) => (
+                <span key={s} className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60 text-slate-200 font-medium">{s}</span>
+              ))}
             </div>
 
-            <h3 className="font-bold text-lg text-white font-heading mb-1">
-              Digital Visiting Card QR Code
-            </h3>
-            <p className="text-xs text-slate-400 mb-5 leading-relaxed">
-              Scan with any mobile camera or QR reader to instantly open this executive profile
-            </p>
-
-            {/* QR Box */}
-            <div className="bg-white p-4 rounded-2xl inline-block shadow-xl mb-4 border-2 border-amber-400/30">
-              {qrDataUrl ? (
-                <img
-                  src={qrDataUrl}
-                  alt="QR Code for Engr. Hasmot Ali's Digital Business Card"
-                  className="w-48 h-48 mx-auto"
-                />
-              ) : (
-                <div className="w-48 h-48 flex items-center justify-center text-slate-400 text-xs">
-                  Generating QR Code...
+            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-400 mt-4 mb-2">Phone</p>
+            <div className="space-y-1.5">
+              {[
+                { num: "01778-506500", note: "Call & WhatsApp", href: "tel:+8801778506500" },
+                { num: "01631-186218", note: "Call", href: "tel:+8801631186218" },
+              ].map((p) => (
+                <div key={p.num} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800">
+                  <span className="min-w-0">
+                    <span className="block text-sm font-bold text-white tracking-wide">{p.num}</span>
+                    <span className="block text-[10px] text-slate-400">{p.note}</span>
+                  </span>
+                  <a href={p.href} aria-label={`Call ${p.num}`}
+                    className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold hover:bg-amber-500/25 transition-colors">
+                    <Phone className="w-3 h-3" /> Call
+                  </a>
                 </div>
-              )}
+              ))}
             </div>
 
-            <p className="text-xs text-amber-400 font-bold mb-6 tracking-wider">
-              hf-engineering.vercel.app/card
-            </p>
-
-            {/* Action Buttons */}
-            <div className="space-y-2.5">
-              <button
-                onClick={handleDownloadQR}
-                className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-colors shadow-lg shadow-amber-500/20"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download High-Res QR (For Print Cards)</span>
-              </button>
-
-              <button
-                onClick={() => setShowQR(false)}
-                className="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors"
-              >
-                Close
-              </button>
+            <div className="flex gap-2 mt-4">
+              <Link href="/services" className="flex-1 text-center py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition-colors">Services</Link>
+              <Link href="/portfolio" className="flex-1 text-center py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition-colors">Portfolio</Link>
+              <Link href="/contact" className="flex-1 text-center py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition-colors">Contact</Link>
             </div>
+          </div>
+        </div>
+
+        <p className="text-center text-[11px] text-slate-500 mt-5 pb-2">
+          HF Design &amp; Engineering Solutions · hf-engineering.vercel.app/card
+        </p>
+      </div>
+
+      {showQR && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setShowQR(false)}>
+          <div className="relative bg-slate-900 border border-slate-700/80 rounded-2xl p-5 max-w-xs w-full text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setShowQR(false)} aria-label="Close QR code"
+              className="absolute top-3 right-3 p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="font-bold text-base text-white font-heading">Scan to open the digital card</h3>
+            <p className="text-[11px] text-slate-400 mt-1 mb-4">Point any phone camera at the code.</p>
+            <div className="bg-white p-3 rounded-2xl inline-block shadow-xl border-2 border-amber-400/30">
+              {qrDataUrl
+                ? <img src={qrDataUrl} alt="QR code linking to hf-engineering.vercel.app/card" className="w-44 h-44 mx-auto" />
+                : <div className="w-44 h-44 flex items-center justify-center text-slate-400 text-xs">Generating QR…</div>}
+            </div>
+            <p className="text-[11px] text-amber-400 font-bold mt-3 mb-4 tracking-wide">hf-engineering.vercel.app/card</p>
+            <button onClick={handleDownloadQR} disabled={!qrDataUrl}
+              className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+              <Download className="w-4 h-4" /> Download QR
+            </button>
+            <button onClick={() => setShowQR(false)}
+              className="w-full py-2 mt-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors">
+              Close
+            </button>
           </div>
         </div>
       )}

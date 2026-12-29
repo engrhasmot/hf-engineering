@@ -3,8 +3,8 @@ import { generateSEOMeta } from "@/lib/seo";
 
 // Server-rendered per-page metadata (the page itself is a client component).
 export const metadata: Metadata = generateSEOMeta({
-  title: "Plan Approval Guide & Checklist",
-  description: "Building plan approval checklist for Paurashava, Union Parishad and RAJUK: required documents, structural design, soil test and setback rules in Savar and Dhaka.",
+  title: "Approval Guide — Documents & Process",
+  description: "RAJUK and Municipality / Union Parishad building plan approval document checklist with a 5-step process. Tick what you have and see your file readiness.",
   path: "/approval-guide",
 });
 

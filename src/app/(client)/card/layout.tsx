@@ -3,8 +3,8 @@ import { generateSEOMeta } from "@/lib/seo";
 
 // Server-rendered per-page metadata (the page itself is a client component).
 export const metadata: Metadata = generateSEOMeta({
-  title: "Engr. Md. Hasmot Ali - Official Digital Business Card",
-  description: "Official digital business card of Engr. Md. Hasmot Ali, Founder and Principal Structural Consultant at HF Design & Engineering Solutions, Savar, Dhaka.",
+  title: "Engr. Md. Hasmot Ali — HF Digital Card",
+  description: "Digital card of Engr. Md. Hasmot Ali, Founder of HF Design & Engineering Solutions. Call, WhatsApp, save contact or share.",
   path: "/card",
 });
 

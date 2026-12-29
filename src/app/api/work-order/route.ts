@@ -37,10 +37,12 @@ export async function POST(req: Request) {
       status: 'pending',
     });
 
+    const esc = (v: string) =>
+      v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     sendEmail({
       to: process.env.ADMIN_EMAIL || '',
       subject: `New Work Order Request from ${parsed.data.name}`,
-      html: `A new work order request has been submitted.\n\nName: ${parsed.data.name}\nPhone: ${parsed.data.phone}\nProject: ${parsed.data.projectTitle}\nLocation: ${parsed.data.projectLocation}\nRequirements:\n${parsed.data.requirements}`,
+      html: `A new work order request has been submitted.<br><br>Name: ${esc(parsed.data.name)}<br>Phone: ${esc(parsed.data.phone)}<br>Project: ${esc(parsed.data.projectTitle)}<br>Location: ${esc(parsed.data.projectLocation)}<br>Requirements:<br>${esc(parsed.data.requirements)}`,
     }).catch(err => console.error('Email notification failed:', err));
 
     // Send admin notification

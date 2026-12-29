@@ -1,30 +1,147 @@
 "use client";
 
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+import type { CSSProperties } from "react";
+
+/**
+ * Last-resort error screen. It replaces the root layout, so it cannot rely on
+ * global styles or fonts — everything here is self-contained inline styling.
+ * Error details are never shown to visitors.
+ */
+export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const link: CSSProperties = {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 44,
+    padding: "0 14px",
+    borderRadius: 12,
+    border: "1px solid rgba(255,255,255,0.22)",
+    background: "rgba(255,255,255,0.07)",
+    color: "#ffffff",
+    fontSize: 13,
+    fontWeight: 800,
+    textDecoration: "none",
+  };
+
   return (
     <html lang="bn">
-      <body>
-        <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
-          <div className="text-center">
-            <h1 className="text-6xl font-bold text-destructive mb-4">!</h1>
-            <h2 className="text-2xl font-bold mb-2">কিছু ভুল হয়েছে</h2>
-            <p className="text-muted-foreground mb-8">
-              An unexpected error occurred. Please try again.
-            </p>
-            <button
-              onClick={reset}
-              className="bg-accent hover:bg-accent/90 text-primary-foreground font-bold h-12 px-8 text-lg rounded-lg"
+      <body
+        style={{
+          margin: 0,
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "#F8FAFC",
+          fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+          padding: "24px 16px",
+          boxSizing: "border-box",
+        }}
+      >
+        <main
+          style={{
+            width: "100%",
+            maxWidth: 560,
+            borderRadius: 24,
+            overflow: "hidden",
+            background: "linear-gradient(150deg,#081E36,#0B2A4A 58%,#123A63)",
+            color: "#ffffff",
+            boxShadow: "0 24px 60px -24px rgba(8,30,54,0.55)",
+            textAlign: "center",
+          }}
+        >
+          <div style={{ height: 4, background: "linear-gradient(90deg,#F59E0B,#FBBF24,#F59E0B)" }} />
+          <div style={{ padding: "32px 28px 36px" }}>
+            <div
+              aria-hidden="true"
+              style={{
+                margin: "0 auto",
+                width: 56,
+                height: 56,
+                borderRadius: 16,
+                background: "rgba(245,158,11,0.15)",
+                color: "#FBBF24",
+                display: "grid",
+                placeItems: "center",
+                fontSize: 28,
+                fontWeight: 900,
+              }}
             >
-              আবার চেষ্টা করুন
+              !
+            </div>
+            <p style={{ margin: "20px 0 0", fontSize: 11, fontWeight: 800, letterSpacing: "0.22em", color: "#FBBF24" }}>
+              SOMETHING WENT WRONG
+            </p>
+            <h1 style={{ margin: "8px 0 0", fontSize: 30, lineHeight: 1.2, fontWeight: 800 }}>
+              This page could not load
+            </h1>
+            <p style={{ margin: "8px 0 0", fontSize: 15, fontWeight: 700, color: "#FFC94D" }}>
+              দুঃখিত, পেজটি লোড করা যায়নি
+            </p>
+            <p style={{ margin: "12px auto 0", maxWidth: 440, fontSize: 14, lineHeight: 1.65, color: "#C7D5E6" }}>
+              Please try again in a moment. If it keeps happening, reach us on WhatsApp or by phone and we will help.
+            </p>
+
+            <button
+              type="button"
+              onClick={reset}
+              style={{
+                marginTop: 24,
+                minHeight: 48,
+                padding: "0 26px",
+                border: "none",
+                borderRadius: 12,
+                background: "linear-gradient(180deg,#FBBF24,#F59E0B)",
+                color: "#241a00",
+                fontSize: 14,
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              Try Again
             </button>
+
+            <nav
+              aria-label="Helpful links"
+              style={{
+                marginTop: 22,
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit,minmax(110px,1fr))",
+                gap: 8,
+              }}
+            >
+              <a href="/" style={link}>Home</a>
+              <a href="/services" style={link}>Services</a>
+              <a href="/portfolio" style={link}>Portfolio</a>
+              <a href="/contact" style={link}>Contact</a>
+            </nav>
+
+            <div
+              style={{
+                marginTop: 10,
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))",
+                gap: 8,
+              }}
+            >
+              <a
+                href="https://wa.me/8801778506500?text=Assalamu%20alaikum%2C%20I%20need%20help%20with%20my%20building%20project."
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ ...link, minHeight: 48, background: "#128C4B", border: "1px solid #128C4B", fontSize: 14 }}
+              >
+                WhatsApp Us
+              </a>
+              <a href="tel:+8801778506500" style={{ ...link, minHeight: 48, fontSize: 14 }}>
+                Call 01778-506500
+              </a>
+            </div>
+
+            <p style={{ margin: "20px 0 0", fontSize: 12, color: "#9FB4CC" }}>
+              HF Design &amp; Engineering Solutions · 01778-506500 · 01631-186218
+            </p>
           </div>
-        </div>
+        </main>
       </body>
     </html>
   );

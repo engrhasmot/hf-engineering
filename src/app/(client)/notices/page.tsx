@@ -1,28 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
-  Bell,
-  Search,
-  Pin,
-  Flame,
-  AlertTriangle,
-  Calendar,
-  Share2,
-  Phone,
-  ShieldCheck,
-  Loader2,
-  ExternalLink,
-  MessageCircle,
-  FileText
+  Bell, Search, Pin, Flame, AlertTriangle, Share2, Phone,
+  Loader2, X, RefreshCw, ChevronRight, CalendarDays,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import Link from "next/link";
 import SEOHead from "@/components/shared/SEOHead";
+import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 
 interface NoticeItem {
   _id: string;
@@ -31,289 +16,309 @@ interface NoticeItem {
   category: "holiday" | "engineering_tips" | "regulatory" | "offer" | "general";
   priority: "urgent" | "important" | "normal";
   isPinned: boolean;
-  publishedAt: string;
-  author: string;
-  createdAt: string;
+  publishedAt?: string;
+  author?: string;
+  createdAt?: string;
 }
 
-const DEFAULT_NOTICES: NoticeItem[] = [
-  {
-    _id: "default-notice-1",
-    title: "পৌরসভা ও সিটি কর্পোরেশন ভবন অনুমোদন: প্রয়োজনীয় দলিলের পূর্ণাঙ্গ চেকলিস্ট",
-    content: `পৌরসভা বা স্থানীয় পরিকল্পনা কর্তৃপক্ষ হতে ইমারত নির্মাণ অনুমোদনের জন্য ক্লায়েন্টদের নিম্নলিখিত কাগজপত্র প্রস্তুত রাখার পরামর্শ দেওয়া হচ্ছে:
-১. হালনাগাদ নামজারি (খারিজ) খতিয়ান ও চলতি সনের খাজনা দাখিলা রসিদ
-২. রেজিস্ট্রিকৃত মূল দলিলের সত্যায়িত ফটোকপি বা বায়া দলিল
-৩. সিএস, এসএ, আরএস ও বিএস মৌজা ম্যাপ (প্রযোজ্য ক্ষেত্রে)
-৪. সাইটের সীমানা নির্ধারণী ডিজিটাল সার্ভে ডিমারকেশন রিপোর্ট
-৫. অভিজ্ঞ আর্কিটেক্ট ও আইইবি রেজিস্টার্ড স্ট্রাকচারাল ইঞ্জিনিয়ার কর্তৃক স্বাক্ষরিত ব্লু-প্রিন্ট নকশা
-৬. সয়েল টেস্ট (মাটি পরীক্ষা) ও সাইট রিপোর্ট
+const CATEGORIES = [
+  { id: "all", label: "All Notices" },
+  { id: "regulatory", label: "পৌরসভা ও সরকারি নিয়ম" },
+  { id: "engineering_tips", label: "সাইট টিপস ও সতর্কতা" },
+  { id: "general", label: "সাধারণ নোটিশ" },
+  { id: "holiday", label: "ছুটির তালিকা" },
+  { id: "offer", label: "বিশেষ অফার" },
+] as const;
 
-কাগজপত্র প্রস্তুত সংক্রান্ত যেকোনো জটিলতায় আমাদের ইঞ্জিনিয়ারদের সাথে সরাসরি পরামর্শ করতে পারেন।`,
-    category: "regulatory",
-    priority: "important",
-    isPinned: true,
-    publishedAt: "2026-10-20T10:00:00.000Z",
-    author: "ইঞ্জিনিয়ার মোঃ হাসমত আলী (Diploma Engineer (Civil))",
-    createdAt: "2026-10-20T10:00:00.000Z",
-  },
-  {
-    _id: "default-notice-2",
-    title: "চলতি মৌসুমে ছাদ ঢালাই ও কংক্রিট কিউরিং সংক্রান্ত বিশেষ কারিগরি সতর্কতা",
-    content: `ভবন নির্মাণের দীর্ঘস্থায়ী স্থায়িত্ব ও ফাটল (Cracks) প্রতিরোধে ছাদ ঢালাইয়ের সময় নিম্নলিখিত নির্দেশনা কঠোরভাবে অনুসরণের পরামর্শ দেওয়া হলো:
-১. ঢালাইয়ের ওয়াটার-সিমেন্ট রেশিও ০.৪৫–০.৫০ এর মধ্যে রাখুন, অতিরিক্ত পানি কংক্রিটের শক্তি মারাত্মকভাবে হ্রাস করে।
-২. ঢালাই চলাকালে হাই-ফ্রিকোয়েন্সি নিডল ভাইব্রেটর ব্যবহার করে পর্যাপ্ত কমপ্যাকশন নিশ্চিত করুন।
-৩. ছাদ ঢালাইয়ের ২৪ ঘণ্টা পর থেকে টানা ২১ দিন পানি দিয়ে পুকুর বেঁধে (Ponding Method) নিরবচ্ছিন্ন কিউরিং করুন।
-৪. শাটারিং খোলার নির্ধারিত সময় (স্ল্যাব ১৪ দিন, বিম ২১ দিন) কোনো অবস্থাতেই সংক্ষেপ করবেন না।`,
-    category: "engineering_tips",
-    priority: "normal",
-    isPinned: false,
-    publishedAt: "2026-10-15T09:30:00.000Z",
-    author: "টেকনিক্যাল সুপারভিশন উইং, এইচএফ ইঞ্জিনিয়ারিং",
-    createdAt: "2026-10-15T09:30:00.000Z",
-  },
-  {
-    _id: "default-notice-3",
-    title: "বহুতল ভবনে বিএসআরএম/একেএস ৫০০W রড ও সিমেন্টের ল্যাব টেস্টের বাধ্যবাধকতা",
-    content: `বিএনবিসি ২০২০ বিল্ডিং কোড অনুসারে যেকোনো ৪ তলা বা তদূর্ধ্ব আবাসিক ও বাণিজ্যিক ভবনের কাঠামোগত নিরাপত্তার জন্য:
-১. ব্যবহৃত রড অবশ্যই ৫০০W / 72.5 Grade এর হাই-ইল্ড ডিফর্মড বার হতে হবে।
-২. সাইটে রড নামানোর পর বুয়েট বা অনুমোদিত সরকারি টেস্টিং ল্যাব থেকে ইল্ড স্ট্রেংথ ও ইলংগেশন টেস্ট সার্টিফিকেট নিশ্চিত করুন।
-৩. ভূগর্ভস্থ ফাউন্ডেশন ও কলাম বেসে সালফেট প্রতিরোধী পোর্টল্যান্ড কম্পোজিট সিমেন্ট ব্যবহারের পরামর্শ দেওয়া হচ্ছে।`,
-    category: "engineering_tips",
-    priority: "important",
-    isPinned: false,
-    publishedAt: "2026-10-10T11:00:00.000Z",
-    author: "স্ট্রাকচারাল কনসালটেন্সি টিম",
-    createdAt: "2026-10-10T11:00:00.000Z",
-  },
-  {
-    _id: "default-notice-4",
-    title: "অফিস ড্রয়িং কনসালটেন্সি ও সাইট পরিদর্শনের অগ্রিম অ্যাপয়েন্টমেন্ট শিডিউলিং",
-    content: `সম্মানিত ক্লায়েন্টদের অবগত করা যাচ্ছে যে, শনিবার থেকে বৃহস্পতিবার সকাল ৯:০০ টা থেকে রাত ৮:০০ টা পর্যন্ত আমাদের প্রধান কার্যালয়ে (সাভার রেডিও কলোনি) ড্রয়িং ও প্ল্যানিং কনসালটেন্সি সেবা প্রদান করা হয়।
-সরাসরি সাইট পরিদর্শন, মাটি পরীক্ষা বা সয়েল টেস্টের জন্য কমপক্ষে ২৪ ঘণ্টা পূর্বে ওয়েবসাইটের 'Book Appointment' পেজ অথবা সরাসরি হোয়াটসঅ্যাপে শিডিউল বুক করার অনুরোধ করা হলো।`,
-    category: "general",
-    priority: "normal",
-    isPinned: false,
-    publishedAt: "2026-10-05T08:00:00.000Z",
-    author: "এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস",
-    createdAt: "2026-10-05T08:00:00.000Z",
-  }
-];
+const catLabel = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? id;
 
-function safeFormatDate(d: any, fmt: string = "dd MMMM yyyy") {
-  if (!d) return "N/A";
-  try {
-    const obj = new Date(d);
-    if (isNaN(obj.getTime())) return "N/A";
-    return format(obj, fmt);
-  } catch {
-    return "N/A";
-  }
+function safeDate(d?: string) {
+  if (!d) return null;
+  const obj = new Date(d);
+  return isNaN(obj.getTime()) ? null : format(obj, "dd MMMM yyyy");
+}
+
+function PriorityBadge({ priority }: { priority: NoticeItem["priority"] }) {
+  if (priority === "urgent")
+    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold uppercase tracking-wide"><Flame className="w-3 h-3" /> Urgent</span>;
+  if (priority === "important")
+    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[9px] font-extrabold uppercase tracking-wide"><AlertTriangle className="w-3 h-3" /> Important</span>;
+  return <span className="inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[9px] font-extrabold uppercase tracking-wide">Normal</span>;
 }
 
 export default function PublicNoticesPage() {
-  const [notices, setNotices] = useState<NoticeItem[]>(DEFAULT_NOTICES);
+  const [notices, setNotices] = useState<NoticeItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState("all");
+  const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [selected, setSelected] = useState<NoticeItem | null>(null);
 
-  useEffect(() => {
-    fetch("/api/notices?audience=public")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.notices && Array.isArray(data.notices) && data.notices.length > 0) {
-          // Merge API notices with defaults if needed or use API notices
-          setNotices(data.notices);
-        } else {
-          setNotices(DEFAULT_NOTICES);
-        }
-      })
-      .catch(() => {
-        setNotices(DEFAULT_NOTICES);
-      })
-      .finally(() => setLoading(false));
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const res = await fetch("/api/notices?audience=public", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data?.notices)) throw new Error("Unexpected response");
+      const sorted = [...data.notices].sort((a, b) => {
+        if (!!b.isPinned !== !!a.isPinned) return b.isPinned ? 1 : -1;
+        return new Date(b.publishedAt || b.createdAt || 0).getTime()
+          - new Date(a.publishedAt || a.createdAt || 0).getTime();
+      });
+      setNotices(sorted);
+    } catch {
+      setNotices([]);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const categories = [
-    { id: "all", label: "সকল বিজ্ঞপ্তি" },
-    { id: "regulatory", label: "পৌরসভা ও সরকারি নিয়ম" },
-    { id: "engineering_tips", label: "সাইট টিপস ও সতর্কতা" },
-    { id: "general", label: "সাধারণ নোটিশ" },
-    { id: "holiday", label: "ছুটির তালিকা" },
-    { id: "offer", label: "বিশেষ অফার" },
-  ];
+  useEffect(() => { load(); }, [load]);
 
-  const filteredNotices = notices.filter((n) => {
-    const matchSearch =
-      n.title.toLowerCase().includes(search.toLowerCase()) ||
-      n.content.toLowerCase().includes(search.toLowerCase());
-    const matchCat = activeCategory === "all" || n.category === activeCategory;
-    return matchSearch && matchCat;
-  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSelected(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return notices.filter((n) =>
+      (activeCategory === "all" || n.category === activeCategory) &&
+      (!q || n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q))
+    );
+  }, [notices, search, activeCategory]);
+
+  const countFor = (id: string) =>
+    id === "all" ? notices.length : notices.filter((n) => n.category === id).length;
+
+  const shareHref = (n: NoticeItem) =>
+    `https://wa.me/?text=${encodeURIComponent(`${n.title}\n\n${n.content}\n\n— HF Engineering\nhttps://hf-engineering.vercel.app/notices`)}`;
 
   return (
-    <div className="min-h-screen bg-muted/20 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="flex-1 bg-slate-50 pb-10">
       <SEOHead
-        title="অফিসিয়াল নোটিশ বোর্ড ও কারিগরি নির্দেশনা"
-        description="এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনসের সরকারি প্ল্যান অনুমোদন, বিল্ডিং কোড, ছুটির নোটিশ ও সাইট সতর্কতা।"
+        title="Notices & Updates"
+        description="Official notices, regulatory updates, site guidance, holidays and offers published by HF Engineering — pinned first, then newest."
       />
 
-      <div className="max-w-4xl mx-auto space-y-8">
-        {/* Header */}
-        <div className="text-center space-y-3">
-          <div className="flex justify-center mb-2">
-            <div className="w-16 h-16 rounded-2xl bg-white border border-border/80 shadow-md p-2 flex items-center justify-center">
-              <img src="/images/logo.png" alt="HF Design & Engineering Solutions logo" className="w-full h-full object-contain" />
-            </div>
-          </div>
-          <Badge variant="outline" className="px-3.5 py-1 bg-accent/10 text-accent border-accent/25 text-xs font-bold">
-            <Bell className="w-3.5 h-3.5 mr-1" /> HF Design &amp; Engineering Solutions — Official Circulars
-          </Badge>
-          <h1 className="text-3xl sm:text-4xl font-black text-foreground tracking-tight font-heading">
-            অফিসিয়াল নোটিশ বোর্ড ও কারিগরি নির্দেশনা
-          </h1>
-          <p className="text-muted-foreground text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনসের অফিস সময়সূচি, পৌরসভা ও সরকারি প্ল্যান অনুমোদনের নিয়মাবলী এবং ভবন নির্মাণ সাইট সতর্কতা।
+      {/* Hero */}
+      <section className="bg-gradient-to-br from-[#071626] via-[#0B2A4A] to-[#071626] text-white">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <p className="text-[11px] font-extrabold tracking-[0.18em] uppercase text-amber-400 flex items-center gap-1.5">
+            <Bell className="w-3.5 h-3.5" /> HF Engineering
           </p>
-        </div>
-
-        {/* Search & Categories */}
-        <div className="space-y-4 max-w-2xl mx-auto">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-foreground" />
-            <Input
-              placeholder="নোটিশ বা নির্দেশনা খুঁজুন..."
-              className="pl-10 h-11 bg-background rounded-xl shadow-xs text-sm"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  activeCategory === cat.id
-                    ? "bg-accent text-primary-foreground shadow-xs font-bold"
-                    : "bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
-                }`}
-              >
-                {cat.label}
-              </button>
+          <h1 className="text-xl sm:text-3xl font-black font-heading tracking-tight mt-1.5">Notices &amp; Updates</h1>
+          <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mt-2 leading-relaxed">
+            Official notices, regulatory updates, site guidance, holidays and offers — published by HF Engineering, newest first.
+          </p>
+          <div className="flex flex-wrap gap-1.5 mt-3.5 text-[11px] font-semibold">
+            {["Pinned notices first", "Then newest published", "Public notices only"].map((t) => (
+              <span key={t} className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-slate-100">{t}</span>
             ))}
           </div>
         </div>
+      </section>
 
-        {/* Notice List */}
-        {loading ? (
-          <div className="text-center py-16">
-            <Loader2 className="w-8 h-8 animate-spin mx-auto text-accent" />
-            <p className="text-xs text-muted-foreground mt-2">নোটিশ বোর্ড লোড হচ্ছে...</p>
-          </div>
-        ) : filteredNotices.length === 0 ? (
-          <Card className="text-center py-12 border-dashed max-w-md mx-auto">
-            <CardContent className="space-y-3">
-              <Bell className="w-12 h-12 text-muted-foreground/50 mx-auto" />
-              <h3 className="text-base font-bold">কোনো নোটিশ পাওয়া যায়নি</h3>
-              <p className="text-xs text-muted-foreground">বর্তমানে এই ফিল্টারে কোনো সক্রিয় নোটিশ নেই।</p>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            {filteredNotices.map((notice) => (
-              <Card
-                key={notice._id}
-                className={`border-2 transition-all shadow-xs overflow-hidden ${
-                  notice.isPinned ? "border-accent/40 bg-card" : "bg-card"
-                }`}
-              >
-                <CardContent className="p-6 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-border pb-3.5">
-                    <div className="space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {notice.isPinned && (
-                          <Badge className="bg-accent text-primary-foreground font-bold text-[10px] gap-1">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-5">
+        {/* Search + categories */}
+        <div className="relative max-w-xl">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search" value={search} onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search notices" aria-label="Search notices"
+            className="w-full h-10 pl-9 pr-3 rounded-xl bg-white border border-slate-200 shadow-xs text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30"
+          />
+        </div>
+        <div className="flex gap-1.5 mt-3 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+          {CATEGORIES.map((cat) => (
+            <button key={cat.id} onClick={() => setActiveCategory(cat.id)} aria-pressed={activeCategory === cat.id}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                activeCategory === cat.id
+                  ? "bg-[#0B2A4A] text-white shadow-sm"
+                  : "bg-white border border-slate-200 text-slate-600 hover:border-amber-400/60 hover:text-slate-900"
+              }`}>
+              {cat.label}
+              {!loading && !error && <span className={activeCategory === cat.id ? "text-amber-400" : "text-slate-400"}> · {countFor(cat.id)}</span>}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid lg:grid-cols-[1.6fr_1fr] gap-4 items-start mt-4">
+          {/* List / states */}
+          <section aria-live="polite">
+            {loading ? (
+              <div className="space-y-2" aria-label="Loading notices">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="bg-white rounded-2xl border border-slate-200 p-4 animate-pulse">
+                    <div className="h-3 w-28 bg-slate-200 rounded" />
+                    <div className="h-4 w-3/4 bg-slate-200 rounded mt-2.5" />
+                    <div className="h-3 w-full bg-slate-100 rounded mt-2" />
+                    <div className="h-3 w-2/3 bg-slate-100 rounded mt-1.5" />
+                  </div>
+                ))}
+                <p className="text-[11px] text-slate-400 flex items-center gap-1.5 pt-1">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-600" /> Loading published notices…
+                </p>
+              </div>
+            ) : error ? (
+              <div className="bg-white rounded-2xl border border-rose-200 p-6 text-center">
+                <Bell className="w-9 h-9 text-rose-300 mx-auto" />
+                <h2 className="text-sm font-extrabold text-slate-900 mt-2.5">Notices could not be loaded</h2>
+                <p className="text-[11px] text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
+                  Something went wrong while loading the notice board. No notices are shown rather than
+                  out-of-date ones — please try again.
+                </p>
+                <button onClick={load}
+                  className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B2A4A] hover:bg-[#123a63] text-white text-xs font-bold transition-colors cursor-pointer">
+                  <RefreshCw className="w-3.5 h-3.5 text-amber-400" /> Try again
+                </button>
+              </div>
+            ) : notices.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center">
+                <Bell className="w-9 h-9 text-slate-300 mx-auto" />
+                <h2 className="text-sm font-extrabold text-slate-900 mt-2.5">No notices published yet</h2>
+                <p className="text-[11px] text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
+                  There are no public notices on the board right now. New notices will appear here as soon as they are published.
+                </p>
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center">
+                <Search className="w-9 h-9 text-slate-300 mx-auto" />
+                <h2 className="text-sm font-extrabold text-slate-900 mt-2.5">No matching notices</h2>
+                <p className="text-[11px] text-slate-500 mt-1">Nothing matches this search and category.</p>
+                <button onClick={() => { setSearch(""); setActiveCategory("all"); }}
+                  className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B2A4A] hover:bg-[#123a63] text-white text-xs font-bold transition-colors cursor-pointer">
+                  <RefreshCw className="w-3.5 h-3.5 text-amber-400" /> Clear search &amp; filter
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {filtered.map((n) => {
+                  const date = safeDate(n.publishedAt || n.createdAt);
+                  return (
+                    <article key={n._id}
+                      className={`bg-white rounded-2xl border shadow-xs p-4 transition-colors hover:border-amber-400/60 ${
+                        n.isPinned ? "border-amber-400/70 ring-1 ring-amber-400/30" : "border-slate-200"
+                      }`}>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {n.isPinned && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0B2A4A] text-amber-400 text-[9px] font-extrabold uppercase tracking-wide">
                             <Pin className="w-3 h-3" /> Pinned
-                          </Badge>
+                          </span>
                         )}
-                        {notice.priority === "urgent" && (
-                          <Badge className="bg-rose-600 text-white font-bold text-[10px] gap-1">
-                            <Flame className="w-3 h-3" /> জরুরি
-                          </Badge>
-                        )}
-                        {notice.priority === "important" && (
-                          <Badge className="bg-amber-600 text-white font-bold text-[10px] gap-1">
-                            <AlertTriangle className="w-3 h-3" /> গুরুত্বপূর্ণ
-                          </Badge>
-                        )}
-                        <Badge variant="outline" className="text-[10px] capitalize font-bold">
-                          {notice.category?.replace("_", " ")}
-                        </Badge>
+                        <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">{catLabel(n.category)}</span>
+                        <PriorityBadge priority={n.priority} />
                       </div>
-                      <h2 className="text-lg sm:text-xl font-bold text-foreground pt-0.5 font-heading">
-                        {notice.title}
-                      </h2>
-                    </div>
+                      <h2 className="text-sm sm:text-base font-extrabold font-heading text-slate-900 leading-snug mt-2">{n.title}</h2>
+                      <p className="text-xs text-slate-500 leading-relaxed mt-1 line-clamp-2 whitespace-pre-line">{n.content}</p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-100">
+                        <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                          {date && <><CalendarDays className="w-3.5 h-3.5" /> {date} · </>}Public notice
+                        </span>
+                        <span className="flex items-center gap-3">
+                          <a href={shareHref(n)} target="_blank" rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:underline">
+                            <Share2 className="w-3.5 h-3.5" /> Share
+                          </a>
+                          <button onClick={() => setSelected(n)}
+                            className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-[#0B2A4A] hover:text-amber-700 cursor-pointer">
+                            Read notice <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </span>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
 
-                    <span className="text-xs text-muted-foreground shrink-0 font-medium">
-                      {safeFormatDate(notice.publishedAt || notice.createdAt)}
-                    </span>
-                  </div>
+          {/* Sidebar */}
+          <aside className="space-y-3 lg:sticky lg:top-28">
+            <section className="bg-white border border-slate-200 rounded-2xl shadow-xs p-4 hidden lg:block">
+              <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Categories</h2>
+              <div className="mt-2 space-y-1">
+                {CATEGORIES.map((cat) => (
+                  <button key={cat.id} onClick={() => setActiveCategory(cat.id)}
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      activeCategory === cat.id ? "bg-[#0B2A4A] text-white" : "text-slate-600 hover:bg-slate-50"
+                    }`}>
+                    <span className="text-left">{cat.label}</span>
+                    {!loading && !error && <span className={activeCategory === cat.id ? "text-amber-400" : "text-slate-400"}>{countFor(cat.id)}</span>}
+                  </button>
+                ))}
+              </div>
+              <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mt-4">Priority</h2>
+              <ul className="mt-2 space-y-1.5 text-[11px] text-slate-500">
+                <li className="flex items-center gap-2"><PriorityBadge priority="urgent" /> Needs attention right away.</li>
+                <li className="flex items-center gap-2"><PriorityBadge priority="important" /> Please read before your next step.</li>
+                <li className="flex items-center gap-2"><PriorityBadge priority="normal" /> General information.</li>
+              </ul>
+            </section>
 
-                  <p className="text-sm text-muted-foreground whitespace-pre-line leading-relaxed bg-muted/20 p-4 rounded-xl border border-border/40 font-normal">
-                    {notice.content}
-                  </p>
-
-                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground pt-1">
-                    <span>
-                      প্রকাশক: <strong className="text-foreground font-semibold">{notice.author}</strong>
-                    </span>
-
-                    <div className="flex items-center gap-3">
-                      <a
-                        href={`https://wa.me/?text=${encodeURIComponent(`📢 *${notice.title}*\n\n${notice.content}\n\n- ${notice.author}\nএইচএফ ইঞ্জিনিয়ারিং\nhttps://hf-engineering.vercel.app/notices`)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-emerald-600 font-bold hover:underline"
-                      >
-                        <Share2 className="w-3.5 h-3.5" /> হোয়াটসঅ্যাপে শেয়ার
-                      </a>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
-
-        {/* Footer Support Banner */}
-        <div className="bg-accent/5 border border-accent/20 rounded-2xl p-6 text-center space-y-3">
-          <h3 className="text-base font-bold text-foreground font-heading">
-            আপনার চলমান প্রজেক্টের লাইভ স্ট্যাটাস দেখতে চান?
-          </h3>
-          <p className="text-xs text-muted-foreground max-w-xl mx-auto">
-            ড্রয়িং ফাইল ডাউনলোড, পেমেন্ট মানি রিসিট ও সাইট পরিদর্শনের রিপোর্ট দেখতে ক্লায়েন্ট পোর্টালে ভিজিট করুন।
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-1">
-            <Link href="/client-portal">
-              <Button size="sm" className="bg-accent hover:bg-accent/90 text-primary-foreground font-bold text-xs">
-                👤 ক্লায়েন্ট পোর্টাল খুলুন
-              </Button>
-            </Link>
-            <Link href="/track-plan">
-              <Button size="sm" variant="outline" className="text-xs font-bold">
-                <FileText className="w-3.5 h-3.5 mr-1 text-accent" /> ফাইল স্ট্যাটাস ট্র্যাক
-              </Button>
-            </Link>
-            <a href="tel:+8801778506500">
-              <Button size="sm" variant="outline" className="text-xs gap-1.5 font-bold">
-                <Phone className="w-3.5 h-3.5" /> 01778-506500
-              </Button>
-            </a>
-          </div>
+            <section className="bg-[#0B2A4A] text-white rounded-2xl shadow-sm p-4">
+              <h2 className="text-sm font-extrabold font-heading">Questions about a notice?</h2>
+              <p className="text-[11px] text-slate-300 leading-relaxed mt-1">
+                Message or call us — we will explain what it means for your project.
+              </p>
+              <a href="https://wa.me/8801778506500" target="_blank" rel="noopener noreferrer"
+                className="mt-3 w-full py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors">
+                <WhatsAppIcon className="w-4 h-4" /> WhatsApp · 01778-506500
+              </a>
+              <a href="tel:+8801631186218"
+                className="mt-2 w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                <Phone className="w-3.5 h-3.5 text-amber-400" /> Call · 01631-186218
+              </a>
+            </section>
+          </aside>
         </div>
       </div>
+
+      {/* Detail modal */}
+      {selected && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setSelected(null)} role="dialog" aria-modal="true" aria-label={selected.title}>
+          <div className="relative bg-white w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl shadow-2xl p-5"
+            onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setSelected(null)} aria-label="Close notice"
+              className="absolute top-3 right-3 p-1.5 rounded-full text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer">
+              <X className="w-5 h-5" />
+            </button>
+            <div className="flex flex-wrap items-center gap-1.5 pr-8">
+              {selected.isPinned && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0B2A4A] text-amber-400 text-[9px] font-extrabold uppercase tracking-wide">
+                  <Pin className="w-3 h-3" /> Pinned
+                </span>
+              )}
+              <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">{catLabel(selected.category)}</span>
+              <PriorityBadge priority={selected.priority} />
+            </div>
+            <h2 className="text-base sm:text-lg font-extrabold font-heading text-slate-900 leading-snug mt-2.5 pr-6">{selected.title}</h2>
+            <p className="text-[11px] text-slate-400 mt-1.5 flex flex-wrap items-center gap-x-2">
+              {safeDate(selected.publishedAt || selected.createdAt) && <span>{safeDate(selected.publishedAt || selected.createdAt)}</span>}
+              <span>Public notice</span>
+              {selected.author && <span>· {selected.author}</span>}
+            </p>
+            <p className="text-[13px] text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50 border border-slate-100 rounded-xl p-3.5 mt-3.5">
+              {selected.content}
+            </p>
+            <div className="grid grid-cols-2 gap-2 mt-4">
+              <a href={shareHref(selected)} target="_blank" rel="noreferrer"
+                className="py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors">
+                <Share2 className="w-3.5 h-3.5" /> Share on WhatsApp
+              </a>
+              <button onClick={() => setSelected(null)}
+                className="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

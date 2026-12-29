@@ -4,11 +4,14 @@ import PlanStatus from "@/models/plan-status.model";
 import Payment from "@/models/payment.model";
 import Agreement from "@/models/agreement.model";
 import Inspection from "@/models/inspection.model";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const limited = rateLimit(req, "public-verify", 30, 600000);
+  if (limited) return limited;
   try {
     const { id } = await params;
     if (!id || !id.trim()) {
@@ -45,8 +48,8 @@ export async function GET(
         location: plan.location,
         issueDate: plan.submissionDate || plan.createdAt,
         status: plan.currentStatus,
-        certifiedBy: "Engr. Hasmot Ali",
-        designation: "Chief Structural Consultant, Diploma Engineer (Civil)",
+        certifiedBy: "Engr. Md. Hasmot Ali",
+        designation: "Founder",
         authority: "HF Design & Engineering Solutions",
       });
     }
@@ -69,7 +72,7 @@ export async function GET(
         clientName: agreement.clientName,
         location: agreement.projectLocation,
         issueDate: agreement.createdAt,
-        status: agreement.status === "signed" ? "OFFICIALLY SIGNED & EXECUTED" : agreement.status.toUpperCase(),
+        status: agreement.status === "signed" ? "OFFICIALLY SIGNED & EXECUTED" : String(agreement.status || "").toUpperCase(),
         certifiedBy: "HF Legal & Technical Directorate",
         designation: "Authorized Signatory",
         authority: "HF Design & Engineering Solutions",
@@ -95,7 +98,7 @@ export async function GET(
         location: inspection.projectLocation,
         issueDate: inspection.inspectionDate || inspection.createdAt,
         status: "OFFICIALLY INSPECTED",
-        certifiedBy: inspection.inspectorName || "Engr. Hasmot Ali",
+        certifiedBy: inspection.inspectorName || "Engr. Md. Hasmot Ali",
         designation: "Site & Structural Inspector",
         authority: "HF Design & Engineering Solutions",
       });
@@ -149,9 +152,9 @@ export async function GET(
           clientName: estimate.clientName,
           location: estimate.location,
           issueDate: estimate.createdAt,
-          status: estimate.status.toUpperCase(),
-          certifiedBy: "Engr. Hasmot Ali",
-          designation: "Chief Estimator & Structural Consultant, Diploma Engineer (Civil)",
+          status: String(estimate.status || "").toUpperCase(),
+          certifiedBy: "Engr. Md. Hasmot Ali",
+          designation: "Founder",
           authority: "HF Design & Engineering Solutions",
         });
       }
@@ -172,7 +175,7 @@ export async function GET(
   } catch (error: any) {
     console.error("Verification Error:", error);
     return NextResponse.json(
-      { success: false, verified: false, error: error.message || "Failed to verify document" },
+      { success: false, verified: false, error: "Failed to verify document" },
       { status: 500 }
     );
   }

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "2D plans, 3D design, BOQ estimation, plan submission support and on-site supervision — building design and engineering services in Savar & Dhaka.",
+    "House plan design, complete building design, 3D design, structural design, BOQ estimation, soil test, plan submission support and site supervision across Bangladesh, including NRB clients. Fee: Contractual.",
   openGraph: {
     title: "Services | HF Design & Engineering Solutions",
     description:

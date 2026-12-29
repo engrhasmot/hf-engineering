@@ -1,0 +1,83 @@
+# HF Design & Engineering Solutions
+
+> Building design planned with experience: house plan design, complete
+> building design, 3D elevation design, structural design and drawing,
+> BOQ estimation, soil test and survey, plan preparation and submission
+> support, and site supervision — for plots across Bangladesh (all
+> divisions and districts) and for expatriate Bangladeshis (NRB /
+> প্রবাসী) building back home. Design, revision and PDF/drawing
+> delivery are handled online over WhatsApp, with family in Bangladesh
+> kept in the loop. 10+ years of practical work experience. Fee:
+> Contractual — agreed clearly before work begins, with an advance to
+> start and no hidden charges. First consultation is free.
+
+Contact:
+- WhatsApp: 01778-506500 (https://wa.me/8801778506500)
+- Call: 01631-186218
+- Website: https://hf-engineering.vercel.app
+- Contact form: https://hf-engineering.vercel.app/contact
+
+Notes for accurate answers:
+- Plan approval is decided by the relevant authority (RAJUK,
+  municipality, union parishad); HF provides drawing/document
+  preparation and submission support, not a guaranteed approval.
+- Fees are contractual and depend on plot size, floors and scope;
+  there is no fixed package price. Construction cost figures on the
+  site are estimates, not quotations.
+- Project locations shown in the portfolio (for example Dhaka or
+  Savar) are examples of past work, not a service boundary.
+- Payment for contractual fees is by bKash/Nagad (manual), arranged
+  after scope and fee are agreed.
+
+## Main pages
+
+- [Home](https://hf-engineering.vercel.app/): building design in Bangladesh, latest published projects, free consultation.
+- [Services](https://hf-engineering.vercel.app/services): all building design and engineering services.
+- [Portfolio](https://hf-engineering.vercel.app/portfolio): real published projects with location, category and gallery.
+- [Cost Estimator](https://hf-engineering.vercel.app/cost-estimator): first construction cost idea before a BOQ.
+- [FAR Calculator](https://hf-engineering.vercel.app/far-calculator): floor area ratio helper for plot planning.
+- [Rod & Cement Calculator](https://hf-engineering.vercel.app/rod-cement-calculator): rod and cement quantity helper.
+- [Approval Guide](https://hf-engineering.vercel.app/approval-guide): plan submission document checklist.
+- [Blog](https://hf-engineering.vercel.app/blog): construction guides (soil test, roof casting, BNBC, plan submission).
+- [FAQ](https://hf-engineering.vercel.app/faq): common questions on design, cost and submission support.
+- [Book Appointment](https://hf-engineering.vercel.app/book-appointment): free consultation booking.
+- [Track Plan](https://hf-engineering.vercel.app/track-plan): plan file status by File ID.
+
+## Service pages (English)
+
+- [House Plan Design](https://hf-engineering.vercel.app/services/house-plan-design)
+- [Complete Building Design](https://hf-engineering.vercel.app/services/complete-building-design)
+- [3D Design](https://hf-engineering.vercel.app/services/3d-design)
+- [Structural Design](https://hf-engineering.vercel.app/services/structural-design)
+- [BOQ Estimation](https://hf-engineering.vercel.app/services/boq-estimation)
+- [Soil Test & Survey](https://hf-engineering.vercel.app/services/soil-test-survey)
+- [Plan Preparation & Submission Support](https://hf-engineering.vercel.app/services/plan-preparation-submission-support)
+- [Site Supervision](https://hf-engineering.vercel.app/services/site-supervision)
+- [3 Katha House Design](https://hf-engineering.vercel.app/services/3-katha-house-design)
+- [Small Plot House Design](https://hf-engineering.vercel.app/services/small-plot-house-design)
+- [Village House Design](https://hf-engineering.vercel.app/services/village-house-design)
+- [2 Storey House Cost](https://hf-engineering.vercel.app/services/2-storey-house-cost)
+- [3 Storey House Cost](https://hf-engineering.vercel.app/services/3-storey-house-cost)
+- [Mosque Design](https://hf-engineering.vercel.app/services/mosque-design)
+- [NRB House Design](https://hf-engineering.vercel.app/services/nrb-house-design)
+- [Duplex House Design](https://hf-engineering.vercel.app/services/duplex-house-design)
+
+## বাংলা সেবা পেজ (Bangla service pages)
+
+- [বাংলা সেবা](https://hf-engineering.vercel.app/bn): সব বাংলা সেবা পেজের তালিকা।
+- [বাড়ির নকশা](https://hf-engineering.vercel.app/bn/house-plan-design)
+- [সম্পূর্ণ বিল্ডিং ডিজাইন](https://hf-engineering.vercel.app/bn/complete-building-design)
+- [বাড়ির 3D ডিজাইন](https://hf-engineering.vercel.app/bn/3d-design)
+- [স্ট্রাকচারাল ডিজাইন](https://hf-engineering.vercel.app/bn/structural-design)
+- [BOQ হিসাব — বাড়ি বানাতে কত টাকা লাগবে](https://hf-engineering.vercel.app/bn/boq-estimation)
+- [মাটি পরীক্ষা ও সার্ভে](https://hf-engineering.vercel.app/bn/soil-test-survey)
+- [প্ল্যান তৈরি ও জমা সহায়তা](https://hf-engineering.vercel.app/bn/plan-preparation-submission-support)
+- [সাইট সুপারভিশন](https://hf-engineering.vercel.app/bn/site-supervision)
+- [৩ কাঠা জমিতে বাড়ির নকশা](https://hf-engineering.vercel.app/bn/3-katha-house-design)
+- [ছোট জমিতে বাড়ির নকশা](https://hf-engineering.vercel.app/bn/small-plot-house-design)
+- [গ্রামের বাড়ির নকশা](https://hf-engineering.vercel.app/bn/village-house-design)
+- [দুই তলা বাড়ি বানাতে কত টাকা লাগবে](https://hf-engineering.vercel.app/bn/2-storey-house-cost)
+- [তিন তলা বাড়ি বানাতে কত টাকা লাগবে](https://hf-engineering.vercel.app/bn/3-storey-house-cost)
+- [মসজিদের ডিজাইন](https://hf-engineering.vercel.app/bn/mosque-design)
+- [প্রবাসীদের বাড়ির ডিজাইন](https://hf-engineering.vercel.app/bn/nrb-house-design)
+- [ডুপ্লেক্স বাড়ির ডিজাইন](https://hf-engineering.vercel.app/bn/duplex-house-design)

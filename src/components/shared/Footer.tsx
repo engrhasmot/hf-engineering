@@ -17,17 +17,20 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { SITE_CONFIG } from "@/lib/constants";
+import { whatsappLeadHref } from "@/lib/lead-source";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const { locale, tr } = useLanguage();
   const isBn = locale === "bn";
-  const waHref = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
+  const waHref = whatsappLeadHref(
+    SITE_CONFIG.whatsapp,
     isBn
       ? "আসসালামু আলাইকুম, আমি বিল্ডিং ডিজাইন ও প্ল্যান সংক্রান্ত তথ্য জানতে চাই।"
-      : "Hello HF Engineering, I would like to inquire about building design and plan consultancy."
-  )}`;
+      : "Hello HF Engineering, I would like to inquire about building design and plan consultancy.",
+    "Website footer"
+  );
 
   const services = isBn
     ? [
@@ -53,6 +56,8 @@ export default function Footer() {
     ? [
         { label: "নকশা পাঠান (ফ্রি কোটেশন)", href: "/sketch-upload", icon: UploadCloud },
         { label: "কনস্ট্রাকশন খরচ ক্যালকুলেটর", href: "/cost-estimator", icon: Calculator },
+        { label: "FAR ক্যালকুলেটর", href: "/far-calculator", icon: Calculator },
+        { label: "রড ও সিমেন্ট ক্যালকুলেটর", href: "/rod-cement-calculator", icon: Calculator },
         { label: "প্ল্যান অনুমোদন ট্র্যাকিং", href: "/track-plan", icon: Search },
         { label: "ক্লায়েন্ট পোর্টাল লগইন", href: "/client-portal", icon: FileCheck2 },
         { label: "অ্যাপয়েন্টমেন্ট ও সাইট ভিজিট", href: "/book-appointment", icon: Calendar },
@@ -62,6 +67,8 @@ export default function Footer() {
     : [
         { label: "Send Floor Sketch (Free Quote)", href: "/sketch-upload", icon: UploadCloud },
         { label: "Construction Cost Estimator", href: "/cost-estimator", icon: Calculator },
+        { label: "FAR Calculator", href: "/far-calculator", icon: Calculator },
+        { label: "Rod & Cement Calculator", href: "/rod-cement-calculator", icon: Calculator },
         { label: "Track Plan Submission Status", href: "/track-plan", icon: Search },
         { label: "Client Portal Login", href: "/client-portal", icon: FileCheck2 },
         { label: "Book Consultation", href: "/book-appointment", icon: Calendar },
@@ -79,6 +86,9 @@ export default function Footer() {
         { label: "সাধারণ জিজ্ঞাসা ও প্রশ্নোত্তর", href: "/faq" },
         { label: "ইঞ্জিনিয়ারিং ব্লগ ও টিপস", href: "/blog" },
         { label: "বাড়ির নকশা ও প্রবাসীদের ডিজাইন", href: "/bn/house-plan-design" },
+        { label: "প্রবাসীদের বাড়ির ডিজাইন (NRB)", href: "/bn/nrb-house-design" },
+        { label: "ডুপ্লেক্স বাড়ির ডিজাইন", href: "/bn/duplex-house-design" },
+        { label: "সব বাংলা সেবা", href: "/bn" },
         { label: "ওয়ার্ক অর্ডার", href: "/work-order" },
         { label: "যোগাযোগ", href: "/contact" },
       ]
@@ -91,6 +101,9 @@ export default function Footer() {
         { label: "Frequently Asked Questions (FAQ)", href: "/faq" },
         { label: "Engineering Blog & Insights", href: "/blog" },
         { label: "House Plan Design (Bangladesh & NRB)", href: "/services/house-plan-design" },
+        { label: "NRB House Design (Build from Abroad)", href: "/services/nrb-house-design" },
+        { label: "Duplex House Design", href: "/services/duplex-house-design" },
+        { label: "Bangla Services (বাংলা সেবা)", href: "/bn" },
         { label: "Work Order", href: "/work-order" },
         { label: "Contact", href: "/contact" },
       ];
@@ -167,16 +180,20 @@ export default function Footer() {
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
             <a
-              href="tel:01778506500"
+              href="tel:+8801631186218"
+              data-lead-source="footer-cta"
+              data-lead-channel="call"
               className="inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-extrabold hover:bg-white/20 transition-colors"
             >
               <Phone className="w-4 h-4 text-amber-400" />
-              01778-506500
+              {isBn ? "কল" : "Call"} 01631-186218
             </a>
             <a
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
+              data-lead-source="footer-cta"
+              data-lead-channel="whatsapp"
               className="inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-emerald-600 text-white text-sm font-extrabold hover:bg-emerald-700 transition-colors"
             >
               <WhatsAppIcon className="w-4 h-4" />
@@ -252,18 +269,38 @@ export default function Footer() {
               {isBn ? "যোগাযোগ" : "Contact"}
             </h3>
             {[
-              { num: "01778-506500", tel: "tel:01778506500" },
-              { num: "01631-186218", tel: "tel:01631186218" },
+              {
+                num: "01778-506500",
+                label: "WhatsApp",
+                href: waHref,
+                channel: "whatsapp",
+                external: true,
+              },
+              {
+                num: "01631-186218",
+                label: isBn ? "কল" : "Call",
+                href: "tel:+8801631186218",
+                channel: "call",
+                external: false,
+              },
             ].map((c) => (
               <a
                 key={c.num}
-                href={c.tel}
+                href={c.href}
+                {...(c.external
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
+                data-lead-source="footer-contact"
+                data-lead-channel={c.channel}
                 className="flex items-center gap-3 bg-white/[0.06] border border-white/10 rounded-xl px-3.5 py-3 mb-2.5 min-h-[52px] hover:border-amber-500/50 transition-colors"
               >
                 <span className="w-8 h-8 rounded-lg bg-amber-500/15 grid place-items-center shrink-0">
                   <Phone className="w-4 h-4 text-amber-400" />
                 </span>
-                <span className="text-sm font-extrabold text-white">{c.num}</span>
+                <span className="flex flex-col leading-tight">
+                  <span className="text-sm font-extrabold text-white">{c.num}</span>
+                  <span className="text-[11px] font-semibold text-[#93a3ba]">{c.label}</span>
+                </span>
               </a>
             ))}
             <Link

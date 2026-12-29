@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Sparkles, Calculator, BarChart3, Headset, ShieldCheck, Scan, FileImage, Brain, Cpu } from "lucide-react";
+import { Sparkles, Calculator, BarChart3, Headset, ShieldCheck, Scan, FileImage, Brain, Cpu, ArrowRight, Building2, Layers } from "lucide-react";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import dynamic from "next/dynamic";
 import SEOHead from "@/components/shared/SEOHead";
@@ -250,6 +251,61 @@ export default function CostEstimatorPage() {
               <BlueprintBOQAnalyzer />
             </motion.div>
           )}
+        </div>
+      </section>
+
+      {/* ── Free calculators (additive links) ── */}
+      <section className="py-10 bg-background border-t border-border">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl md:text-3xl font-bold font-heading text-center mb-2">
+            {tr("More free calculators", "আরও ফ্রি ক্যালকুলেটর")}
+          </h2>
+          <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-6">
+            {tr(
+              "Approximate, formula-open tools for early planning — not an authority approval and not a BOQ.",
+              "শুরুর পরিকল্পনার জন্য আনুমানিক, সূত্রসহ খোলা টুল — কর্তৃপক্ষের অনুমোদন নয়, BOQ-ও নয়।"
+            )}
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Link
+              href="/far-calculator"
+              data-lead-source="cost-estimator-to-far-calculator"
+              className="group rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:border-accent/60"
+            >
+              <span className="flex items-center justify-between gap-2 font-bold font-heading text-lg">
+                <span className="inline-flex items-center gap-2">
+                  <Building2 className="w-5 h-5 text-accent" />
+                  {tr("FAR Calculator", "FAR ক্যালকুলেটর")}
+                </span>
+                <ArrowRight className="w-4 h-4 text-accent transition group-hover:translate-x-0.5" />
+              </span>
+              <span className="mt-1.5 block text-sm text-muted-foreground leading-relaxed">
+                {tr(
+                  "Plot area in katha/sqft, road width, coverage and your confirmed FAR → approximate max floor area, footprint and floors.",
+                  "জমি কাঠা/বর্গফুটে, রাস্তার প্রস্থ, কভারেজ ও আপনার নিশ্চিত FAR → আনুমানিক সর্বোচ্চ ফ্লোর এরিয়া, ফুটপ্রিন্ট ও তলা।"
+                )}
+              </span>
+            </Link>
+            <Link
+              href="/rod-cement-calculator"
+              data-lead-source="cost-estimator-to-rod-cement-calculator"
+              className="group rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:border-accent/60"
+            >
+              <span className="flex items-center justify-between gap-2 font-bold font-heading text-lg">
+                <span className="inline-flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-accent" />
+                  {tr("Rod & Cement Calculator", "রড ও সিমেন্ট ক্যালকুলেটর")}
+                </span>
+                <ArrowRight className="w-4 h-4 text-accent transition group-hover:translate-x-0.5" />
+              </span>
+              <span className="mt-1.5 block text-sm text-muted-foreground leading-relaxed">
+                {tr(
+                  "Floor area, floors and structure type → approximate rod (kg/ton) and cement bags as a range, with editable assumptions.",
+                  "ফ্লোর এরিয়া, তলা ও স্ট্রাকচারের ধরন → বদলানো যায় এমন ধারণায় আনুমানিক রড (কেজি/টন) ও সিমেন্টের ব্যাগ পরিসর হিসেবে।"
+                )}
+              </span>
+            </Link>
+          </div>
         </div>
       </section>
 

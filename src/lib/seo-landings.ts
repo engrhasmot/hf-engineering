@@ -10,7 +10,12 @@
  * Rules kept here: Fee is always "Contractual" (no fixed price), no
  * specialist / guaranteed-approval / trusted-firm claims, plan work is
  * "preparation & submission support" (the authority decides approval).
+ *
+ * Next-batch landings live in seo-next-landings.ts (type-only import
+ * back to this file, so no runtime cycle) and are merged into
+ * SEO_LANDINGS below, add-only.
  */
+import { SEO_NEXT_LANDINGS } from "./seo-next-landings";
 
 export interface LandingFaq {
   q: string;
@@ -54,7 +59,7 @@ export interface SeoLanding {
   bn: LandingLocale;
 }
 
-export const SEO_LANDINGS: SeoLanding[] = [
+const SEO_LANDINGS_BASE: SeoLanding[] = [
   {
     slug: "house-plan-design",
     related: ["complete-building-design", "3d-design", "boq-estimation"],
@@ -1220,6 +1225,11 @@ export const SEO_LANDINGS: SeoLanding[] = [
       ],
     },
   },
+];
+
+export const SEO_LANDINGS: SeoLanding[] = [
+  ...SEO_LANDINGS_BASE,
+  ...SEO_NEXT_LANDINGS,
 ];
 
 export function getSeoLanding(slug: string): SeoLanding | undefined {

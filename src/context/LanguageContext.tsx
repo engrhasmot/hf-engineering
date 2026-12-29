@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export type Locale = "bn" | "en";
 
@@ -57,7 +58,7 @@ const translations: Record<Locale, Record<string, string>> = {
     // Common
     "common.brand": "HF Design & Engineering Solutions",
     "common.brandName": "HF Design & Engineering Solutions",
-    "common.tagline": "Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka.",
+    "common.tagline": "Building design, 3D elevation, structural drawing, BOQ and plan submission support across Bangladesh.",
     "common.callNow": "Call Now",
     "common.getEstimate": "Get Cost Estimate",
     "common.bookVisit": "Book Site Visit",
@@ -112,9 +113,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const tr = (en: string, bn: string): string => (locale === "bn" ? bn : en);
 
+  const pathname = usePathname();
   useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
+    // Bangla content routes always declare lang="bn", whatever the
+    // saved UI language is; other routes follow the UI locale.
+    const isBanglaRoute =
+      pathname === "/bn" || (pathname?.startsWith("/bn/") ?? false);
+    document.documentElement.lang = isBanglaRoute ? "bn" : locale;
+  }, [locale, pathname]);
 
   return (
     <LanguageContext.Provider value={{ locale, setLocale, toggleLocale, t, tr }}>

@@ -473,7 +473,7 @@ export default function FaqPage() {
       </section>
 
       {/* Category rail / chips + accordion */}
-      <div className="mx-auto grid max-w-6xl items-start gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[250px_1fr] lg:py-8">
+      <div className="mx-auto grid max-w-6xl items-start gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[270px_1fr] lg:py-8">
         <aside className="space-y-4 lg:sticky lg:top-24">
           <nav aria-label="FAQ বিভাগ" className="lg:rounded-2xl lg:border lg:border-border lg:bg-card lg:p-3 lg:shadow-sm">
             <h2 className="mb-2 hidden px-2 text-xs font-bold uppercase tracking-wide text-muted-foreground lg:block">
@@ -489,7 +489,7 @@ export default function FaqPage() {
                     type="button"
                     onClick={() => setActiveCategory(cat.id)}
                     aria-pressed={isActive}
-                    className={`flex min-h-10 items-center gap-2.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors lg:w-full lg:rounded-xl lg:border-0 lg:px-3 lg:py-2.5 lg:text-left lg:text-sm ${
+                    className={`flex min-h-10 max-w-full items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-left text-[13px] font-semibold transition-colors lg:w-full lg:items-start lg:rounded-xl lg:border-0 lg:px-3 lg:py-2.5 lg:text-[13px] ${
                       isActive
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-card text-foreground/80 hover:bg-muted/60"
@@ -502,9 +502,9 @@ export default function FaqPage() {
                     >
                       <Icon className="h-4 w-4" />
                     </span>
-                    <span className="min-w-0 flex-1 truncate">{cat.labelBn}</span>
+                    <span className="min-w-0 flex-1 leading-snug break-words">{cat.labelBn}</span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
                         isActive ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"
                       }`}
                     >

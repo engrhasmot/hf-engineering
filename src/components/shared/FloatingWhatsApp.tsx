@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import { SITE_CONFIG } from "@/lib/constants";
+import { withCurrentLeadSource } from "@/lib/lead-source";
 import { useLanguage } from "@/context/LanguageContext";
 import { X, Send, Compass, CreditCard, FileText, PhoneCall, CheckCircle2 } from "lucide-react";
 
@@ -75,7 +76,10 @@ export default function FloatingWhatsApp() {
   }, [isOpen]);
 
   const sendWhatsAppMessage = (text: string) => {
-    const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`;
+    // Append the lead source (first-touch UTM when present, otherwise
+    // the current page path) so the incoming WhatsApp lead is traceable.
+    const tagged = withCurrentLeadSource(text, "Floating WhatsApp");
+    const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(tagged)}`;
     window.open(url, "_blank", "noopener,noreferrer");
     setIsOpen(false);
     setCustomMsg("");
@@ -189,6 +193,8 @@ export default function FloatingWhatsApp() {
       {/* Floating Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
+        data-lead-source="floating-whatsapp"
+        data-lead-channel="whatsapp"
         className="flex items-center justify-center w-14 h-14 bg-[#25D366] hover:bg-[#1EBE5D] text-white rounded-full shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 relative group cursor-pointer"
         aria-label={tr("Chat on WhatsApp", "WhatsApp-এ চ্যাট করুন")}
       >

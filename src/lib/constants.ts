@@ -37,7 +37,7 @@ export const SITE_CONFIG = {
   slogan: 'পরিকল্পিত নকশা, নিরাপদ নির্মাণ',
   sloganEn: 'Planned Design, Safe Construction',
   description:
-    'Building design, 3D elevation, structural drawing, BOQ and plan submission support in Dhaka, Bangladesh.',
+    'Building design, house plan, 3D elevation, structural drawing, BOQ and plan submission support across Bangladesh, including expatriate (NRB) clients building back home.',
   url: getSiteUrl(),
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '8801778506500',
   // TODO: Verify exact Facebook page URL once configured

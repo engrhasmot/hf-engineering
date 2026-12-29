@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, MessageCircle, Phone } from "lucide-react";
 import { SITE_CONFIG, getSiteUrl } from "@/lib/constants";
+import { whatsappLeadHref } from "@/lib/lead-source";
 import { generateSEOMeta } from "@/lib/seo";
 import { SEO_LANDINGS } from "@/lib/seo-landings";
 
@@ -36,6 +37,15 @@ export function generateMetadata(): Metadata {
       "মাটি পরীক্ষা",
       "barir naksha",
       "bari banate koto taka lagbe",
+      "৩ কাঠা জমিতে বাড়ির নকশা",
+      "ছোট জমিতে বাড়ির নকশা",
+      "গ্রামের বাড়ির ডিজাইন",
+      "দুই তলা বাড়ি বানাতে কত টাকা লাগবে",
+      "তিন তলা বাড়ি বানাতে কত টাকা লাগবে",
+      "মসজিদের নকশা",
+      "3 katha barir design",
+      "gramer barir design",
+      "mosjider naksha",
     ],
     alternates: {
       canonical: `${siteUrl}/bn`,
@@ -51,9 +61,11 @@ export function generateMetadata(): Metadata {
 
 export default function BanglaIndexPage() {
   const siteUrl = getSiteUrl();
-  const whatsappHref = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
-    "আসসালামু আলাইকুম, আমি ফ্রি পরামর্শ চাই। আমার জমির বিবরণ: "
-  )}`;
+  const whatsappHref = whatsappLeadHref(
+    SITE_CONFIG.whatsapp,
+    "আসসালামু আলাইকুম, আমি ফ্রি পরামর্শ চাই। আমার জমির বিবরণ: ",
+    "Bangla services index"
+  );
   const callHref = `tel:+88${SITE_CONFIG.phone.replace(/-/g, "")}`;
 
   const jsonLd = [
@@ -90,7 +102,7 @@ export default function BanglaIndexPage() {
   ];
 
   return (
-    <div className="min-h-screen w-full bg-[#fbfaf6] text-[#16233c]">
+    <div lang="bn" className="min-h-screen w-full bg-[#fbfaf6] text-[#16233c]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -119,7 +131,9 @@ export default function BanglaIndexPage() {
             বাংলাদেশের যেকোনো বিভাগ বা জেলার জমির জন্য, আর প্রবাস থেকে দেশে বাড়ি
             বানানো বাংলাদেশিদের জন্য — বাড়ির নকশা, ডুপ্লেক্স বাড়ির ডিজাইন, বাড়ি
             বানাতে কত টাকা লাগবে তার BOQ হিসাব, বাড়ির 3D ডিজাইন, মাটি পরীক্ষা ও
-            রাজউক প্ল্যান জমার সহায়তা। WhatsApp-এ জমির মাপ পাঠিয়ে ফ্রি পরামর্শ
+            রাজউক প্ল্যান জমার সহায়তা। এছাড়া ৩ কাঠা ও ছোট জমিতে বাড়ির নকশা,
+            গ্রামের বাড়ির ডিজাইন, দুই ও তিন তলা বাড়ি বানাতে কত টাকা লাগবে তার
+            হিসাবের ধারণা এবং মসজিদের নকশা। WhatsApp-এ জমির মাপ পাঠিয়ে ফ্রি পরামর্শ
             নিন; ডিজাইন, রিভিশন ও PDF/ড্রইং ডেলিভারি অনলাইনে, পরিবারের সঙ্গে
             সমন্বয়সহ।
           </p>
@@ -128,6 +142,8 @@ export default function BanglaIndexPage() {
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
+              data-lead-source="bn-index"
+              data-lead-channel="whatsapp"
               className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-br from-[#f6c15c] to-[#e9a63a] px-6 text-sm font-extrabold text-[#1a1206] transition hover:brightness-105"
             >
               <MessageCircle className="h-4 w-4" /> WhatsApp {SITE_CONFIG.phoneSecondary}

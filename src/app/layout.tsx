@@ -49,13 +49,13 @@ export const metadata: Metadata = {
     template: "%s | HF Design & Engineering Solutions",
   },
   description:
-    "Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka.",
+    "Building design, house plan, 3D elevation, structural drawing, BOQ and plan submission support across Bangladesh, including expatriate (NRB) clients building back home. WhatsApp 01778-506500. Fee: Contractual.",
   keywords: [
     "HF Design & Engineering Solutions",
     "HF Engineering",
     "civil engineering Bangladesh",
-    "architectural design Savar",
-    "structural drafting Dhaka",
+    "architectural design Bangladesh",
+    "structural drafting Bangladesh",
     "BOQ estimation",
     "plan passing",
     "site supervision",
@@ -71,8 +71,8 @@ export const metadata: Metadata = {
     "construction cost estimator",
     "residential building design",
     "commercial building design",
-    // Bangladesh-wide + NRB / প্রবাসী audience (Savar/Dhaka above are
-    // examples only, not the service boundary).
+    // Bangladesh-wide + NRB / প্রবাসী audience. Project locations such
+    // as Dhaka or Savar are examples only, not the service boundary.
     "building design Bangladesh",
     "house plan design Bangladesh",
     "complete building design Bangladesh",
@@ -102,7 +102,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "HF Design & Engineering Solutions",
     description:
-      "Planned Design, Safe Construction — Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka.",
+      "Planned Design, Safe Construction — Building design, house plan, 3D elevation, structural drawing, BOQ and plan submission support across Bangladesh, including NRB clients building from abroad.",
     type: "website",
     url: getSiteUrl(),
     locale: "en_BD",
@@ -113,7 +113,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "HF Design & Engineering Solutions",
     description:
-      "Planned Design, Safe Construction — Building design, 3D elevation, structural drawing, BOQ and plan approval in Bangladesh.",
+      "Planned Design, Safe Construction — Building design, house plan, 3D elevation, structural drawing, BOQ and plan submission support across Bangladesh, including NRB clients building from abroad.",
     images: ["/og-image.png"],
   },
 };
@@ -132,6 +132,15 @@ export default function RootLayout({
       className={`${inter.variable} ${montserrat.variable} ${hindSiliguri.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans overflow-x-hidden">
+        {/* Bangla routes (/bn, /bn/*) declare lang="bn" before first
+            paint; LanguageProvider keeps it in sync after hydration.
+            Reading headers() here would force every page dynamic. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "if(location.pathname==='/bn'||location.pathname.indexOf('/bn/')===0){document.documentElement.lang='bn';}",
+          }}
+        />
         <LanguageProvider>
           {children}
         </LanguageProvider>
@@ -149,7 +158,7 @@ export default function RootLayout({
               "@id": `${getSiteUrl()}/#organization`,
               name: "HF Design & Engineering Solutions",
               alternateName: "HF",
-              description: "Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka.",
+              description: "Building design, house plan, 3D elevation, structural drawing, BOQ and plan submission support across Bangladesh, including expatriate (NRB) clients building back home.",
               url: getSiteUrl(),
               logo: `${getSiteUrl()}/images/logo.png`,
               telephone: "+880-1631-186218",

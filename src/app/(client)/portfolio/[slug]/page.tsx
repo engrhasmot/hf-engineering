@@ -13,6 +13,7 @@ import {
   Ruler,
 } from "lucide-react";
 import { SITE_CONFIG, getSiteUrl } from "@/lib/constants";
+import { whatsappLeadHref } from "@/lib/lead-source";
 import dbConnect from "@/lib/db";
 import { generateSEOMeta } from "@/lib/seo";
 import Project from "@/models/project.model";
@@ -41,6 +42,13 @@ interface ProjectShape {
   location: string;
   area?: number;
   stories?: string;
+  /** Floor label: stored stories value, or an explicit floor mention
+   *  parsed from the stored title/tags/description. Never invented. */
+  floorLabel?: string;
+  /** Service name only when stored on the document (service/services/
+   *  serviceType fields present on some records). */
+  service?: string;
+  updatedAt?: string;
   completionDate?: string;
   createdAt?: string;
   images: ProjectImageShape[];
@@ -106,8 +114,46 @@ function toIsoDate(value: unknown): string | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
+/**
+ * Explicit floor mention in stored text only (e.g. "G+5", "3 storey",
+ * "3-storey", "তিন তলা"). Returns undefined when the record does not
+ * state floors, so nothing is invented for the page.
+ */
+function parseFloorLabel(text: string): string | undefined {
+  const gPlus = text.match(/\bG\s*\+\s*(\d{1,2})\b/i);
+  if (gPlus) return `G+${gPlus[1]}`;
+  const storey = text.match(/\b(\d{1,2})[\s-]*(?:storey|story|storied|floor|tala)\b/i);
+  if (storey) return `${storey[1]} storey`;
+  const bangla: Record<string, string> = {
+    "এক তলা": "1 storey",
+    "দুই তলা": "2 storey",
+    "তিন তলা": "3 storey",
+    "চার তলা": "4 storey",
+    "পাঁচ তলা": "5 storey",
+    "ছয় তলা": "6 storey",
+  };
+  for (const [phrase, label] of Object.entries(bangla)) {
+    if (text.includes(phrase)) return label;
+  }
+  return undefined;
+}
+
+function normalizeService(raw: Record<string, unknown>): string | undefined {
+  for (const key of ["service", "services", "serviceType"]) {
+    const value = raw[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+    if (Array.isArray(value)) {
+      const parts = value.filter(
+        (item): item is string => typeof item === "string" && Boolean(item.trim())
+      );
+      if (parts.length) return parts.join(", ");
+    }
+  }
+  return undefined;
+}
+
 function normalizeProject(raw: Record<string, unknown>): ProjectShape {
-  return {
+  const project: ProjectShape = {
     title: String(raw.title ?? ""),
     slug: String(raw.slug ?? ""),
     description: String(raw.description ?? ""),
@@ -122,7 +168,9 @@ function normalizeProject(raw: Record<string, unknown>): ProjectShape {
     stories:
       typeof raw.stories === "string" && raw.stories.trim()
         ? raw.stories.trim()
-        : undefined,
+        : typeof raw.stories === "number" && raw.stories > 0
+          ? `${raw.stories} storey`
+          : undefined,
     completionDate: toIsoDate(raw.completionDate),
     createdAt: toIsoDate(raw.createdAt),
     images: normalizeImages(raw.images),
@@ -130,7 +178,16 @@ function normalizeProject(raw: Record<string, unknown>): ProjectShape {
       ? raw.tags.filter((tag): tag is string => typeof tag === "string" && Boolean(tag.trim()))
       : [],
     featured: raw.featured === true,
+    service: normalizeService(raw),
+    updatedAt: toIsoDate(raw.updatedAt),
+    floorLabel: undefined, // filled below from stored fields/text
   };
+  project.floorLabel =
+    project.stories ||
+    parseFloorLabel(
+      [project.title, project.category, ...project.tags, project.description].join(" ")
+    );
+  return project;
 }
 
 const getProject = cache(async (slug: string): Promise<ProjectShape | null> => {
@@ -150,9 +207,21 @@ async function getRelatedProjects(project: ProjectShape): Promise<ProjectShape[]
     .limit(24)
     .lean();
   const all = (rawList as unknown as Record<string, unknown>[]).map(normalizeProject);
-  const sameCategory = all.filter((item) => item.category === project.category);
-  const others = all.filter((item) => item.category !== project.category);
-  return [...sameCategory, ...others].slice(0, 3);
+  const projectTags = new Set(project.tags.map((tag) => tag.toLowerCase()));
+  const score = (item: ProjectShape) =>
+    (item.category === project.category ? 4 : 0) +
+    item.tags.filter((tag) => projectTags.has(tag.toLowerCase())).length * 2 +
+    (item.location &&
+    project.location &&
+    item.location.toLowerCase() === project.location.toLowerCase()
+      ? 1
+      : 0);
+  // Stable sort keeps newest-first order inside equal scores.
+  return all
+    .map((item, index) => ({ item, index, value: score(item) }))
+    .sort((a, b) => b.value - a.value || a.index - b.index)
+    .slice(0, 3)
+    .map((entry) => entry.item);
 }
 
 function absoluteImageUrl(url: string): string {
@@ -179,11 +248,20 @@ export async function generateMetadata({
   }
   if (!project) return {};
   const cover = project.images[0];
+  const factLine = [
+    categoryLabel(project.category),
+    project.floorLabel,
+    project.area ? `${project.area.toLocaleString("en-US")} sq ft` : undefined,
+    project.location,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const meta = generateSEOMeta({
     title: `${project.title} — ${project.location}`,
     description: truncate(
-      project.description ||
-        `${categoryLabel(project.category)} project in ${project.location} by HF Design & Engineering Solutions.`,
+      project.description
+        ? `${factLine}. ${project.description}`
+        : `${factLine} project by HF Design & Engineering Solutions, Bangladesh. Similar design anywhere in Bangladesh or for NRB owners — WhatsApp 01778-506500. Fee: Contractual.`,
       160
     ),
     path: `/portfolio/${project.slug}`,
@@ -195,6 +273,9 @@ export async function generateMetadata({
       project.title,
       `${categoryLabel(project.category)} ${project.location}`,
       `house design ${project.location}`,
+      "house design Bangladesh",
+      "NRB house design Bangladesh",
+      ...(project.floorLabel ? [`${project.floorLabel} house design Bangladesh`] : []),
       ...project.tags,
     ],
   };
@@ -272,18 +353,21 @@ export default async function PortfolioProjectPage({
   const cover = project.images[0];
   const gallery = project.images.slice(1);
   const publishedDate = project.completionDate || project.createdAt;
-  const whatsappHref = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
-    `Hello, I saw the project "${project.title}" (${project.location}) and I want a similar design. My plot details: `
-  )}`;
+  const whatsappHref = whatsappLeadHref(
+    SITE_CONFIG.whatsapp,
+    `Hello, I saw the project "${project.title}" (${project.location}) and I want a similar design. My plot details: `,
+    `Portfolio - ${project.slug}`
+  );
   const callHref = `tel:+88${SITE_CONFIG.phone.replace(/-/g, "")}`;
 
   const facts = [
     { label: "Category", value: categoryLabel(project.category) },
+    ...(project.service ? [{ label: "Service", value: project.service }] : []),
     { label: "Location", value: project.location },
     ...(project.area
       ? [{ label: "Area", value: `${project.area.toLocaleString("en-US")} sq ft` }]
       : []),
-    ...(project.stories ? [{ label: "Floors", value: project.stories }] : []),
+    ...(project.floorLabel ? [{ label: "Floors", value: project.floorLabel }] : []),
     ...(publishedDate
       ? [
           {
@@ -298,6 +382,37 @@ export default async function PortfolioProjectPage({
       : []),
   ];
 
+  // Internal service links matched from the stored category/tags/title
+  // only — a link appears when the record itself mentions that topic.
+  const topicText = [project.title, project.category, project.service ?? "", ...project.tags]
+    .join(" ")
+    .toLowerCase();
+  const serviceLinks: { href: string; label: string }[] = [];
+  const addServiceLink = (href: string, label: string) => {
+    if (!serviceLinks.some((link) => link.href === href)) {
+      serviceLinks.push({ href, label });
+    }
+  };
+  if (project.category === "3d-exterior" || project.category === "3d-interior" || topicText.includes("3d")) {
+    addServiceLink("/services/3d-design", "3D House Design");
+  }
+  if (project.category === "complete-building-design") {
+    addServiceLink("/services/complete-building-design", "Complete Building Design");
+  }
+  if (project.category === "2d-plan" || topicText.includes("structural")) {
+    addServiceLink("/services/structural-design", "Structural Design");
+  }
+  if (topicText.includes("duplex")) addServiceLink("/services/duplex-house-design", "Duplex House Design");
+  if (topicText.includes("mosque") || topicText.includes("মসজিদ")) addServiceLink("/services/mosque-design", "Mosque Design");
+  if (topicText.includes("village") || topicText.includes("গ্রাম")) addServiceLink("/services/village-house-design", "Village House Design");
+  if (topicText.includes("nrb") || topicText.includes("probashi") || topicText.includes("প্রবাসী")) {
+    addServiceLink("/services/nrb-house-design", "NRB House Design");
+  }
+  if (project.floorLabel === "2 storey") addServiceLink("/services/2-storey-house-cost", "2 Storey House Cost");
+  if (project.floorLabel === "3 storey") addServiceLink("/services/3-storey-house-cost", "3 Storey House Cost");
+  addServiceLink("/services/house-plan-design", "House Plan Design");
+  addServiceLink("/bn/house-plan-design", "বাড়ির নকশা (বাংলা)");
+
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -309,6 +424,20 @@ export default async function PortfolioProjectPage({
         ? { image: project.images.map((image) => absoluteImageUrl(image.url)) }
         : {}),
       ...(project.createdAt ? { datePublished: project.createdAt } : {}),
+      ...(project.updatedAt ? { dateModified: project.updatedAt } : {}),
+      additionalProperty: [
+        { "@type": "PropertyValue", name: "Category", value: categoryLabel(project.category) },
+        ...(project.service
+          ? [{ "@type": "PropertyValue", name: "Service", value: project.service }]
+          : []),
+        ...(project.floorLabel
+          ? [{ "@type": "PropertyValue", name: "Floors", value: project.floorLabel }]
+          : []),
+        ...(project.area
+          ? [{ "@type": "PropertyValue", name: "Area", value: `${project.area} sq ft` }]
+          : []),
+        { "@type": "PropertyValue", name: "Location", value: project.location },
+      ],
       ...(project.tags.length ? { keywords: project.tags.join(", ") } : {}),
       about: categoryLabel(project.category),
       contentLocation: { "@type": "Place", name: project.location },
@@ -381,9 +510,9 @@ export default async function PortfolioProjectPage({
                 {project.area.toLocaleString("en-US")} sq ft
               </span>
             ) : null}
-            {project.stories ? (
+            {project.floorLabel ? (
               <span className="inline-flex items-center gap-1.5">
-                <Building2 className="h-4 w-4 text-[#f6c15c]" /> {project.stories}
+                <Building2 className="h-4 w-4 text-[#f6c15c]" /> {project.floorLabel}
               </span>
             ) : null}
             {publishedDate ? (
@@ -403,6 +532,8 @@ export default async function PortfolioProjectPage({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
+              data-lead-source={`portfolio-${project.slug}`}
+              data-lead-channel="whatsapp"
               className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-br from-[#f6c15c] to-[#e9a63a] px-6 text-sm font-extrabold text-[#1a1206] transition hover:brightness-105"
             >
               <MessageCircle className="h-4 w-4" /> I want a similar design — WhatsApp{" "}
@@ -410,6 +541,8 @@ export default async function PortfolioProjectPage({
             </a>
             <a
               href={callHref}
+              data-lead-source={`portfolio-${project.slug}`}
+              data-lead-channel="call"
               className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#35507e] px-6 text-sm font-extrabold text-[#dbe7fa] transition hover:bg-white/10"
             >
               <Phone className="h-4 w-4" /> Call {SITE_CONFIG.phone}
@@ -435,9 +568,9 @@ export default async function PortfolioProjectPage({
               <span className="text-xs font-bold">No project photo published</span>
             </div>
           )}
-          {project.stories && (
+          {project.floorLabel && (
             <span className="absolute right-4 top-4 rounded-full bg-[#e9a63a] px-3 py-1 text-xs font-extrabold text-[#1a1206]">
-              {project.stories}
+              {project.floorLabel}
             </span>
           )}
         </div>
@@ -469,12 +602,19 @@ export default async function PortfolioProjectPage({
             </div>
           )}
           <div className="mt-6 grid gap-2.5">
-            <Link
-              href="/services/house-plan-design"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0B2A4A] px-5 text-sm font-extrabold text-white transition hover:bg-[#123a66]"
-            >
-              House Plan Design <ArrowRight className="h-4 w-4" />
-            </Link>
+            {serviceLinks.slice(0, 3).map((link, index) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={
+                  index === 0
+                    ? "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0B2A4A] px-5 text-sm font-extrabold text-white transition hover:bg-[#123a66]"
+                    : "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e4e0d4] px-5 text-sm font-extrabold text-[#0B2A4A] transition hover:border-[#e9a63a]"
+                }
+              >
+                {link.label} <ArrowRight className="h-4 w-4" />
+              </Link>
+            ))}
             <Link
               href="/services"
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#e4e0d4] px-5 text-sm font-extrabold text-[#0B2A4A] transition hover:border-[#e9a63a]"
@@ -522,10 +662,13 @@ export default async function PortfolioProjectPage({
       {gallery.length > 0 && (
         <section className="mx-auto max-w-[1180px] px-5 pt-10 sm:px-8 lg:px-12">
           <h2 className="font-heading text-2xl font-extrabold text-[#0B2A4A]">
-            Project gallery
+            Project gallery{" "}
+            <span className="text-base font-bold text-[#5c6b85]">
+              ({project.images.length} {project.images.length === 1 ? "photo" : "photos"})
+            </span>
           </h2>
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {gallery.map((image) => (
+            {gallery.map((image, index) => (
               <figure
                 key={image.url}
                 className="relative h-[240px] overflow-hidden rounded-[18px] border border-[#e4e0d4] bg-[#dfe6f2]"
@@ -541,6 +684,10 @@ export default async function PortfolioProjectPage({
                     Before
                   </span>
                 )}
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#081428]/85 to-transparent px-3 pb-2.5 pt-8 text-xs font-bold text-white">
+                  {image.alt || `${project.title} — photo ${index + 2}`}
+                  {project.location ? ` · ${project.location}` : ""}
+                </figcaption>
               </figure>
             ))}
           </div>
@@ -586,7 +733,8 @@ export default async function PortfolioProjectPage({
                     </span>
                     <span className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-[#5c6b85]">
                       <MapPin className="h-4 w-4 text-[#b97c1e]" /> {item.location}
-                      {item.stories ? ` · ${item.stories}` : ""}
+                      {item.floorLabel ? ` · ${item.floorLabel}` : ""}
+                      {item.area ? ` · ${item.area.toLocaleString("en-US")} sq ft` : ""}
                     </span>
                   </span>
                 </Link>
@@ -613,12 +761,16 @@ export default async function PortfolioProjectPage({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
+              data-lead-source={`portfolio-${project.slug}`}
+              data-lead-channel="whatsapp"
               className="inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-br from-[#f6c15c] to-[#e9a63a] px-6 text-sm font-extrabold text-[#1a1206] transition hover:brightness-105"
             >
               <MessageCircle className="h-4 w-4" /> WhatsApp {SITE_CONFIG.phoneSecondary}
             </a>
             <a
               href={callHref}
+              data-lead-source={`portfolio-${project.slug}`}
+              data-lead-channel="call"
               className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#35507e] px-6 text-sm font-extrabold text-[#dbe7fa] transition hover:bg-white/10"
             >
               <Phone className="h-4 w-4" /> Call {SITE_CONFIG.phone}

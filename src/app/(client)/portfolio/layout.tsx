@@ -4,7 +4,7 @@ import { generateSEOMeta } from "@/lib/seo";
 // Server-rendered per-page metadata (the page itself is a client component).
 export const metadata: Metadata = generateSEOMeta({
   title: "Portfolio",
-  description: "Project gallery of 2D architectural drawings, 3D renders, structural analysis and construction supervision across Savar and Dhaka.",
+  description: "Real project gallery: house plans, duplex and complete building design, 3D renders and structural drawings for plots across Bangladesh, including NRB owners building back home.",
   path: "/portfolio",
 });
 

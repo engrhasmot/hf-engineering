@@ -22,7 +22,20 @@ const SERVICE_SLUGS = [
   "soil-test-survey",
   "plan-preparation-submission-support",
   "site-supervision",
+  // Next SEO batch: topic landings, English at /services/<slug> and
+  // Bangla at /bn/<slug> (same route structure as above).
+  "3-katha-house-design",
+  "small-plot-house-design",
+  "village-house-design",
+  "2-storey-house-cost",
+  "3-storey-house-cost",
+  "mosque-design",
+  "nrb-house-design",
+  "duplex-house-design",
 ];
+
+// Standalone calculator tools (English routes).
+const CALCULATOR_PATHS = ["/far-calculator", "/rod-cement-calculator"];
 
 function xmlEscape(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -46,6 +59,12 @@ export async function GET() {
     { loc: `${BASE_URL}/about`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.8" },
     { loc: `${BASE_URL}/services`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.9" },
     { loc: `${BASE_URL}/cost-estimator`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
+    ...CALCULATOR_PATHS.map((path) => ({
+      loc: `${BASE_URL}${path}`,
+      lastmod: STATIC_LASTMOD,
+      changefreq: "monthly",
+      priority: "0.7",
+    })),
     { loc: `${BASE_URL}/track-plan`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.6" },
     { loc: `${BASE_URL}/book-appointment`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
     { loc: `${BASE_URL}/contact`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },

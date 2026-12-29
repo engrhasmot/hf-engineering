@@ -6,31 +6,78 @@ import { DEFAULT_BLOG_POSTS } from "@/lib/default-blogs";
 
 const BASE_URL = getSiteUrl();
 
+// Fixed lastmod for static pages: claiming "changed today" on every
+// request teaches crawlers to ignore lastmod. Bump this date when the
+// static pages actually change. DB pages use their real updatedAt.
+const STATIC_LASTMOD = new Date("2026-12-29T00:00:00.000Z");
+
+// Service landing pages (English at /services/<slug>, Bangla at
+// /bn/<slug> — matches src/lib/seo-landings.ts route structure).
+const SERVICE_SLUGS = [
+  "house-plan-design",
+  "complete-building-design",
+  "3d-design",
+  "structural-design",
+  "boq-estimation",
+  "soil-test-survey",
+  "plan-preparation-submission-support",
+  "site-supervision",
+];
+
 function xmlEscape(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+function toDate(value: unknown): Date {
+  const date = value instanceof Date ? value : value ? new Date(value as string) : STATIC_LASTMOD;
+  return Number.isNaN(date.getTime()) ? STATIC_LASTMOD : date;
+}
+
+interface SitemapPage {
+  loc: string;
+  lastmod: Date;
+  changefreq: string;
+  priority: string;
+}
+
 export async function GET() {
-  const staticPages = [
-    { loc: BASE_URL, lastmod: new Date(), changefreq: "weekly", priority: "1.0" },
-    { loc: `${BASE_URL}/about`, lastmod: new Date(), changefreq: "monthly", priority: "0.8" },
-    { loc: `${BASE_URL}/services`, lastmod: new Date(), changefreq: "monthly", priority: "0.9" },
-    { loc: `${BASE_URL}/cost-estimator`, lastmod: new Date(), changefreq: "monthly", priority: "0.7" },
-    { loc: `${BASE_URL}/track-plan`, lastmod: new Date(), changefreq: "weekly", priority: "0.6" },
-    { loc: `${BASE_URL}/book-appointment`, lastmod: new Date(), changefreq: "monthly", priority: "0.6" },
-    { loc: `${BASE_URL}/contact`, lastmod: new Date(), changefreq: "monthly", priority: "0.7" },
-    { loc: `${BASE_URL}/blog`, lastmod: new Date(), changefreq: "weekly", priority: "0.8" },
-    { loc: `${BASE_URL}/faq`, lastmod: new Date(), changefreq: "monthly", priority: "0.6" },
-    { loc: `${BASE_URL}/team`, lastmod: new Date(), changefreq: "monthly", priority: "0.7" },
-    { loc: `${BASE_URL}/portfolio`, lastmod: new Date(), changefreq: "weekly", priority: "0.8" },
-    { loc: `${BASE_URL}/approval-guide`, lastmod: new Date(), changefreq: "monthly", priority: "0.7" },
-    { loc: `${BASE_URL}/notices`, lastmod: new Date(), changefreq: "weekly", priority: "0.5" },
-    { loc: `${BASE_URL}/sketch-upload`, lastmod: new Date(), changefreq: "monthly", priority: "0.6" },
-    { loc: `${BASE_URL}/privacy`, lastmod: new Date(), changefreq: "yearly", priority: "0.3" },
-    { loc: `${BASE_URL}/terms`, lastmod: new Date(), changefreq: "yearly", priority: "0.3" },
+  const staticPages: SitemapPage[] = [
+    { loc: BASE_URL, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "1.0" },
+    { loc: `${BASE_URL}/about`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.8" },
+    { loc: `${BASE_URL}/services`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.9" },
+    { loc: `${BASE_URL}/cost-estimator`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
+    { loc: `${BASE_URL}/track-plan`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.6" },
+    { loc: `${BASE_URL}/book-appointment`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
+    { loc: `${BASE_URL}/contact`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
+    { loc: `${BASE_URL}/blog`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.8" },
+    { loc: `${BASE_URL}/faq`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
+    { loc: `${BASE_URL}/team`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
+    { loc: `${BASE_URL}/portfolio`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.8" },
+    { loc: `${BASE_URL}/approval-guide`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
+    { loc: `${BASE_URL}/notices`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.5" },
+    { loc: `${BASE_URL}/sketch-upload`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
+    { loc: `${BASE_URL}/privacy`, lastmod: STATIC_LASTMOD, changefreq: "yearly", priority: "0.3" },
+    { loc: `${BASE_URL}/terms`, lastmod: STATIC_LASTMOD, changefreq: "yearly", priority: "0.3" },
+    { loc: `${BASE_URL}/card`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.5" },
+    { loc: `${BASE_URL}/work-order`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.5" },
+    { loc: `${BASE_URL}/verify`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
+    ...SERVICE_SLUGS.map((slug) => ({
+      loc: `${BASE_URL}/services/${slug}`,
+      lastmod: STATIC_LASTMOD,
+      changefreq: "monthly",
+      priority: "0.8",
+    })),
+    { loc: `${BASE_URL}/bn`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.9" },
+    ...SERVICE_SLUGS.map((slug) => ({
+      loc: `${BASE_URL}/bn/${slug}`,
+      lastmod: STATIC_LASTMOD,
+      changefreq: "monthly",
+      priority: "0.7",
+    })),
   ];
 
-  const pages = [...staticPages];
+  const pages: SitemapPage[] = [...staticPages];
+  const seenBlogSlugs = new Set<string>();
 
   try {
     await dbConnect();
@@ -39,32 +86,64 @@ export async function GET() {
       Project.find({ status: "published" }).select("slug updatedAt").lean(),
     ]);
 
-    const seen = new Set<string>();
     for (const b of blogs as any[]) {
-      if (!b.slug || !/^[a-z0-9][a-z0-9-]*$/i.test(b.slug) || seen.has(b.slug)) continue;
-      seen.add(b.slug);
+      if (!b.slug || !/^[a-z0-9][a-z0-9-]*$/i.test(b.slug) || seenBlogSlugs.has(b.slug)) continue;
+      seenBlogSlugs.add(b.slug);
       pages.push({
-        loc: `${BASE_URL}/blog/${xmlEscape(b.slug)}`,
-        lastmod: b.updatedAt || new Date(),
+        loc: `${BASE_URL}/blog/${b.slug}`,
+        lastmod: toDate(b.updatedAt),
         changefreq: "monthly",
         priority: "0.6",
       });
     }
 
-    for (const b of DEFAULT_BLOG_POSTS) {
-      if (seen.has(b.slug)) continue;
-      pages.push({ loc: `${BASE_URL}/blog/${b.slug}`, lastmod: new Date(), changefreq: "monthly", priority: "0.6" });
+    const seenProjectSlugs = new Set<string>();
+    for (const project of projects as any[]) {
+      if (
+        !project.slug ||
+        !/^[a-z0-9][a-z0-9-]*$/i.test(project.slug) ||
+        seenProjectSlugs.has(project.slug)
+      ) {
+        continue;
+      }
+      seenProjectSlugs.add(project.slug);
+      pages.push({
+        loc: `${BASE_URL}/portfolio/${project.slug}`,
+        lastmod: toDate(project.updatedAt),
+        changefreq: "monthly",
+        priority: "0.6",
+      });
     }
-    void projects; // /portfolio is in staticPages above
   } catch {
-    // fallback to static only
+    // DB unavailable: static pages plus the default blog posts below
+    // still go out.
   }
 
-  const urlset = pages
+  // Default blog posts are always listed, even when the DB lookup failed.
+  for (const b of DEFAULT_BLOG_POSTS) {
+    if (seenBlogSlugs.has(b.slug)) continue;
+    seenBlogSlugs.add(b.slug);
+    pages.push({
+      loc: `${BASE_URL}/blog/${b.slug}`,
+      lastmod: STATIC_LASTMOD,
+      changefreq: "monthly",
+      priority: "0.6",
+    });
+  }
+
+  // Dedupe by URL, keeping the first (highest-priority) entry.
+  const seenLocs = new Set<string>();
+  const uniquePages = pages.filter((p) => {
+    if (seenLocs.has(p.loc)) return false;
+    seenLocs.add(p.loc);
+    return true;
+  });
+
+  const urlset = uniquePages
     .map(
       (p) => `  <url>
     <loc>${xmlEscape(p.loc)}</loc>
-    <lastmod>${(p.lastmod as Date).toISOString()}</lastmod>
+    <lastmod>${p.lastmod.toISOString()}</lastmod>
     <changefreq>${p.changefreq}</changefreq>
     <priority>${p.priority}</priority>
   </url>`

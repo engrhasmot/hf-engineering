@@ -2,13 +2,11 @@
 export const CANONICAL_SITE_URL = 'https://hf-engineering.vercel.app';
 
 export function getSiteUrl(): string {
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    if (!window.location.origin.includes('localhost') && !window.location.origin.includes('127.0.0.1')) {
-      return window.location.origin;
-    }
-  }
-
-  const envUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  // Canonical origin only: an explicitly configured NEXT_PUBLIC_SITE_URL
+  // wins, otherwise the live production origin. Per-deployment hosts
+  // (VERCEL_URL / preview origins / window.location) must never leak into
+  // canonicals, sitemap, robots or JSON-LD.
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (envUrl && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
     // The custom domain is not registered/published yet. Until it is,
     // only the live Vercel origin (or another explicitly configured live

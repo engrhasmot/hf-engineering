@@ -24,6 +24,9 @@ const hindSiliguri = Hind_Siliguri({
   weight: ["400", "500", "600", "700"],
   subsets: ["bengali"],
   display: "swap",
+  // Bengali font loads on demand (BN mode / Bangla text) instead of
+  // preloading 4 weight files on every English page load.
+  preload: false,
 });
 
 // Search-engine site verification, only emitted when configured in the

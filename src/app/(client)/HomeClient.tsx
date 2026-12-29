@@ -302,15 +302,15 @@ export default function HomePage({
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-24 lg:pt-32 lg:pb-28 grid lg:grid-cols-[1.15fr_.85fr] gap-10 items-center">
           <div>
             <motion.span
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ y: 10 }}
+              animate={{ y: 0 }}
               className="inline-flex items-center gap-2 text-[11px] font-extrabold tracking-[.18em] text-amber-300 bg-amber-400/10 border border-amber-400/40 px-3.5 py-1.5 rounded-full"
             >
               HF DESIGN &amp; ENGINEERING SOLUTIONS
             </motion.span>
             <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ y: 24 }}
+              animate={{ y: 0 }}
               transition={{ duration: 0.7 }}
               className="text-4xl sm:text-5xl lg:text-6xl font-black font-heading leading-[1.08] tracking-tight mt-5 mb-4"
             >
@@ -319,8 +319,8 @@ export default function HomePage({
               {tr("Planned with ", "পরিকল্পিত ")}<span className="text-amber-400">{tr("Experience", "অভিজ্ঞতায়")}</span>
             </motion.h1>
             <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ y: 18 }}
+              animate={{ y: 0 }}
               transition={{ duration: 0.7, delay: 0.15 }}
               className="text-base lg:text-lg text-blue-100/85 leading-relaxed max-w-xl"
             >
@@ -328,8 +328,8 @@ export default function HomePage({
               {tr("building design experience — 2D/3D design, BOQ estimation, plan submission support and site supervision, planned step by step for your plot.", "ভবন ডিজাইনের অভিজ্ঞতা — 2D/3D ডিজাইন, BOQ হিসাব, প্ল্যান জমা দেওয়ার সহায়তা ও সাইট তত্ত্বাবধান, আপনার প্লটের জন্য ধাপে ধাপে পরিকল্পিত।")}
             </motion.p>
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ y: 14 }}
+              animate={{ y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
               className="flex flex-col sm:flex-row gap-3 mt-7"
             >
@@ -378,8 +378,8 @@ export default function HomePage({
           </div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ scale: 0.96 }}
+            animate={{ scale: 1 }}
             transition={{ duration: 0.7, delay: 0.2 }}
             className="hf-floaty rounded-[18px] border border-white/20 bg-white/[.06] backdrop-blur-md p-4 shadow-2xl"
           >

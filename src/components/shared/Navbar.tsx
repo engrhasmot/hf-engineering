@@ -211,6 +211,7 @@ export default function Navbar() {
                 alt={tr("HF Design & Engineering Solutions logo", "HF Design & Engineering Solutions লোগো")}
                 width={140}
                 height={140}
+                sizes="(min-width: 1024px) 44px, 40px"
                 className="h-10 lg:h-11 w-auto object-contain shrink-0"
                 priority
               />

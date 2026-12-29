@@ -338,6 +338,10 @@ export default function Footer() {
             <Link href="/contact" className="hover:text-amber-400 transition-colors">
               {isBn ? "যোগাযোগ" : "Contact"}
             </Link>
+            <span>·</span>
+            <Link href="/sitemap" className="hover:text-amber-400 transition-colors">
+              {isBn ? "সাইটম্যাপ" : "Sitemap"}
+            </Link>
           </div>
         </div>
       </div>

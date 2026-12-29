@@ -70,6 +70,8 @@ interface LanguageContextType {
   setLocale: (locale: Locale) => void;
   toggleLocale: () => void;
   t: (key: string) => string;
+  /** Pick the string for the active language: tr("English", "বাংলা"). */
+  tr: (en: string, bn: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
@@ -77,6 +79,7 @@ const LanguageContext = createContext<LanguageContextType>({
   setLocale: () => {},
   toggleLocale: () => {},
   t: (key) => key,
+  tr: (en) => en,
 });
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
@@ -107,8 +110,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     return translations[locale]?.[key] || translations["en"]?.[key] || key;
   };
 
+  const tr = (en: string, bn: string): string => (locale === "bn" ? bn : en);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
   return (
-    <LanguageContext.Provider value={{ locale, setLocale, toggleLocale, t }}>
+    <LanguageContext.Provider value={{ locale, setLocale, toggleLocale, t, tr }}>
       {children}
     </LanguageContext.Provider>
   );

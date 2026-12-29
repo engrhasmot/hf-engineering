@@ -14,8 +14,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
+import { bn as bnLocale } from "date-fns/locale";
 import { toast } from "sonner";
 import SEOHead from "@/components/shared/SEOHead";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface VerifyRecord {
   verified: true;
@@ -40,9 +42,9 @@ type State =
   | { kind: "notfound" }
   | { kind: "error" };
 
-const money = (v: unknown): string | null =>
+const money = (v: unknown, locale: "en" | "bn"): string | null =>
   typeof v === "number" && Number.isFinite(v)
-    ? `৳${Math.round(v).toLocaleString("en-IN")}`
+    ? `৳${Math.round(v).toLocaleString(locale === "bn" ? "bn-BD" : "en-IN")}`
     : null;
 
 function Row({ label, value, mono }: { label: string; value?: string | null; mono?: boolean }) {
@@ -66,6 +68,7 @@ export default function DocumentVerificationPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const { tr } = useLanguage();
   const { id } = use(params);
   const [state, setState] = useState<State>({ kind: "loading" });
 
@@ -95,23 +98,26 @@ export default function DocumentVerificationPage({
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      toast.success("ভেরিফিকেশন লিংক কপি করা হয়েছে!");
+      toast.success(tr("Verification link copied!", "ভেরিফিকেশন লিংক কপি করা হয়েছে!"));
     } catch {
-      toast.error("লিংক কপি করা যায়নি — ব্রাউজারের ঠিকানা থেকে কপি করুন।");
+      toast.error(tr("Could not copy the link — copy it from the browser address bar.", "লিংক কপি করা যায়নি — ব্রাউজারের ঠিকানা থেকে কপি করুন।"));
     }
   };
 
   return (
     <div className="bg-slate-50 dark:bg-background pb-16">
       <SEOHead
-        title={`Verification - ${id}`}
-        description="Document record verification for HF Design & Engineering Solutions."
+        title={tr(`Verification - ${id}`, `যাচাই - ${id}`)}
+        description={tr(
+          "Document record verification for HF Design & Engineering Solutions.",
+          "এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস-এর ডকুমেন্ট রেকর্ড যাচাই।"
+        )}
       />
       <div className="mx-auto max-w-2xl px-4 pt-5">
         <div className="flex items-center justify-between gap-2">
           <Link href="/verify">
             <Button variant="ghost" size="sm" className="gap-1.5 text-xs font-bold">
-              <ArrowLeft className="h-4 w-4" /> অন্য ডকুমেন্ট খুঁজুন
+              <ArrowLeft className="h-4 w-4" /> {tr("Check another document", "অন্য ডকুমেন্ট খুঁজুন")}
             </Button>
           </Link>
           {state.kind === "verified" && (
@@ -121,7 +127,7 @@ export default function DocumentVerificationPage({
               className="gap-1.5 bg-card text-xs font-bold"
               onClick={copyLink}
             >
-              <Share2 className="h-3.5 w-3.5" /> শেয়ার লিংক কপি
+              <Share2 className="h-3.5 w-3.5" /> {tr("Copy share link", "শেয়ার লিংক কপি")}
             </Button>
           )}
         </div>
@@ -134,8 +140,7 @@ export default function DocumentVerificationPage({
             >
               <Loader2 className="h-9 w-9 animate-spin text-[#B97E00] dark:text-[#F2A900]" />
               <p className="text-sm font-semibold text-muted-foreground">
-                রেফারেন্স আইডি <span className="font-mono text-foreground">{id}</span> যাচাই
-                করা হচ্ছে…
+                {tr("Verifying reference ID", "রেফারেন্স আইডি")} <span className="font-mono text-foreground">{id}</span>{tr("…", " যাচাই করা হচ্ছে…")}
               </p>
             </div>
           )}
@@ -146,29 +151,34 @@ export default function DocumentVerificationPage({
                 <FileX className="h-7 w-7" />
               </div>
               <h1 className="mt-4 font-heading text-xl font-black text-foreground">
-                ডকুমেন্ট রেকর্ড পাওয়া যায়নি
+                {tr("Document record not found", "ডকুমেন্ট রেকর্ড পাওয়া যায়নি")}
               </h1>
               <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
-                রেফারেন্স আইডি{" "}
-                <strong className="font-mono text-foreground">{id}</strong> দিয়ে কোনো
-                রেকর্ড পাওয়া যায়নি। আইডিটি নথিতে ছাপা নম্বরের সঙ্গে হুবহু মিলিয়ে
-                আবার চেষ্টা করুন।
+                {tr("No record was found for reference ID ", "রেফারেন্স আইডি ")}
+                <strong className="font-mono text-foreground">{id}</strong>
+                {tr(
+                  ". Check the ID against the number printed on the document, exactly, and try again.",
+                  " দিয়ে কোনো রেকর্ড পাওয়া যায়নি। আইডিটি নথিতে ছাপা নম্বরের সঙ্গে হুবহু মিলিয়ে আবার চেষ্টা করুন।"
+                )}
               </p>
               <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
                 <Link href="/verify">
                   <Button className="w-full bg-[#0B2A4A] text-xs font-bold text-white hover:bg-[#123a63] sm:w-auto">
-                    পুনরায় রেফারেন্স আইডি লিখুন
+                    {tr("Enter the reference ID again", "পুনরায় রেফারেন্স আইডি লিখুন")}
                   </Button>
                 </Link>
                 <a
                   href={`https://wa.me/8801778506500?text=${encodeURIComponent(
-                    `Hello HF Engineering, I could not verify document reference ${id}. Please help.`
+                    tr(
+                      `Hello HF Engineering, I could not verify document reference ${id}. Please help.`,
+                      `আসসালামু আলাইকুম HF Engineering, ${id} রেফারেন্সের ডকুমেন্ট যাচাই করতে পারিনি। সাহায্য করুন।`
+                    )
                   )}`}
                   target="_blank"
                   rel="noreferrer"
                 >
                   <Button variant="outline" className="w-full gap-1.5 text-xs font-bold sm:w-auto">
-                    <MessageCircle className="h-3.5 w-3.5 text-[#12805c]" /> WhatsApp-এ জিজ্ঞাসা
+                    <MessageCircle className="h-3.5 w-3.5 text-[#12805c]" /> {tr("Ask on WhatsApp", "WhatsApp-এ জিজ্ঞাসা")}
                   </Button>
                 </a>
               </div>
@@ -181,17 +191,19 @@ export default function DocumentVerificationPage({
                 <AlertTriangle className="h-7 w-7" />
               </div>
               <h1 className="mt-4 font-heading text-xl font-black text-foreground">
-                যাচাই করা যায়নি
+                {tr("Could not verify", "যাচাই করা যায়নি")}
               </h1>
               <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
-                সার্ভার বা সংযোগের সমস্যায় রেকর্ডটি এখন দেখা যাচ্ছে না। এর মানে
-                ডকুমেন্টটি নেই বা অবৈধ — এমন নয়। একটু পরে আবার চেষ্টা করুন।
+                {tr(
+                  "A server or connection problem is stopping this record from showing right now. That does not mean the document does not exist or is invalid. Please try again in a moment.",
+                  "সার্ভার বা সংযোগের সমস্যায় রেকর্ডটি এখন দেখা যাচ্ছে না। এর মানে ডকুমেন্টটি নেই বা অবৈধ — এমন নয়। একটু পরে আবার চেষ্টা করুন।"
+                )}
               </p>
               <Button
                 onClick={lookup}
                 className="mt-5 gap-1.5 bg-[#F2A900] text-xs font-black text-[#0B2A4A] hover:bg-[#d89600]"
               >
-                <RotateCcw className="h-3.5 w-3.5" /> আবার চেষ্টা করুন
+                <RotateCcw className="h-3.5 w-3.5" /> {tr("Try again", "আবার চেষ্টা করুন")}
               </Button>
             </div>
           )}
@@ -206,12 +218,15 @@ export default function DocumentVerificationPage({
 }
 
 function VerifiedCard({ record, fallbackId }: { record: VerifyRecord; fallbackId: string }) {
-  const total = money(record.totalAmount);
-  const paid = money(record.paidAmount);
+  const { locale, tr } = useLanguage();
+  const total = money(record.totalAmount, locale);
+  const paid = money(record.paidAmount, locale);
   const issueDate = record.issueDate
     ? (() => {
         const d = new Date(record.issueDate);
-        return Number.isNaN(d.getTime()) ? null : format(d, "dd MMMM yyyy");
+        return Number.isNaN(d.getTime())
+          ? null
+          : format(d, "dd MMMM yyyy", locale === "bn" ? { locale: bnLocale } : undefined);
       })()
     : null;
 
@@ -225,10 +240,10 @@ function VerifiedCard({ record, fallbackId }: { record: VerifyRecord; fallbackId
           </span>
           <div>
             <h1 className="font-heading text-base font-black uppercase tracking-wide">
-              Record Verified
+              {tr("Record Verified", "রেকর্ড যাচাইকৃত")}
             </h1>
             <p className="text-[11px] text-slate-300">
-              {record.authority || "HF Design & Engineering Solutions"}
+              {record.authority || tr("HF Design & Engineering Solutions", "এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস")}
             </p>
           </div>
         </div>
@@ -244,30 +259,33 @@ function VerifiedCard({ record, fallbackId }: { record: VerifyRecord; fallbackId
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/logo.png"
-            alt="HF Design & Engineering Solutions logo"
+            alt={tr("HF Design & Engineering Solutions logo", "এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস লোগো")}
             className="h-12 w-12 shrink-0 object-contain"
           />
           <div className="min-w-0">
             <p className="font-heading text-[15px] font-black leading-tight text-foreground">
-              HF Design &amp; Engineering Solutions
+              {tr("HF Design & Engineering Solutions", "এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস")}
             </p>
             <p className="text-[11px] font-semibold text-muted-foreground">
-              Civil Engineering · Structural Design · Plan Submission Support
+              {tr(
+                "Civil Engineering · Structural Design · Plan Submission Support",
+                "সিভিল ইঞ্জিনিয়ারিং · স্ট্রাকচারাল ডিজাইন · প্ল্যান জমা দেওয়ার সহায়তা"
+              )}
             </p>
           </div>
         </div>
 
         <div className="divide-y divide-border/70">
-          <Row label="Document Reference" value={record.documentId || fallbackId} mono />
-          <Row label="Classification" value={record.documentType} />
-          <Row label="Project Title" value={record.title} />
-          <Row label="Client Name" value={record.clientName} />
-          <Row label="Location" value={record.location} />
-          <Row label="Service" value={record.serviceType} />
-          <Row label="Issue / Recorded Date" value={issueDate} />
-          <Row label="Record Status" value={record.status} />
-          <Row label="Total Amount" value={total} mono />
-          <Row label="Paid Amount" value={paid} mono />
+          <Row label={tr("Document Reference", "ডকুমেন্ট রেফারেন্স")} value={record.documentId || fallbackId} mono />
+          <Row label={tr("Classification", "শ্রেণিবিভাগ")} value={record.documentType} />
+          <Row label={tr("Project Title", "প্রজেক্টের শিরোনাম")} value={record.title} />
+          <Row label={tr("Client Name", "ক্লায়েন্টের নাম")} value={record.clientName} />
+          <Row label={tr("Location", "অবস্থান")} value={record.location} />
+          <Row label={tr("Service", "সেবা")} value={record.serviceType} />
+          <Row label={tr("Issue / Recorded Date", "ইস্যু / রেকর্ডের তারিখ")} value={issueDate} />
+          <Row label={tr("Record Status", "রেকর্ডের অবস্থা")} value={record.status} />
+          <Row label={tr("Total Amount", "মোট পরিমাণ")} value={total} mono />
+          <Row label={tr("Paid Amount", "পরিশোধিত পরিমাণ")} value={paid} mono />
         </div>
 
         {/* Signatory: Founder only, per approved demo. The API designation
@@ -278,22 +296,23 @@ function VerifiedCard({ record, fallbackId }: { record: VerifyRecord; fallbackId
           </span>
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              Document Signatory
+              {tr("Document Signatory", "ডকুমেন্ট স্বাক্ষরকারী")}
             </p>
             <p className="text-sm font-black text-foreground">
               Engr. Md. Hasmot Ali{" "}
-              <span className="font-bold text-[#B97E00] dark:text-[#F2A900]">— Founder</span>
+              <span className="font-bold text-[#B97E00] dark:text-[#F2A900]">— {tr("Founder", "প্রতিষ্ঠাতা")}</span>
             </p>
             <p className="text-[11px] text-muted-foreground">
-              HF Design &amp; Engineering Solutions
+              {tr("HF Design & Engineering Solutions", "এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস")}
             </p>
           </div>
         </div>
 
         <p className="pt-4 text-center text-[11px] leading-relaxed text-muted-foreground">
-          এই পেজটি দেখায় যে উপরের রেফারেন্স আইডির রেকর্ড HF Design &amp;
-          Engineering Solutions-এর রেকর্ডে রয়েছে। নথির বিষয়বস্তু নিয়ে প্রশ্ন
-          থাকলে রেফারেন্স আইডিসহ যোগাযোগ করুন।
+          {tr(
+            "This page shows that the record for the reference ID above exists in the records of HF Design & Engineering Solutions. If you have questions about the document contents, contact us with the reference ID.",
+            "এই পেজটি দেখায় যে উপরের রেফারেন্স আইডির রেকর্ড HF Design & Engineering Solutions-এর রেকর্ডে রয়েছে। নথির বিষয়বস্তু নিয়ে প্রশ্ন থাকলে রেফারেন্স আইডিসহ যোগাযোগ করুন।"
+          )}
         </p>
       </div>
     </article>

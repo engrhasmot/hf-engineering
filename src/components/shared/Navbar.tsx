@@ -40,7 +40,7 @@ export default function Navbar() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const pathname = usePathname();
-  const { locale, toggleLocale, t } = useLanguage();
+  const { locale, toggleLocale, t, tr } = useLanguage();
   const isBn = locale === "bn";
   const waHref = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${WA_TEXT(isBn)}`;
 
@@ -208,7 +208,7 @@ export default function Navbar() {
             <Link href="/" className="shrink-0 flex items-center gap-2 min-w-0">
               <Image
                 src="/images/logo.png"
-                alt="HF Design & Engineering Solutions logo"
+                alt={tr("HF Design & Engineering Solutions logo", "HF Design & Engineering Solutions লোগো")}
                 width={140}
                 height={140}
                 className="h-10 lg:h-11 w-auto object-contain shrink-0"
@@ -216,16 +216,16 @@ export default function Navbar() {
               />
               <span className="flex flex-col leading-tight min-w-0">
                 <span className="text-sm sm:text-[15px] font-extrabold tracking-tight text-[#0a1e3c] whitespace-nowrap">
-                  HF Design &amp; Engineering
+                  {"HF Design & Engineering"}
                 </span>
                 <span className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase whitespace-nowrap">
-                  Solutions
+                  {"Solutions"}
                 </span>
               </span>
             </Link>
 
             {/* Desktop menu */}
-            <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main">
+            <nav className="hidden lg:flex items-center gap-0.5" aria-label={tr("Main", "প্রধান")}>
               {navLink("/", t("nav.home"))}
               {navLink("/services", t("nav.services"))}
               {navLink("/portfolio", t("nav.portfolio"))}
@@ -303,7 +303,7 @@ export default function Navbar() {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="WhatsApp"
+                aria-label={tr("WhatsApp", "WhatsApp-এ বার্তা পাঠান")}
                 className="w-10 h-10 grid place-items-center rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
               >
                 <WhatsAppIcon className="w-5 h-5" />
@@ -323,7 +323,7 @@ export default function Navbar() {
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="WhatsApp"
+                aria-label={tr("WhatsApp", "WhatsApp-এ বার্তা পাঠান")}
                 className="w-10 h-10 grid place-items-center rounded-xl bg-emerald-600 text-white active:scale-95 transition"
               >
                 <WhatsAppIcon className="w-5 h-5" />
@@ -338,7 +338,7 @@ export default function Navbar() {
               <button
                 onClick={() => setIsOpen(true)}
                 className="w-10 h-10 grid place-items-center rounded-xl bg-[#0a1e3c] text-white active:scale-95 transition"
-                aria-label="Open menu"
+                aria-label={tr("Open menu", "মেনু খুলুন")}
                 aria-expanded={isOpen}
               >
                 <Menu className="h-5 w-5" />
@@ -383,27 +383,27 @@ export default function Navbar() {
           <div className="bg-[#0a1e3c] text-white p-4 flex items-center gap-2.5">
             <Image
               src="/images/logo.png"
-              alt="HF Design & Engineering Solutions logo"
+              alt={tr("HF Design & Engineering Solutions logo", "HF Design & Engineering Solutions লোগো")}
               width={96}
               height={96}
               className="h-9 w-auto object-contain shrink-0"
             />
             <span className="flex flex-col leading-tight min-w-0">
-              <span className="text-sm font-extrabold whitespace-nowrap">HF Design &amp; Engineering</span>
+              <span className="text-sm font-extrabold whitespace-nowrap">{"HF Design & Engineering"}</span>
               <span className="text-[10px] font-semibold tracking-wider text-[#c9d6ea] uppercase">
-                Solutions
+                {"Solutions"}
               </span>
             </span>
             <button
               onClick={() => setIsOpen(false)}
-              aria-label="Close menu"
+              aria-label={tr("Close menu", "মেনু বন্ধ করুন")}
               className="ml-auto w-9 h-9 grid place-items-center rounded-lg bg-white/15 shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <nav className="p-3" aria-label="Mobile">
+          <nav className="p-3" aria-label={tr("Mobile", "মোবাইল")}>
             {drawerLinks.map((item) => {
               const active = pathname === item.href;
               return (
@@ -486,7 +486,7 @@ export default function Navbar() {
       <nav
         className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-200 grid grid-cols-5 px-1.5 pt-1.5"
         style={{ paddingBottom: "calc(0.5rem + env(safe-area-inset-bottom, 0px))" }}
-        aria-label="Bottom"
+        aria-label={tr("Bottom", "নিচের নেভিগেশন")}
       >
         {bottomTabs.map((tab) => {
           const Icon = tab.icon;
@@ -530,7 +530,7 @@ export default function Navbar() {
 
         <button
           onClick={() => setIsOpen(true)}
-          aria-label="Open menu"
+          aria-label={tr("Open menu", "মেনু খুলুন")}
           aria-expanded={isOpen}
           className="flex flex-col items-center justify-center gap-0.5 min-h-12 rounded-xl text-[10.5px] font-extrabold text-slate-500"
         >

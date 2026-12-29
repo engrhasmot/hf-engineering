@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import { SITE_CONFIG } from "@/lib/constants";
+import { useLanguage } from "@/context/LanguageContext";
 import { X, Send, Compass, CreditCard, FileText, PhoneCall, CheckCircle2 } from "lucide-react";
 
 interface QuickAction {
@@ -11,7 +12,8 @@ interface QuickAction {
   icon: any;
   labelBn: string;
   labelEn: string;
-  message: string;
+  messageBn: string;
+  messageEn: string;
 }
 
 const QUICK_ACTIONS: QuickAction[] = [
@@ -20,32 +22,37 @@ const QUICK_ACTIONS: QuickAction[] = [
     icon: Compass,
     labelBn: "চুক্তিভিত্তিক ফি ও ফ্রি পরামর্শ",
     labelEn: "Contractual Fee & Free Consultation",
-    message: "আসসালামু আলাইকুম, আমি ফ্রি পরামর্শ নিতে চাই এবং আমার বাড়ির আর্কিটেকচারাল ২D/৩D ডিজাইন কাজের পরিধি অনুযায়ী চুক্তিভিত্তিক ফি সম্পর্কে জানতে চাই।",
+    messageBn: "আসসালামু আলাইকুম, আমি ফ্রি পরামর্শ নিতে চাই এবং আমার বাড়ির আর্কিটেকচারাল ২D/৩D ডিজাইন কাজের পরিধি অনুযায়ী চুক্তিভিত্তিক ফি সম্পর্কে জানতে চাই।",
+    messageEn: "Assalamu alaikum, I would like a free consultation and want to know the contractual fee for my house architectural 2D/3D design work according to its scope.",
   },
   {
     id: "site-visit",
     icon: PhoneCall,
     labelBn: "সাইট ভিজিট ও ইঞ্জিনিয়ার কনসালটেন্সি",
     labelEn: "Site Visit & Engineering Advice",
-    message: "আসসালামু আলাইকুম, আমি সাইট পরিদর্শন ও কনসালটেন্সির জন্য ইঞ্জিনিয়ার হাসমত আলীর অ্যাপয়েন্টমেন্ট নিতে চাই।",
+    messageBn: "আসসালামু আলাইকুম, আমি সাইট পরিদর্শন ও কনসালটেন্সির জন্য ইঞ্জিনিয়ার হাসমত আলীর অ্যাপয়েন্টমেন্ট নিতে চাই।",
+    messageEn: "Assalamu alaikum, I would like an appointment with Engr. Hasmot Ali for a site visit and consultancy.",
   },
   {
     id: "payment",
     icon: CreditCard,
     labelBn: "অনলাইনে বিকাশ/নগদে ফি পরিশোধ",
     labelEn: "Online Fee Payment (bKash/Nagad)",
-    message: "আসসালামু আলাইকুম, আমি এইচএফ ইঞ্জিনিয়ারিং কনসালটেন্সির বিকাশ/নগদ (০১৬৩১১৮৬২১৮) পেমেন্ট সংক্রান্ত তথ্য জানতে চাই।",
+    messageBn: "আসসালামু আলাইকুম, আমি এইচএফ ইঞ্জিনিয়ারিং কনসালটেন্সির বিকাশ/নগদ (০১৬৩১১৮৬২১৮) পেমেন্ট সংক্রান্ত তথ্য জানতে চাই।",
+    messageEn: "Assalamu alaikum, I would like information about bKash/Nagad (01631186218) payment for HF Engineering consultancy.",
   },
   {
     id: "tracking",
     icon: FileText,
     labelBn: "প্রজেক্ট ফাইল ও ড্রয়িং স্ট্যাটাস",
     labelEn: "Track Project & Drawing Status",
-    message: "আসসালামু আলাইকুম, আমি আমার প্রজেক্ট ফাইলের কাজের অগ্রগতি ও ড্রয়িং অনুমোদনের সর্বশেষ অবস্থা জানতে চাই।",
+    messageBn: "আসসালামু আলাইকুম, আমি আমার প্রজেক্ট ফাইলের কাজের অগ্রগতি ও ড্রয়িং অনুমোদনের সর্বশেষ অবস্থা জানতে চাই।",
+    messageEn: "Assalamu alaikum, I would like to know the latest progress of my project file and drawing approval status.",
   },
 ];
 
 export default function FloatingWhatsApp() {
+  const { locale, tr } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [customMsg, setCustomMsg] = useState("");
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -92,7 +99,7 @@ export default function FloatingWhatsApp() {
                 <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center border-2 border-white/60 p-1 overflow-hidden shadow-sm">
                   <Image
                     src="/images/logo.png"
-                    alt="HF Design & Engineering Solutions logo"
+                    alt={tr("HF Design & Engineering Solutions logo", "HF Design & Engineering Solutions লোগো")}
                     width={44}
                     height={44}
                     className="w-full h-full object-contain"
@@ -102,19 +109,19 @@ export default function FloatingWhatsApp() {
               </div>
               <div className="flex-1 min-w-0">
                 <h4 className="font-bold text-sm leading-tight flex items-center gap-1.5">
-                  Engr. Md. Hasmot Ali
+                  {"Engr. Md. Hasmot Ali"}
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
                 </h4>
-                <p className="text-[11px] text-white/80 leading-tight">HF Design &amp; Engineering Solutions</p>
+                <p className="text-[11px] text-white/80 leading-tight">{"HF Design & Engineering Solutions"}</p>
                 <div className="flex items-center gap-1.5 mt-1 text-[11px] text-emerald-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
-                  সক্রিয় আছেন (Online)
+                  {tr("Active now (Online)", "সক্রিয় আছেন (অনলাইন)")}
                 </div>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
                 className="w-8 h-8 rounded-full bg-black/20 hover:bg-black/40 flex items-center justify-center text-white transition-colors"
-                aria-label="Close"
+                aria-label={tr("Close", "বন্ধ করুন")}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -124,7 +131,7 @@ export default function FloatingWhatsApp() {
           {/* Body */}
           <div className="p-3.5 space-y-2.5 bg-secondary/20">
             <p className="text-xs font-medium text-muted-foreground">
-              কীভাবে সাহায্য করতে পারি? নিচের যেকোনো অপশনে ১-ক্লিক করুন:
+              {tr("How can I help? Tap any option below:", "কীভাবে সাহায্য করতে পারি? নিচের যেকোনো অপশনে ১-ক্লিক করুন:")}
             </p>
 
             {/* Quick Action Buttons */}
@@ -134,7 +141,7 @@ export default function FloatingWhatsApp() {
                 return (
                   <button
                     key={action.id}
-                    onClick={() => sendWhatsAppMessage(action.message)}
+                    onClick={() => sendWhatsAppMessage(locale === "bn" ? action.messageBn : action.messageEn)}
                     className="w-full text-left p-2.5 rounded-xl bg-card hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-border/80 hover:border-[#25D366]/50 transition-all flex items-center gap-3 group shadow-xs cursor-pointer"
                   >
                     <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:bg-[#25D366] group-hover:text-white transition-colors">
@@ -142,9 +149,8 @@ export default function FloatingWhatsApp() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-semibold text-foreground group-hover:text-[#075E54] dark:group-hover:text-emerald-300 transition-colors">
-                        {action.labelBn}
+                        {locale === "bn" ? action.labelBn : action.labelEn}
                       </div>
-                      <div className="text-[10px] text-muted-foreground truncate">{action.labelEn}</div>
                     </div>
                   </button>
                 );
@@ -157,14 +163,14 @@ export default function FloatingWhatsApp() {
                 type="text"
                 value={customMsg}
                 onChange={(e) => setCustomMsg(e.target.value)}
-                placeholder="নির্দিষ্ট কিছু জানতে এখানে লিখুন..."
+                placeholder={tr("Type here to ask something specific...", "নির্দিষ্ট কিছু জানতে এখানে লিখুন...")}
                 className="flex-1 px-3 py-2 text-xs rounded-lg border border-border bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-[#25D366]"
               />
               <button
                 type="submit"
                 disabled={!customMsg.trim()}
                 className="px-3 py-2 bg-[#25D366] hover:bg-[#1EBE5D] disabled:opacity-50 text-white rounded-lg transition-colors flex items-center justify-center shrink-0 cursor-pointer"
-                title="Send"
+                title={tr("Send", "পাঠান")}
               >
                 <Send className="w-3.5 h-3.5" />
               </button>
@@ -174,7 +180,7 @@ export default function FloatingWhatsApp() {
           {/* Footer note */}
           <div className="px-4 py-1.5 bg-muted/40 border-t border-border/50 text-center">
             <span className="text-[10px] text-muted-foreground">
-              সাধারণত ৫-১০ মিনিটের মধ্যে রিপ্লাই দেওয়া হয় ⚡
+              {tr("Usually replies within 5-10 minutes ⚡", "সাধারণত ৫-১০ মিনিটের মধ্যে রিপ্লাই দেওয়া হয় ⚡")}
             </span>
           </div>
         </div>
@@ -184,7 +190,7 @@ export default function FloatingWhatsApp() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center justify-center w-14 h-14 bg-[#25D366] hover:bg-[#1EBE5D] text-white rounded-full shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 relative group cursor-pointer"
-        aria-label="Chat on WhatsApp"
+        aria-label={tr("Chat on WhatsApp", "WhatsApp-এ চ্যাট করুন")}
       >
         {isOpen ? (
           <X className="w-6 h-6 animate-in spin-in-180 duration-200" />
@@ -200,7 +206,7 @@ export default function FloatingWhatsApp() {
         )}
         {!isOpen && (
           <span className="absolute right-16 bg-card text-card-foreground text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap border border-border pointer-events-none">
-            💬 দ্রুত পরামর্শ নিন (WhatsApp)
+            {tr("💬 Get quick advice (WhatsApp)", "💬 দ্রুত পরামর্শ নিন (WhatsApp)")}
           </span>
         )}
       </button>

@@ -7,9 +7,19 @@ import { Calendar, MapPin, Maximize, User } from "lucide-react";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import ImageSlider from "./ImageSlider";
 import Image from "next/image";
-import { format } from "date-fns";
 import { ReactNode } from "react";
 import { SITE_CONFIG } from "@/lib/constants";
+import { useLanguage } from "@/context/LanguageContext";
+// Client-side display labels only: shared category seed/API labels stay
+// untouched (admin uses them too); known slugs get a Bangla name in BN mode.
+const KNOWN_CATEGORY_LABELS: Record<string, { en: string; bn: string }> = {
+  "2d-plan": { en: "2D Plans & Structural", bn: "২ডি প্ল্যান ও স্ট্রাকচারাল" },
+  "3d-exterior": { en: "3D Exterior", bn: "৩ডি এক্সটেরিয়র" },
+  "3d-interior": { en: "3D Interior", bn: "৩ডি ইন্টেরিয়র" },
+  construction: { en: "Construction & Sites", bn: "নির্মাণ ও সাইট" },
+  "complete-building-design": { en: "Complete Building Design", bn: "সম্পূর্ণ বিল্ডিং ডিজাইন" },
+};
+
 
 // Using a partial representation of the IProject interface from the DB
 export interface ProjectData {
@@ -31,15 +41,19 @@ interface ProjectModalProps {
 }
 
 export default function ProjectModal({ project, children }: ProjectModalProps) {
-  const formatCategory = (cat: string) => {
-    return cat.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  };
+  const { locale, tr } = useLanguage();
+  const formatCategory = (cat: string) =>
+    KNOWN_CATEGORY_LABELS[cat]?.[locale] ||
+    cat.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
   const beforeImage = project.images.find(img => img.isBefore);
   const afterImage = project.images.find(img => !img.isBefore) || project.images[0];
 
   const message = encodeURIComponent(
-    `Hi HF DESIGN & ENGINEERING SOLUTIONS, I am interested in your project: "${project.title}". Can we discuss something similar?`
+    tr(
+      `Hi HF DESIGN & ENGINEERING SOLUTIONS, I am interested in your project: "${project.title}". Can we discuss something similar?`,
+      `আসসালামু আলাইকুম, এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস। আমি আপনাদের "${project.title}" প্রজেক্টটিতে আগ্রহী। একই ধরনের কিছু নিয়ে কি আলোচনা করা যাবে?`
+    )
   );
 const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${message}`;
 
@@ -59,9 +73,9 @@ const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${message}`;
           <DialogDescription className="text-muted-foreground mt-2">
             <div className="flex flex-wrap gap-4 text-sm mt-2">
               <span className="flex items-center gap-1"><MapPin className="w-4 h-4"/> {project.location}</span>
-              {project.area && <span className="flex items-center gap-1"><Maximize className="w-4 h-4"/> {project.area} Sq. Ft.</span>}
+              {project.area && <span className="flex items-center gap-1"><Maximize className="w-4 h-4"/> {locale === "bn" ? project.area.toLocaleString("bn-BD") : project.area} {tr("Sq. Ft.", "বর্গফুট")}</span>}
               {project.client && <span className="flex items-center gap-1"><User className="w-4 h-4"/> {project.client}</span>}
-              {project.completionDate && <span className="flex items-center gap-1"><Calendar className="w-4 h-4"/> {format(new Date(project.completionDate), "MMMM yyyy")}</span>}
+              {project.completionDate && <span className="flex items-center gap-1"><Calendar className="w-4 h-4"/> {new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { month: "long", year: "numeric" }).format(new Date(project.completionDate))}</span>}
             </div>
           </DialogDescription>
         </DialogHeader>
@@ -71,8 +85,8 @@ const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${message}`;
             <ImageSlider
               beforeImage={beforeImage.url}
               afterImage={afterImage.url}
-              beforeAlt={beforeImage.alt || "Before"}
-              afterAlt={afterImage.alt || "After"}
+              beforeAlt={beforeImage.alt || tr("Before", "আগে")}
+              afterAlt={afterImage.alt || tr("After", "পরে")}
             />
           ) : (
             afterImage ? (
@@ -87,14 +101,14 @@ const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${message}`;
               </div>
             ) : (
               <div className="flex h-[240px] w-full items-center justify-center rounded-lg bg-muted text-sm font-semibold text-muted-foreground">
-                No project photo published
+                {tr("No project photo published", "প্রজেক্টের কোনো ছবি প্রকাশিত হয়নি")}
               </div>
             )
           )}
         </div>
 
         <div className="mt-6 space-y-4">
-          <h3 className="text-lg font-semibold border-b pb-2">Project Overview</h3>
+          <h3 className="text-lg font-semibold border-b pb-2">{tr("Project Overview", "প্রজেক্টের সারসংক্ষেপ")}</h3>
           <p className="text-foreground leading-relaxed whitespace-pre-wrap">
             {project.description}
           </p>
@@ -114,7 +128,7 @@ const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${message}`;
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
             <Button className="bg-[#25D366] hover:bg-[#20bd5a] text-white">
               <WhatsAppIcon className="w-4 h-4 mr-2" />
-              Inquire About Similar Project
+              {tr("Inquire About Similar Project", "একই ধরনের প্রজেক্ট সম্পর্কে জানুন")}
             </Button>
           </a>
         </div>

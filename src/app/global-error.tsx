@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 /**
  * Last-resort error screen. It replaces the root layout, so it cannot rely on
@@ -8,6 +8,17 @@ import type { CSSProperties } from "react";
  * Error details are never shown to visitors.
  */
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  // No LanguageProvider here (root layout is replaced): read the saved
+  // preference directly, defaulting to English.
+  const [locale, setLocale] = useState<"en" | "bn">("en");
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("preferred_lang");
+      if (saved === "bn" || saved === "en") setLocale(saved);
+    } catch {}
+  }, []);
+  const tr = (en: string, bn: string) => (locale === "bn" ? bn : en);
+
   const link: CSSProperties = {
     display: "inline-flex",
     alignItems: "center",
@@ -24,7 +35,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
   };
 
   return (
-    <html lang="bn">
+    <html lang={locale}>
       <body
         style={{
           margin: 0,
@@ -70,16 +81,19 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
               !
             </div>
             <p style={{ margin: "20px 0 0", fontSize: 11, fontWeight: 800, letterSpacing: "0.22em", color: "#FBBF24" }}>
-              SOMETHING WENT WRONG
+              {tr("SOMETHING WENT WRONG", "কিছু একটা ভুল হয়েছে")}
             </p>
             <h1 style={{ margin: "8px 0 0", fontSize: 30, lineHeight: 1.2, fontWeight: 800 }}>
-              This page could not load
+              {tr("This page could not load", "দুঃখিত, পেজটি লোড করা যায়নি")}
             </h1>
             <p style={{ margin: "8px 0 0", fontSize: 15, fontWeight: 700, color: "#FFC94D" }}>
-              দুঃখিত, পেজটি লোড করা যায়নি
+              {tr("Sorry, this page could not load", "দুঃখিত, পেজটি লোড করা যায়নি")}
             </p>
             <p style={{ margin: "12px auto 0", maxWidth: 440, fontSize: 14, lineHeight: 1.65, color: "#C7D5E6" }}>
-              Please try again in a moment. If it keeps happening, reach us on WhatsApp or by phone and we will help.
+              {tr(
+                "Please try again in a moment. If it keeps happening, reach us on WhatsApp or by phone and we will help.",
+                "অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন। সমস্যাটি থেকে গেলে WhatsApp-এ বা ফোনে আমাদের সাথে যোগাযোগ করুন, আমরা সাহায্য করব।"
+              )}
             </p>
 
             <button
@@ -98,11 +112,11 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
                 cursor: "pointer",
               }}
             >
-              Try Again
+              {tr("Try Again", "আবার চেষ্টা করুন")}
             </button>
 
             <nav
-              aria-label="Helpful links"
+              aria-label={tr("Helpful links", "সহায়ক লিংক")}
               style={{
                 marginTop: 22,
                 display: "grid",
@@ -110,10 +124,10 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
                 gap: 8,
               }}
             >
-              <a href="/" style={link}>Home</a>
-              <a href="/services" style={link}>Services</a>
-              <a href="/portfolio" style={link}>Portfolio</a>
-              <a href="/contact" style={link}>Contact</a>
+              <a href="/" style={link}>{tr("Home", "হোম")}</a>
+              <a href="/services" style={link}>{tr("Services", "সেবাসমূহ")}</a>
+              <a href="/portfolio" style={link}>{tr("Portfolio", "প্রজেক্টসমূহ")}</a>
+              <a href="/contact" style={link}>{tr("Contact", "যোগাযোগ")}</a>
             </nav>
 
             <div
@@ -125,20 +139,25 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
               }}
             >
               <a
-                href="https://wa.me/8801778506500?text=Assalamu%20alaikum%2C%20I%20need%20help%20with%20my%20building%20project."
+                href={`https://wa.me/8801778506500?text=${encodeURIComponent(
+                  tr(
+                    "Assalamu alaikum, I need help with my building project.",
+                    "আসসালামু আলাইকুম, আমার বিল্ডিং প্রজেক্টে সাহায্য প্রয়োজন।"
+                  )
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ ...link, minHeight: 48, background: "#128C4B", border: "1px solid #128C4B", fontSize: 14 }}
               >
-                WhatsApp Us
+                {tr("WhatsApp Us", "WhatsApp করুন")}
               </a>
               <a href="tel:+8801778506500" style={{ ...link, minHeight: 48, fontSize: 14 }}>
-                Call 01778-506500
+                {tr("Call", "কল করুন")} 01778-506500
               </a>
             </div>
 
             <p style={{ margin: "20px 0 0", fontSize: 12, color: "#9FB4CC" }}>
-              HF Design &amp; Engineering Solutions · 01778-506500 · 01631-186218
+              {"HF Design & Engineering Solutions"} · 01778-506500 · 01631-186218
             </p>
           </div>
         </main>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, X, Send, Loader2, Bot, User, Phone, RotateCcw, Sparkles } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/constants";
+import { useLanguage, type Locale } from "@/context/LanguageContext";
 
 interface Message {
   role: "user" | "bot";
@@ -13,25 +14,47 @@ interface Message {
   followUps?: string[];
 }
 
-const SUGGESTED_QUESTIONS = [
-  "নির্মাণ খরচ কত?",
-  "2D Plan সম্পর্কে বলুন",
-  "রাজউক প্ল্যান পাসিং",
-  "Appointment বুক করব",
-  "আপনি কে?",
-  "যোগাযোগ করুন",
-];
-
-const WELCOME_MESSAGE: Message = {
-  role: "bot",
-  content: `আস্সালামু আলাইকুম! 👋 **HF Design & Engineering Solutions**-এ স্বাগতম!\n\nআমি আপনার AI-powered Engineering Assistant। আমি বুঝতে পারি আপনার প্রশ্নের অর্থ এবং সেরে উত্তর দিই!\n\n🏗️ আমি এই বিষয়ে সাহায্য করতে পারি:\n- 💰 নির্মাণ খরচ ও বাজেট\n- 📐 2D/3D Design ও নকশা\n- 📋 রাজউক ও পৌরসভা প্ল্যান পাসিং\n- 🏗️ সাইট সুপারভিশন\n- 📞 যোগাযোগ ও অ্যাপয়েন্টমেন্ট\n\nআপনার প্রশ্ন লিখুন অথবা নিচে থেকে বাছাই করুন!`,
-  time: new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" }),
-  followUps: ["নির্মাণ খরচ কত?", "2D Plan সম্পর্কে বলুন", "Appointment বুক করব", "আপনি কে?"],
+const SUGGESTED_QUESTIONS: Record<Locale, string[]> = {
+  en: [
+    "How much is the construction cost?",
+    "Tell me about the 2D Plan",
+    "RAJUK plan passing",
+    "I want to book an appointment",
+    "Who are you?",
+    "Contact us",
+  ],
+  bn: [
+    "নির্মাণ খরচ কত?",
+    "2D প্ল্যান সম্পর্কে বলুন",
+    "রাজউক প্ল্যান পাসিং",
+    "অ্যাপয়েন্টমেন্ট বুক করব",
+    "আপনি কে?",
+    "যোগাযোগ করুন",
+  ],
 };
 
+function welcomeMessage(locale: Locale): Message {
+  const bn = locale === "bn";
+  return {
+    role: "bot",
+    content: bn
+      ? `আস্সালামু আলাইকুম! 👋 **HF Design & Engineering Solutions**-এ স্বাগতম!\n\nআমি আপনার এআই-চালিত ইঞ্জিনিয়ারিং অ্যাসিস্ট্যান্ট। আমি বুঝতে পারি আপনার প্রশ্নের অর্থ এবং সেরে উত্তর দিই!\n\n🏗️ আমি এই বিষয়ে সাহায্য করতে পারি:\n- 💰 নির্মাণ খরচ ও বাজেট\n- 📐 2D/3D ডিজাইন ও নকশা\n- 📋 রাজউক ও পৌরসভা প্ল্যান পাসিং\n- 🏗️ সাইট সুপারভিশন\n- 📞 যোগাযোগ ও অ্যাপয়েন্টমেন্ট\n\nআপনার প্রশ্ন লিখুন অথবা নিচে থেকে বাছাই করুন!`
+      : `Assalamu alaikum! 👋 Welcome to **HF Design & Engineering Solutions**!\n\nI am your AI-powered Engineering Assistant. I understand the meaning of your question and give you the best answer!\n\n🏗️ I can help with:\n- 💰 Construction cost and budget\n- 📐 2D/3D design and drawings\n- 📋 RAJUK and municipality plan passing\n- 🏗️ Site supervision\n- 📞 Contact and appointments\n\nType your question or pick one below!`,
+    time: new Date().toLocaleTimeString(bn ? "bn-BD" : "en-BD", { hour: "2-digit", minute: "2-digit" }),
+    followUps: SUGGESTED_QUESTIONS[locale].filter((_, i) => i !== 2 && i !== 5),
+  };
+}
+
 export default function ChatBot() {
+  const { locale, tr } = useLanguage();
+  const timeLocale = locale === "bn" ? "bn-BD" : "en-BD";
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
+  const [messages, setMessages] = useState<Message[]>(() => [welcomeMessage("en")]);
+
+  // Keep the untouched greeting in the active language.
+  useEffect(() => {
+    setMessages((prev) => (prev.length <= 1 ? [welcomeMessage(locale)] : prev));
+  }, [locale]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [hasUnread, setHasUnread] = useState(true);
@@ -74,7 +97,7 @@ export default function ChatBot() {
     const userMsg: Message = {
       role: "user",
       content: text.trim(),
-      time: new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" }),
+      time: new Date().toLocaleTimeString(timeLocale, { hour: "2-digit", minute: "2-digit" }),
     };
 
     setMessages(prev => [...prev, userMsg]);
@@ -100,8 +123,8 @@ export default function ChatBot() {
 
       const botMsg: Message = {
         role: "bot",
-        content: data.response || "দুঃখিত, একটু পরে চেষ্টা করুন।",
-        time: new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" }),
+        content: data.response || tr("Sorry, please try again in a little while.", "দুঃখিত, একটু পরে চেষ্টা করুন।"),
+        time: new Date().toLocaleTimeString(timeLocale, { hour: "2-digit", minute: "2-digit" }),
         followUps: data.followUps || [],
       };
       setMessages(prev => [...prev, botMsg]);
@@ -109,8 +132,8 @@ export default function ChatBot() {
       setIsTyping(false);
       setMessages(prev => [...prev, {
         role: "bot",
-        content: "দুঃখিত, কানেকশনে সমস্যা হচ্ছে। অনুগ্রহ করে আবার চেষ্টা করুন। 📞 01778-506500",
-        time: new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" }),
+        content: tr("Sorry, there is a connection problem. Please try again. 📞 01778-506500", "দুঃখিত, কানেকশনে সমস্যা হচ্ছে। অনুগ্রহ করে আবার চেষ্টা করুন। 📞 01778-506500"),
+        time: new Date().toLocaleTimeString(timeLocale, { hour: "2-digit", minute: "2-digit" }),
       }]);
     } finally {
       setLoading(false);
@@ -123,7 +146,7 @@ export default function ChatBot() {
   };
 
   const handleReset = () => {
-    setMessages([WELCOME_MESSAGE]);
+    setMessages([welcomeMessage(locale)]);
   };
 
   // Parse markdown-like content
@@ -185,7 +208,7 @@ export default function ChatBot() {
               <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0 relative p-1 overflow-hidden shadow-sm border border-white/40">
                 <Image
                   src="/images/logo.png"
-                  alt="HF Design & Engineering Solutions logo"
+                  alt={tr("HF Design & Engineering Solutions logo", "HF Design & Engineering Solutions লোগো")}
                   width={36}
                   height={36}
                   className="w-full h-full object-contain"
@@ -194,24 +217,25 @@ export default function ChatBot() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-primary-foreground text-sm leading-tight flex items-center gap-1.5 truncate">
-                  HF Design &amp; Engineering Solutions
+                  {"HF Design & Engineering Solutions"}
                   <Sparkles className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
                 </p>
                 <p className="text-xs text-primary-foreground/70 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 bg-green-400 rounded-full inline-block animate-pulse" />
-                  AI Assistant · সবসময় অনলাইন
+                  {tr("AI Assistant · Always online", "এআই অ্যাসিস্ট্যান্ট · সবসময় অনলাইন")}
                 </p>
               </div>
               <div className="flex items-center gap-1">
                 <button
                   onClick={handleReset}
                   className="p-1.5 hover:bg-primary-foreground/10 rounded-lg transition-colors text-primary-foreground/70 hover:text-primary-foreground"
-                  title="নতুন শুরু করুন"
+                  title={tr("Start over", "নতুন শুরু করুন")}
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setIsOpen(false)}
+                  aria-label={tr("Close chat", "চ্যাট বন্ধ করুন")}
                   className="p-1.5 hover:bg-primary-foreground/10 rounded-lg transition-colors text-primary-foreground/70 hover:text-primary-foreground"
                 >
                   <X className="w-4 h-4" />
@@ -278,7 +302,7 @@ export default function ChatBot() {
                           />
                         ))}
                       </div>
-                      <span className="text-xs text-muted-foreground">টাইপ করছে...</span>
+                      <span className="text-xs text-muted-foreground">{tr("Typing...", "টাইপ করছে...")}</span>
                     </div>
                   </div>
                 </motion.div>
@@ -318,7 +342,7 @@ export default function ChatBot() {
             {/* Suggested Questions (initial) */}
             {messages.length <= 1 && (
               <div className="px-4 pb-2 flex flex-wrap gap-1.5">
-                {SUGGESTED_QUESTIONS.map((q) => (
+                {SUGGESTED_QUESTIONS[locale].map((q) => (
                   <button
                     key={q}
                     onClick={() => sendMessage(q)}
@@ -339,7 +363,7 @@ export default function ChatBot() {
                 className="flex items-center gap-2 w-full justify-center text-xs py-2 bg-[#25D366]/10 text-[#25D366] rounded-xl border border-[#25D366]/30 hover:bg-[#25D366]/20 transition-colors font-semibold"
               >
                 <Phone className="w-3.5 h-3.5" />
-                সরাসরি WhatsApp-এ কথা বলুন
+                {tr("Talk directly on WhatsApp", "সরাসরি WhatsApp-এ কথা বলুন")}
               </a>
             </div>
 
@@ -349,12 +373,13 @@ export default function ChatBot() {
                 ref={inputRef}
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                placeholder="আপনার প্রশ্ন লিখুন..."
+                placeholder={tr("Type your question...", "আপনার প্রশ্ন লিখুন...")}
                 className="flex-1 bg-secondary rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-accent/40 placeholder:text-muted-foreground"
                 disabled={loading}
               />
               <button
                 type="submit"
+                aria-label={tr("Send message", "বার্তা পাঠান")}
                 disabled={!input.trim() || loading}
                 className="w-10 h-10 bg-accent hover:bg-accent/90 text-primary rounded-xl flex items-center justify-center transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
               >
@@ -372,7 +397,7 @@ export default function ChatBot() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           className="w-14 h-14 bg-accent hover:bg-accent/90 text-primary rounded-full shadow-xl flex items-center justify-center relative transition-colors"
-          aria-label="Open chat assistant"
+          aria-label={tr("Open chat assistant", "চ্যাট অ্যাসিস্ট্যান্ট খুলুন")}
         >
           <AnimatePresence mode="wait">
             {isOpen ? (

@@ -30,7 +30,7 @@ const hindSiliguri = Hind_Siliguri({
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "HF Design & Engineering Solutions | পরিকল্পিত নকশা, নিরাপদ নির্মাণ",
+    default: "HF Design & Engineering Solutions | Planned Design, Safe Construction",
     template: "%s | HF Design & Engineering Solutions",
   },
   description:
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "HF Design & Engineering Solutions",
     description:
-      "পরিকল্পিত নকশা, নিরাপদ নির্মাণ — Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka.",
+      "Planned Design, Safe Construction — Building design, 3D elevation, structural drawing, BOQ and plan approval in Savar, Dhaka.",
     type: "website",
     locale: "en_BD",
     siteName: "HF Design & Engineering Solutions",
@@ -88,7 +88,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="bn"
+      lang="en"
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${montserrat.variable} ${hindSiliguri.variable} h-full antialiased`}
     >
@@ -109,8 +109,8 @@ export default function RootLayout({
               telephone: "+880-1631-186218",
               address: {
                 "@type": "PostalAddress",
-                streetAddress: "আয়শা মঞ্জিল, বাড়ি ১৪/০৫, ওয়ার্ড নং ১, নয়াবাড়ি",
-                addressLocality: "সাভার রেডিও কলোনি, ঢাকা",
+                streetAddress: "Ayesha Manzil, House 14/05, Ward No. 1, Nayabari",
+                addressLocality: "Savar Radio Colony, Dhaka",
                 addressCountry: "BD",
               },
               sameAs: [

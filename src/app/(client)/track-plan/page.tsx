@@ -21,8 +21,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
+import { bn as bnLocale } from "date-fns/locale";
 import SEOHead from "@/components/shared/SEOHead";
 import PdfPreviewModal, { formatFileSize } from "@/components/shared/PdfPreviewModal";
+import { useLanguage } from "@/context/LanguageContext";
+import { bengaliNumber } from "@/lib/constants";
 
 interface PlanData {
   _id: string;
@@ -44,6 +47,10 @@ interface PlanData {
 }
 
 function TrackPlanContent() {
+  const { locale, tr } = useLanguage();
+  const num = (n: number) => (locale === "bn" ? bengaliNumber(n) : n);
+  const dateFmt = (d: string, pattern: string) =>
+    format(new Date(d), pattern, locale === "bn" ? { locale: bnLocale } : undefined);
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("query") || "";
   
@@ -131,21 +138,23 @@ function TrackPlanContent() {
   };
 
   const statusLabel: Record<string, string> = {
-    'submitted': 'জমা দেওয়া হয়েছে',
-    'under-review': 'পর্যালোচনাধীন',
-    'revision-required': 'সংশোধন প্রয়োজন',
-    'approved': 'অনুমোদিত',
-    'rejected': 'বাতিল',
+    'submitted': tr('Submitted', 'জমা দেওয়া হয়েছে'),
+    'under-review': tr('Under review', 'পর্যালোচনাধীন'),
+    'revision-required': tr('Revision required', 'সংশোধন প্রয়োজন'),
+    'approved': tr('Approved', 'অনুমোদিত'),
+    'rejected': tr('Rejected', 'বাতিল'),
   };
+  const statusText = (status: string) =>
+    statusLabel[status] ?? status.replace('-', ' ');
 
   // ─── Multiple results list view ───
   const renderFileList = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-lg font-bold font-heading text-foreground">
-          আপনার {results.length}টি ফাইল পাওয়া গেছে
+          {tr(`${results.length} file${results.length === 1 ? "" : "s"} found for you`, `আপনার ${num(results.length)}টি ফাইল পাওয়া গেছে`)}
         </h3>
-        <p className="text-sm text-muted-foreground">ফাইল দেখতে ক্লিক করুন</p>
+        <p className="text-sm text-muted-foreground">{tr("Click a file to view it", "ফাইল দেখতে ক্লিক করুন")}</p>
       </div>
       {results.map((plan) => {
         const statusIdx = statusFlow.indexOf(plan.currentStatus);
@@ -170,7 +179,7 @@ function TrackPlanContent() {
               </div>
               <div className="flex flex-col items-end gap-2 shrink-0">
                 <span className={`px-3 py-1 rounded-full text-xs font-bold ${getStatusBg(plan.currentStatus, plan.currentStatus, statusIdx)}`}>
-                  {plan.currentStatus.replace('-', ' ')}
+                  {statusText(plan.currentStatus)}
                 </span>
                 <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-accent transition-colors" />
               </div>
@@ -191,7 +200,7 @@ function TrackPlanContent() {
             onClick={() => setSelectedPlan(null)}
             className="text-sm text-accent hover:underline font-medium flex items-center gap-1"
           >
-            ← সব ফাইল দেখুন ({results.length}টি)
+            {tr(`← View all files (${results.length})`, `← সব ফাইল দেখুন (${num(results.length)}টি)`)}
           </button>
         </div>
       )}
@@ -209,7 +218,7 @@ function TrackPlanContent() {
             </p>
           </div>
           <div className="text-left md:text-right">
-            <p className="text-sm text-muted-foreground uppercase tracking-wider font-semibold">File ID</p>
+            <p className="text-sm text-muted-foreground uppercase tracking-wider font-semibold">{tr("File ID", "ফাইল আইডি")}</p>
             <p className="text-2xl font-mono font-bold text-primary">{plan.fileId}</p>
           </div>
         </div>
@@ -217,7 +226,7 @@ function TrackPlanContent() {
 
       {/* Status Timeline */}
       <div className="p-5 md:p-6">
-        <h3 className="text-lg font-bold font-heading mb-5">ফাইলের অবস্থা</h3>
+        <h3 className="text-lg font-bold font-heading mb-5">{tr("File status", "ফাইলের অবস্থা")}</h3>
         <div className="relative border-l-2 border-muted ml-4 md:ml-6 space-y-6">
           {statusFlow.map((status, index) => {
             if (status === 'rejected' && plan.currentStatus !== 'rejected') return null;
@@ -235,25 +244,25 @@ function TrackPlanContent() {
                 <div className="bg-muted/30 p-5 rounded-2xl border border-border">
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2">
                     <h3 className="text-lg font-bold capitalize text-foreground font-heading">
-                      {status.replace('-', ' ')}
-                      {isCurrent && <span className="ml-2 text-xs text-accent">(বর্তমান)</span>}
+                      {statusText(status)}
+                      {isCurrent && <span className="ml-2 text-xs text-accent">{tr("(current)", "(বর্তমান)")}</span>}
                     </h3>
                     {historyEntry && (
                       <span className="text-sm font-medium text-muted-foreground mt-1 sm:mt-0 badge-micro">
-                        {format(new Date(historyEntry.date), "MMM dd, yyyy")}
+                        {dateFmt(historyEntry.date, "MMM dd, yyyy")}
                       </span>
                     )}
                   </div>
                   
                   {historyEntry?.note && (
                     <div className="mt-3 bg-card p-3 rounded-xl border border-border text-sm text-foreground italic">
-                      <strong className="text-primary not-italic">Engineer&apos;s Remark:</strong> &ldquo;{historyEntry.note}&rdquo;
+                      <strong className="text-primary not-italic">{tr("Engineer's Remark:", "ইঞ্জিনিয়ারের মন্তব্য:")}</strong> &ldquo;{historyEntry.note}&rdquo;
                     </div>
                   )}
                   
                   {!historyEntry && isCurrent && (
                     <p className="text-sm text-muted-foreground mt-2">
-                      এই ধাপটি বর্তমানে সক্রিয়।
+                      {tr("This step is currently active.", "এই ধাপটি বর্তমানে সক্রিয়।")}
                     </p>
                   )}
                 </div>
@@ -272,14 +281,17 @@ function TrackPlanContent() {
                 <div className="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
                   <FileText className="w-4 h-4" />
                 </div>
-                অনুমোদিত নকশা ও প্রজেক্ট ডকুমেন্টস (PDF)
+                {tr("Approved drawings & project documents (PDF)", "অনুমোদিত নকশা ও প্রজেক্ট ডকুমেন্টস (PDF)")}
               </h3>
               <p className="text-xs text-muted-foreground mt-1">
-                আপনার অনুমোদিত প্ল্যান, ড্রয়িং ও প্রয়োজনীয় কাগজপত্র সরাসরি ব্রাউজারে প্রিভিউ দেখুন অথবা ডাউনলোড করুন।
+                {tr(
+                  "Preview your approved plan, drawings and required papers directly in the browser, or download them.",
+                  "আপনার অনুমোদিত প্ল্যান, ড্রয়িং ও প্রয়োজনীয় কাগজপত্র সরাসরি ব্রাউজারে প্রিভিউ দেখুন অথবা ডাউনলোড করুন।"
+                )}
               </p>
             </div>
             <span className="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0 self-start sm:self-auto">
-              {plan.documents.length}টি ফাইল সংযুক্ত
+              {tr(`${plan.documents.length} file${plan.documents.length === 1 ? "" : "s"} attached`, `${num(plan.documents.length)}টি ফাইল সংযুক্ত`)}
             </span>
           </div>
 
@@ -310,7 +322,7 @@ function TrackPlanContent() {
                         </span>
                       )}
                       <span className="flex items-center gap-1">
-                        {doc.uploadedAt ? format(new Date(doc.uploadedAt), "dd MMM yyyy") : "Available"}
+                        {doc.uploadedAt ? dateFmt(doc.uploadedAt, "dd MMM yyyy") : tr("Available", "উপলব্ধ")}
                       </span>
                     </div>
                   </div>
@@ -323,7 +335,7 @@ function TrackPlanContent() {
                     onClick={() => handleOpenPreview(doc, plan.fileId)}
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    প্রিভিউ দেখুন
+                    {tr("Preview", "প্রিভিউ দেখুন")}
                   </Button>
 
                   <a
@@ -339,7 +351,7 @@ function TrackPlanContent() {
                       className="gap-1.5 h-8 text-xs font-semibold hover:border-accent hover:text-accent"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      ডাউনলোড
+                      {tr("Download", "ডাউনলোড")}
                     </Button>
                   </a>
 
@@ -353,7 +365,7 @@ function TrackPlanContent() {
                       size="sm"
                       variant="ghost"
                       className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-                      title="নতুন ট্যাবে ওপেন করুন"
+                      title={tr("Open in a new tab", "নতুন ট্যাবে ওপেন করুন")}
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                     </Button>
@@ -368,14 +380,14 @@ function TrackPlanContent() {
       {/* Contact CTA */}
       <div className="border-t border-border p-6 md:px-10 pb-8 bg-primary/5">
         <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-          <p className="text-sm text-muted-foreground">প্রশ্ন আছে? আমাদের সাথে সরাসরি যোগাযোগ করুন।</p>
+          <p className="text-sm text-muted-foreground">{tr("Have a question? Contact us directly.", "প্রশ্ন আছে? আমাদের সাথে সরাসরি যোগাযোগ করুন।")}</p>
           <div className="flex gap-3">
             <a href="tel:+8801778506500">
               <Button size="sm" variant="outline" className="font-semibold gap-1.5">
                 <Phone className="w-4 h-4" /> 01778-506500
               </Button>
             </a>
-            <a href={`https://wa.me/8801778506500?text=আমার File ID: ${plan.fileId} — আমার প্ল্যান সম্পর্কে জানতে চাই।`} target="_blank" rel="noopener noreferrer">
+            <a href={`https://wa.me/8801778506500?text=${encodeURIComponent(tr(`My File ID: ${plan.fileId} — I would like to know about my plan.`, `আমার File ID: ${plan.fileId} — আমার প্ল্যান সম্পর্কে জানতে চাই।`))}`} target="_blank" rel="noopener noreferrer">
               <Button size="sm" className="font-semibold bg-[#25D366] hover:bg-[#20bd5a] text-white gap-1.5">
                 WhatsApp
               </Button>
@@ -388,13 +400,19 @@ function TrackPlanContent() {
 
   return (
     <div className="w-full min-h-screen bg-background">
-      <SEOHead title="Track Plan Status" description="আপনার File ID অথবা ফোন নম্বর দিয়ে প্ল্যানের অবস্থা ট্র্যাক করুন।" />
+      <SEOHead
+        title={tr("Track Plan Status", "প্ল্যানের অবস্থা ট্র্যাক করুন")}
+        description={tr(
+          "Track your plan status with your File ID or phone number.",
+          "আপনার File ID অথবা ফোন নম্বর দিয়ে প্ল্যানের অবস্থা ট্র্যাক করুন।"
+        )}
+      />
       <section className="bg-gradient-to-br from-[#0B2A4A] via-[#0e3358] to-[#153A60] pt-10 pb-10 text-center px-4">
         <h1 className="text-3xl md:text-4xl font-bold font-heading text-primary-foreground mb-3">
-          Track <span className="text-accent">Plan Status</span>
+          {tr("Track ", "প্ল্যানের ")}<span className="text-accent">{tr("Plan Status", "অবস্থা")}</span>
         </h1>
         <p className="text-sm sm:text-base text-primary-foreground/80 max-w-2xl mx-auto">
-          আপনার File ID অথবা ফোন নম্বর দিয়ে প্ল্যানের অবস্থা জানুন।
+          {tr("Check your plan status with your File ID or phone number.", "আপনার File ID অথবা ফোন নম্বর দিয়ে প্ল্যানের অবস্থা জানুন।")}
         </p>
       </section>
 
@@ -404,14 +422,14 @@ function TrackPlanContent() {
           <Search className="w-6 h-6 text-muted-foreground ml-4" />
           <input 
             type="text" 
-            placeholder="File ID (e.g. HF-20261101-0001) অথবা ফোন নম্বর" 
+            placeholder={tr("File ID (e.g. HF-20261101-0001) or phone number", "File ID (যেমন: HF-20261101-0001) অথবা ফোন নম্বর")} 
             className="flex-grow min-w-0 h-12 bg-transparent border-none focus:ring-0 px-3 text-base outline-none text-foreground"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch(query)}
           />
           <Button onClick={() => handleSearch(query)} className="h-11 px-5 sm:px-8 bg-accent hover:bg-accent/90 text-primary font-bold rounded-xl shrink-0" disabled={loading}>
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Track"}
+            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : tr("Track", "ট্র্যাক করুন")}
           </Button>
         </div>
 
@@ -419,8 +437,8 @@ function TrackPlanContent() {
         {searched && !loading && results.length === 0 && (
           <div className="text-center py-10 bg-muted/30 rounded-3xl border border-dashed border-border">
             <FileText className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" />
-            <h3 className="text-xl font-bold text-foreground mb-2">কোনো ফাইল পাওয়া যায়নি</h3>
-            <p className="text-muted-foreground">আপনার দেওয়া তথ্য দিয়ে কোনো ফাইল পাওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।</p>
+            <h3 className="text-xl font-bold text-foreground mb-2">{tr("No file found", "কোনো ফাইল পাওয়া যায়নি")}</h3>
+            <p className="text-muted-foreground">{tr("No file was found with the details you entered. Please try again.", "আপনার দেওয়া তথ্য দিয়ে কোনো ফাইল পাওয়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।")}</p>
           </div>
         )}
 

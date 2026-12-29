@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { MoveHorizontal } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface ImageSliderProps {
   beforeImage: string;
@@ -14,9 +15,13 @@ interface ImageSliderProps {
 export default function ImageSlider({
   beforeImage,
   afterImage,
-  beforeAlt = "Before",
-  afterAlt = "After",
+  beforeAlt,
+  afterAlt,
 }: ImageSliderProps) {
+  const { tr } = useLanguage();
+  // Caller-supplied alt text (DB) is shown as-is; only the defaults localize.
+  const beforeLabel = beforeAlt ?? tr("Before", "আগে");
+  const afterLabel = afterAlt ?? tr("After", "পরে");
   const [sliderPosition, setSliderPosition] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -75,14 +80,14 @@ export default function ImageSlider({
       <div className="absolute inset-0">
         <Image
           src={afterImage}
-          alt={afterAlt}
+          alt={afterLabel}
           fill
           className="object-cover"
           sizes="(max-width: 768px) 100vw, 1200px"
           priority
         />
         <div className="absolute bottom-4 right-4 bg-black/60 text-white px-3 py-1 rounded text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-          {afterAlt}
+          {afterLabel}
         </div>
       </div>
 
@@ -93,14 +98,14 @@ export default function ImageSlider({
       >
         <Image
           src={beforeImage}
-          alt={beforeAlt}
+          alt={beforeLabel}
           fill
           className="object-cover"
           sizes="(max-width: 768px) 100vw, 1200px"
           priority
         />
         <div className="absolute bottom-4 left-4 bg-black/60 text-white px-3 py-1 rounded text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-          {beforeAlt}
+          {beforeLabel}
         </div>
       </div>
 

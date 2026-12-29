@@ -23,6 +23,8 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { format } from "date-fns";
+import { bn as bnLocale } from "date-fns/locale";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface PdfPreviewModalProps {
   open: boolean;
@@ -50,6 +52,7 @@ export default function PdfPreviewModal({
   uploadedAt,
   sizeBytes,
 }: PdfPreviewModalProps) {
+  const { locale, tr } = useLanguage();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [iframeLoading, setIframeLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -117,16 +120,16 @@ export default function PdfPreviewModal({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <DialogTitle className="text-base font-bold truncate text-foreground font-heading">
-                  {title || "PDF ডকুমেন্ট প্রিভিউ"}
+                  {title || tr("PDF Document Preview", "পিডিএফ ডকুমেন্ট প্রিভিউ")}
                 </DialogTitle>
                 <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold shrink-0">
-                  {isCloudinaryPdf ? "DRAWING / PDF" : "PDF"}
+                  {isCloudinaryPdf ? tr("DRAWING / PDF", "ড্রয়িং / পিডিএফ") : tr("PDF", "পিডিএফ")}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground mt-0.5">
                 {fileId && (
                   <span className="font-mono text-primary font-semibold">
-                    File: {fileId}
+                    {tr("File:", "ফাইল:")} {fileId}
                   </span>
                 )}
                 {sizeBytes && sizeBytes > 0 && (
@@ -138,7 +141,7 @@ export default function PdfPreviewModal({
                 {uploadedAt && (
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3 h-3" />
-                    {format(new Date(uploadedAt), "dd MMM yyyy")}
+                    {format(new Date(uploadedAt), "dd MMM yyyy", { locale: locale === "bn" ? bnLocale : undefined })}
                   </span>
                 )}
               </div>
@@ -154,7 +157,7 @@ export default function PdfPreviewModal({
                   variant="ghost"
                   className="h-7 w-7 p-0"
                   onClick={() => setZoomLevel((z) => Math.max(50, z - 25))}
-                  title="জুম আউট"
+                  title={tr("Zoom out", "জুম আউট")}
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
                 </Button>
@@ -166,7 +169,7 @@ export default function PdfPreviewModal({
                   variant="ghost"
                   className="h-7 w-7 p-0"
                   onClick={() => setZoomLevel((z) => Math.min(250, z + 25))}
-                  title="জুম ইন"
+                  title={tr("Zoom in", "জুম ইন")}
                 >
                   <ZoomIn className="w-3.5 h-3.5" />
                 </Button>
@@ -175,7 +178,7 @@ export default function PdfPreviewModal({
                   variant="ghost"
                   className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
                   onClick={() => setZoomLevel(100)}
-                  title="রিসেট"
+                  title={tr("Reset", "রিসেট")}
                 >
                   <RotateCcw className="w-3 h-3" />
                 </Button>
@@ -187,10 +190,10 @@ export default function PdfPreviewModal({
               variant="outline"
               onClick={handleDownload}
               className="gap-1.5 h-8 text-xs font-semibold hover:bg-accent/10 hover:text-accent hover:border-accent/40"
-              title="ডাউনলোড করুন"
+              title={tr("Download", "ডাউনলোড করুন")}
             >
               <Download className="w-3.5 h-3.5 text-accent" />
-              <span className="hidden sm:inline">ডাউনলোড</span>
+              <span className="hidden sm:inline">{tr("Download", "ডাউনলোড")}</span>
             </Button>
 
             <a
@@ -203,10 +206,10 @@ export default function PdfPreviewModal({
                 size="sm"
                 variant="outline"
                 className="gap-1.5 h-8 text-xs"
-                title="নতুন ট্যাবে ওপেন করুন"
+                title={tr("Open in a new tab", "নতুন ট্যাবে ওপেন করুন")}
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">নতুন ট্যাব</span>
+                <span className="hidden sm:inline">{tr("New tab", "নতুন ট্যাব")}</span>
               </Button>
             </a>
 
@@ -215,7 +218,7 @@ export default function PdfPreviewModal({
               variant="ghost"
               onClick={() => setIsFullscreen(!isFullscreen)}
               className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hidden sm:flex"
-              title={isFullscreen ? "ছোট করুন" : "বড় করুন"}
+              title={isFullscreen ? tr("Shrink", "ছোট করুন") : tr("Expand", "বড় করুন")}
             >
               {isFullscreen ? (
                 <Minimize2 className="w-4 h-4" />
@@ -230,7 +233,7 @@ export default function PdfPreviewModal({
               onClick={() => onOpenChange(false)}
               className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground ml-1"
             >
-              বন্ধ করুন ✕
+              {tr("Close", "বন্ধ করুন")} ✕
             </Button>
           </div>
         </div>
@@ -240,21 +243,21 @@ export default function PdfPreviewModal({
           <div className="bg-sky-500/10 border-b border-sky-500/20 px-4 py-1.5 text-[11px] text-sky-800 dark:text-sky-300 flex items-center justify-between">
             <span className="flex items-center gap-1.5 truncate">
               <ImageIcon className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
-              হাই-রেজোলিউশন ড্রয়িং ভিউয়ার (Cloudinary থেকে সরাসরি রেন্ডার করা হয়েছে)
+              {tr("High-resolution drawing viewer (rendered directly from Cloudinary)", "হাই-রেজোলিউশন ড্রয়িং ভিউয়ার (Cloudinary থেকে সরাসরি রেন্ডার করা হয়েছে)")}
             </span>
             <div className="flex items-center gap-2 shrink-0 md:hidden">
               <button
                 onClick={() => setZoomLevel((z) => Math.max(50, z - 25))}
                 className="font-bold underline"
               >
-                জুম -
+                {tr("Zoom -", "জুম -")}
               </button>
               <span>•</span>
               <button
                 onClick={() => setZoomLevel((z) => Math.min(250, z + 25))}
                 className="font-bold underline"
               >
-                জুম +
+                {tr("Zoom +", "জুম +")}
               </button>
             </div>
           </div>
@@ -265,7 +268,7 @@ export default function PdfPreviewModal({
           <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-1.5 text-[11px] text-amber-700 dark:text-amber-400 flex items-center justify-between sm:hidden">
             <span className="flex items-center gap-1 truncate">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              মোবাইলে প্রিভিউ না দেখা গেলে:
+              {tr("If the preview does not show on mobile:", "মোবাইলে প্রিভিউ না দেখা গেলে:")}
             </span>
             <div className="flex items-center gap-2 shrink-0">
               <a
@@ -274,14 +277,14 @@ export default function PdfPreviewModal({
                 rel="noreferrer"
                 className="font-bold underline text-amber-800 dark:text-amber-300"
               >
-                ওপেন
+                {tr("Open", "ওপেন")}
               </a>
               <span>•</span>
               <button
                 onClick={handleDownload}
                 className="font-bold underline text-amber-800 dark:text-amber-300"
               >
-                ডাউনলোড
+                {tr("Download", "ডাউনলোড")}
               </button>
             </div>
           </div>
@@ -293,7 +296,7 @@ export default function PdfPreviewModal({
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 backdrop-blur-xs space-y-2">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
               <p className="text-xs text-muted-foreground font-medium">
-                {isCloudinaryPdf ? "হাই-রেজোলিউশন ড্রয়িং লোড হচ্ছে..." : "পিডিএফ ডকুমেন্ট লোড হচ্ছে..."}
+                {isCloudinaryPdf ? tr("Loading high-resolution drawing...", "হাই-রেজোলিউশন ড্রয়িং লোড হচ্ছে...") : tr("Loading PDF document...", "পিডিএফ ডকুমেন্ট লোড হচ্ছে...")}
               </p>
             </div>
           )}
@@ -304,7 +307,7 @@ export default function PdfPreviewModal({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={cloudinaryImgSrc}
-                  alt={title || "Architecural Drawing"}
+                  alt={title || tr("Architectural Drawing", "আর্কিটেকচারাল ড্রয়িং")}
                   style={{ width: `${zoomLevel}%`, maxWidth: "none" }}
                   className="rounded-lg shadow-xl border border-border object-contain transition-all duration-150"
                   onLoad={() => setIframeLoading(false)}
@@ -329,25 +332,25 @@ export default function PdfPreviewModal({
           ) : (
             <div className="flex flex-col items-center justify-center flex-1 p-8 text-center text-muted-foreground space-y-3">
               <FileText className="w-12 h-12 opacity-40 text-rose-500" />
-              <p className="text-sm font-medium">ডকুমেন্টটির কোনো সঠিক লিংক পাওয়া যায়নি।</p>
+              <p className="text-sm font-medium">{tr("No valid link was found for this document.", "ডকুমেন্টটির কোনো সঠিক লিংক পাওয়া যায়নি।")}</p>
             </div>
           )}
 
           {loadError && (
             <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-background space-y-3">
               <AlertCircle className="w-12 h-12 text-amber-500" />
-              <h4 className="text-base font-bold">ব্রাউজারে সরাসরি প্রিভিউ লোড করা সম্ভব হয়নি</h4>
+              <h4 className="text-base font-bold">{tr("The preview could not be loaded directly in the browser", "ব্রাউজারে সরাসরি প্রিভিউ লোড করা সম্ভব হয়নি")}</h4>
               <p className="text-xs text-muted-foreground max-w-sm">
-                আপনার ব্রাউজার সিকিউরিটি বা মোবাইল ডিভাইস সরাসরি ইন-লাইন ফাইল সমর্থন না করতে পারে। নিচের বাটন চেপে ফাইলটি সরাসরি দেখুন বা ডাউনলোড করুন।
+                {tr("Your browser security or mobile device may not support inline files directly. Tap a button below to view or download the file directly.", "আপনার ব্রাউজার সিকিউরিটি বা মোবাইল ডিভাইস সরাসরি ইন-লাইন ফাইল সমর্থন না করতে পারে। নিচের বাটন চেপে ফাইলটি সরাসরি দেখুন বা ডাউনলোড করুন।")}
               </p>
               <div className="flex gap-2">
                 <a href={isCloudinaryPdf ? cloudinaryImgSrc : url} target="_blank" rel="noopener noreferrer">
                   <Button size="sm" className="gap-1.5">
-                    <ExternalLink className="w-4 h-4" /> নতুন ট্যাবে দেখুন
+                    <ExternalLink className="w-4 h-4" /> {tr("View in a new tab", "নতুন ট্যাবে দেখুন")}
                   </Button>
                 </a>
                 <Button size="sm" variant="outline" onClick={handleDownload} className="gap-1.5">
-                  <Download className="w-4 h-4" /> ডাউনলোড করুন
+                  <Download className="w-4 h-4" /> {tr("Download", "ডাউনলোড করুন")}
                 </Button>
               </div>
             </div>

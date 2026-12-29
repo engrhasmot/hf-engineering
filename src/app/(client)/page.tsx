@@ -34,6 +34,7 @@ import { useState, useEffect, useRef } from "react";
 import { SITE_CONFIG, SITE_STATS } from "@/lib/constants";
 import { formatStat, useSiteStats } from "@/lib/use-site-stats";
 import SEOHead from "@/components/shared/SEOHead";
+import { useLanguage } from "@/context/LanguageContext";
 import dynamic from "next/dynamic";
 
 const TestimonialCarousel = dynamic(
@@ -66,52 +67,66 @@ const CATEGORY_LABELS: Record<string, string> = {
   construction: "Construction",
   "complete-building-design": "Complete Building Design",
 };
+const CATEGORY_LABELS_BN: Record<string, string> = {
+  "2d-plan": "2D প্ল্যান ও স্ট্রাকচারাল",
+  "3d-exterior": "3D বহির্ভাগ",
+  "3d-interior": "3D অভ্যন্তরীণ",
+  construction: "নির্মাণ",
+  "complete-building-design": "সম্পূর্ণ ভবন ডিজাইন",
+};
 
-function categoryLabel(slug?: string) {
-  if (!slug) return "Project";
+function categoryLabel(slug: string | undefined, locale: string) {
+  if (!slug) return locale === "bn" ? "প্রজেক্ট" : "Project";
+  const labels = locale === "bn" ? CATEGORY_LABELS_BN : CATEGORY_LABELS;
   return (
-    CATEGORY_LABELS[slug] ||
+    labels[slug] ||
     slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
   );
 }
 
 const services = [
-  { icon: PencilRuler, title: "2D Architectural & Structural Plan", href: "/services#2d-plan" },
-  { icon: Building2, title: "3D Exterior & Interior Design", href: "/services#3d-design" },
-  { icon: BarChart3, title: "BOQ Cost Estimation", href: "/services#boq" },
-  { icon: FileCheck2, title: "Plan Submission Support", href: "/services#plan-passing" },
-  { icon: HardHat, title: "Site Supervision", href: "/services#supervision" },
-  { icon: Calculator, title: "Free Cost Estimator", href: "/cost-estimator" },
+  { icon: PencilRuler, title: "2D Architectural & Structural Plan", titleBn: "2D আর্কিটেকচারাল ও স্ট্রাকচারাল প্ল্যান", href: "/services#2d-plan" },
+  { icon: Building2, title: "3D Exterior & Interior Design", titleBn: "3D বহির্ভাগ ও অভ্যন্তরীণ ডিজাইন", href: "/services#3d-design" },
+  { icon: BarChart3, title: "BOQ Cost Estimation", titleBn: "BOQ খরচের হিসাব", href: "/services#boq" },
+  { icon: FileCheck2, title: "Plan Submission Support", titleBn: "প্ল্যান জমা দেওয়ার সহায়তা", href: "/services#plan-passing" },
+  { icon: HardHat, title: "Site Supervision", titleBn: "সাইট তত্ত্বাবধান", href: "/services#supervision" },
+  { icon: Calculator, title: "Free Cost Estimator", titleBn: "ফ্রি খরচ ক্যালকুলেটর", href: "/cost-estimator" },
 ];
 
 const processSteps = [
-  { step: "01", title: "Free Consultation", desc: "Share your land details and building requirements with us." },
-  { step: "02", title: "Design & Drawing", desc: "2D plan and 3D design prepared for your plot and needs." },
-  { step: "03", title: "Plan Submission Support", desc: "Drawing and document set prepared for the relevant authority." },
-  { step: "04", title: "Site Supervision", desc: "Technical guidance during construction, step by step." },
+  { step: "01", title: "Free Consultation", titleBn: "ফ্রি পরামর্শ", desc: "Share your land details and building requirements with us.", descBn: "আপনার জমির বিবরণ ও ভবনের চাহিদা আমাদের জানান।" },
+  { step: "02", title: "Design & Drawing", titleBn: "ডিজাইন ও ড্রয়িং", desc: "2D plan and 3D design prepared for your plot and needs.", descBn: "আপনার প্লট ও চাহিদা অনুযায়ী 2D প্ল্যান ও 3D ডিজাইন তৈরি করা হয়।" },
+  { step: "03", title: "Plan Submission Support", titleBn: "প্ল্যান জমা দেওয়ার সহায়তা", desc: "Drawing and document set prepared for the relevant authority.", descBn: "সংশ্লিষ্ট কর্তৃপক্ষের জন্য ড্রয়িং ও কাগজপত্রের সেট তৈরি করা হয়।" },
+  { step: "04", title: "Site Supervision", titleBn: "সাইট তত্ত্বাবধান", desc: "Technical guidance during construction, step by step.", descBn: "নির্মাণের সময় ধাপে ধাপে কারিগরি নির্দেশনা।" },
 ];
 
 const baseWhyUs = [
-  { icon: Award, title: `${SITE_STATS.yearsExperience}+ Years Work Experience`, desc: "Practical building design experience you can rely on." },
-  { icon: ShieldCheck, title: "Structural Safety First", desc: "Drawings prepared with building standards in mind." },
-  { icon: Clock, title: "Agreed Timeline", desc: "Timeline agreed before work begins, updated if scope changes." },
-  { icon: Users, title: "Clients", desc: "Real clients and real work — counts come live from our records." },
-  { icon: FileCheck2, title: "Plan Submission Support", desc: "Support for Paurashava, Union Parishad and relevant authorities." },
-  { icon: FileText, title: "Clear Scope & Quotation", desc: "Scope and quotation clear before work starts — no surprises." },
+  { icon: Award, title: `${SITE_STATS.yearsExperience}+ Years Work Experience`, titleBn: `${SITE_STATS.yearsExperience}+ বছরের কাজের অভিজ্ঞতা`, desc: "Practical building design experience you can rely on.", descBn: "ভরসা করার মতো বাস্তব ভবন ডিজাইনের অভিজ্ঞতা।" },
+  { icon: ShieldCheck, title: "Structural Safety First", titleBn: "স্ট্রাকচারাল নিরাপত্তা সবার আগে", desc: "Drawings prepared with building standards in mind.", descBn: "ভবনের মান মাথায় রেখে ড্রয়িং তৈরি করা হয়।" },
+  { icon: Clock, title: "Agreed Timeline", titleBn: "সম্মত সময়সীমা", desc: "Timeline agreed before work begins, updated if scope changes.", descBn: "কাজ শুরুর আগে সময়সীমা সম্মত হয়, পরিধি বদলালে হালনাগাদ করা হয়।" },
+  { icon: Users, title: "Clients", titleBn: "ক্লায়েন্ট", desc: "Real clients and real work — counts come live from our records.", descBn: "আসল ক্লায়েন্ট ও আসল কাজ — সংখ্যা সরাসরি আমাদের রেকর্ড থেকে আসে।" },
+  { icon: FileCheck2, title: "Plan Submission Support", titleBn: "প্ল্যান জমা দেওয়ার সহায়তা", desc: "Support for Paurashava, Union Parishad and relevant authorities.", descBn: "পৌরসভা, ইউনিয়ন পরিষদ ও সংশ্লিষ্ট কর্তৃপক্ষের জন্য সহায়তা।" },
+  { icon: FileText, title: "Clear Scope & Quotation", titleBn: "স্পষ্ট পরিধি ও কোটেশন", desc: "Scope and quotation clear before work starts — no surprises.", descBn: "কাজ শুরুর আগে পরিধি ও কোটেশন স্পষ্ট — কোনো চমক নেই।" },
 ];
 
 const faqs = [
   {
     q: "Is the first consultation free?",
+    qBn: "প্রথম পরামর্শ কি ফ্রি?",
     a: "Yes. Share your land details and requirements — we will discuss your plot, design direction and next steps before any work begins.",
+    aBn: "হ্যাঁ। আপনার জমির বিবরণ ও চাহিদা জানান — কোনো কাজ শুরুর আগে আমরা আপনার প্লট, ডিজাইনের দিকনির্দেশনা ও পরবর্তী ধাপ নিয়ে আলোচনা করব।",
   },
   {
     q: "Do you help with plan submission?",
+    qBn: "আপনারা কি প্ল্যান জমা দিতে সহায়তা করেন?",
     a: "We prepare the drawing and document set and support submission to the relevant authority. Final approval is decided by the authority.",
+    aBn: "আমরা ড্রয়িং ও কাগজপত্রের সেট তৈরি করে সংশ্লিষ্ট কর্তৃপক্ষের কাছে জমা দিতে সহায়তা করি। চূড়ান্ত অনুমোদনের সিদ্ধান্ত কর্তৃপক্ষের।",
   },
   {
     q: "How can I estimate my construction cost?",
+    qBn: "আমার নির্মাণ খরচ কীভাবে হিসাব করতে পারি?",
     a: "Use the free Cost Estimator for a first idea, then talk to us for a BOQ based on your actual design and current market rates.",
+    aBn: "প্রথম ধারণার জন্য ফ্রি খরচ ক্যালকুলেটর ব্যবহার করুন, তারপর আপনার আসল ডিজাইন ও বর্তমান বাজারদরের ভিত্তিতে BOQ-এর জন্য আমাদের সঙ্গে কথা বলুন।",
   },
 ];
 
@@ -154,6 +169,7 @@ const NAVY = "#0a1f44";
 const NAVY2 = "#0e2c5f";
 
 export default function HomePage() {
+  const { tr, locale } = useLanguage();
   const router = useRouter();
   const [trackQuery, setTrackQuery] = useState("");
   const stats = useSiteStats();
@@ -203,7 +219,7 @@ export default function HomePage() {
 
   const whyUs = baseWhyUs.map((item) => {
     if (item.title === "Clients" && stats && stats.clients > 0) {
-      return { ...item, title: `${stats.clients} Clients` };
+      return { ...item, title: `${stats.clients} Clients`, titleBn: `${stats.clients} ক্লায়েন্ট` };
     }
     return item;
   });
@@ -216,10 +232,10 @@ export default function HomePage() {
   };
 
   const statItems = [
-    { num: formatStat(stats?.clients), label: "Clients", href: "/client-portal" },
-    { num: formatStat(stats?.projects), label: "Projects", href: "/portfolio" },
-    { num: `${SITE_STATS.yearsExperience}+`, label: "Years Work Experience", href: "/about", amber: true },
-    { num: formatStat(stats?.legalApprovals), label: "Approved Plans", href: "/portfolio" },
+    { num: formatStat(stats?.clients), label: tr("Clients", "ক্লায়েন্ট"), href: "/client-portal" },
+    { num: formatStat(stats?.projects), label: tr("Projects", "প্রজেক্ট"), href: "/portfolio" },
+    { num: `${SITE_STATS.yearsExperience}+`, label: tr("Years Work Experience", "বছরের কাজের অভিজ্ঞতা"), href: "/about", amber: true },
+    { num: formatStat(stats?.legalApprovals), label: tr("Approved Plans", "অনুমোদিত প্ল্যান"), href: "/portfolio" },
   ];
 
   return (
@@ -242,8 +258,8 @@ export default function HomePage() {
         }
       `}</style>
       <SEOHead
-        title="Home"
-        description="Building design, 3D elevation, structural drawing, BOQ and plan submission support in Dhaka, Bangladesh."
+        title={tr("Home", "হোম")}
+        description={tr("Building design, 3D elevation, structural drawing, BOQ and plan submission support in Dhaka, Bangladesh.", "ঢাকা, বাংলাদেশে ভবন ডিজাইন, 3D এলিভেশন, স্ট্রাকচারাল ড্রয়িং, BOQ ও প্ল্যান জমা দেওয়ার সহায়তা।")}
       />
 
       {/* ─── HERO ─── */}
@@ -280,9 +296,9 @@ export default function HomePage() {
               transition={{ duration: 0.7 }}
               className="text-4xl sm:text-5xl lg:text-6xl font-black font-heading leading-[1.08] tracking-tight mt-5 mb-4"
             >
-              Building Design,
+              {tr("Building Design,", "বিল্ডিং ডিজাইন,")}
               <br />
-              Planned with <span className="text-amber-400">Experience</span>
+              {tr("Planned with ", "পরিকল্পিত ")}<span className="text-amber-400">{tr("Experience", "অভিজ্ঞতায়")}</span>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 18 }}
@@ -290,9 +306,8 @@ export default function HomePage() {
               transition={{ duration: 0.7, delay: 0.15 }}
               className="text-base lg:text-lg text-blue-100/85 leading-relaxed max-w-xl"
             >
-              <strong className="text-white">10+ years practical</strong> building design
-              experience — 2D/3D design, BOQ estimation, plan submission support and site
-              supervision, planned step by step for your plot.
+              <strong className="text-white">{tr("10+ years practical", "10+ বছরের বাস্তব")}</strong>{" "}
+              {tr("building design experience — 2D/3D design, BOQ estimation, plan submission support and site supervision, planned step by step for your plot.", "ভবন ডিজাইনের অভিজ্ঞতা — 2D/3D ডিজাইন, BOQ হিসাব, প্ল্যান জমা দেওয়ার সহায়তা ও সাইট তত্ত্বাবধান, আপনার প্লটের জন্য ধাপে ধাপে পরিকল্পিত।")}
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 14 }}
@@ -305,7 +320,7 @@ export default function HomePage() {
                   size="lg"
                   className="w-full sm:w-auto h-14 px-7 text-base font-extrabold bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-400 hover:to-amber-500 text-[#231600] shadow-lg shadow-amber-500/30 transition-transform hover:-translate-y-0.5"
                 >
-                  Book Free Consultation <ArrowRight className="ml-2 h-5 w-5" />
+                  {tr("Book Free Consultation", "ফ্রি পরামর্শ বুক করুন")} <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
               <Link href="/cost-estimator" prefetch className="sm:w-auto w-full">
@@ -314,7 +329,7 @@ export default function HomePage() {
                   variant="outline"
                   className="w-full sm:w-auto h-14 px-7 text-base font-extrabold bg-white/5 border-[1.5px] border-white/45 text-white hover:bg-white hover:text-[#0a1f44] transition-transform hover:-translate-y-0.5"
                 >
-                  <Calculator className="mr-2 h-5 w-5" /> Calculate Cost
+                  <Calculator className="mr-2 h-5 w-5" /> {tr("Calculate Cost", "খরচ হিসাব করুন")}
                 </Button>
               </Link>
             </motion.div>
@@ -333,7 +348,7 @@ export default function HomePage() {
                 rel="noreferrer"
                 className="flex items-center gap-1.5 text-white hover:text-green-300 transition-colors"
               >
-                <MessageCircle className="w-4 h-4" /> WhatsApp Us
+                <MessageCircle className="w-4 h-4" /> {tr("WhatsApp Us", "WhatsApp করুন")}
               </a>
             </div>
           </div>
@@ -345,7 +360,7 @@ export default function HomePage() {
             className="hf-floaty rounded-[18px] border border-white/20 bg-white/[.06] backdrop-blur-md p-4 shadow-2xl"
           >
             <div className="flex items-center justify-between text-[10.5px] font-extrabold tracking-[.16em] text-blue-200/80 mb-2">
-              <span>BLUEPRINT · ELEVATION</span>
+              <span>{tr("BLUEPRINT · ELEVATION", "ব্লুপ্রিন্ট · এলিভেশন")}</span>
               <span className="text-amber-400">HF</span>
             </div>
             <BlueprintArt />
@@ -385,20 +400,20 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7">
             <div>
-              <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">Portfolio</span>
-              <h2 className="text-3xl md:text-4xl font-black font-heading text-[#0a1f44] mt-1.5">Latest Projects</h2>
+              <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">{tr("Portfolio", "প্রজেক্টসমূহ")}</span>
+              <h2 className="text-3xl md:text-4xl font-black font-heading text-[#0a1f44] mt-1.5">{tr("Latest Projects", "সর্বশেষ প্রজেক্ট")}</h2>
               <p className="text-slate-500 text-sm mt-2 max-w-xl leading-relaxed">
-                Our most recently published projects — new work appears here automatically.
+                {tr("Our most recently published projects — new work appears here automatically.", "আমাদের সবচেয়ে সাম্প্রতিক প্রকাশিত প্রজেক্ট — নতুন কাজ এখানে নিজে থেকেই দেখা যাবে।")}
               </p>
             </div>
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-2 rounded-full border border-green-200 bg-green-50 px-3 py-1.5 text-[11px] font-extrabold tracking-wide text-green-700">
-                <span className="hf-pulse h-2 w-2 rounded-full bg-green-500" /> LATEST PUBLISHED
+                <span className="hf-pulse h-2 w-2 rounded-full bg-green-500" /> {tr("LATEST PUBLISHED", "সর্বশেষ প্রকাশিত")}
               </span>
               <div className="hidden sm:flex gap-2">
                 <button
                   type="button"
-                  aria-label="Previous projects"
+                  aria-label={tr("Previous projects", "আগের প্রজেক্ট")}
                   onClick={() => scrollProjects(-1)}
                   className="h-10 w-10 rounded-full border-[1.5px] border-[#c9d8ee] bg-white text-[#0a1f44] font-extrabold hover:bg-[#0a1f44] hover:text-white transition-colors grid place-items-center"
                 >
@@ -406,7 +421,7 @@ export default function HomePage() {
                 </button>
                 <button
                   type="button"
-                  aria-label="Next projects"
+                  aria-label={tr("Next projects", "পরের প্রজেক্ট")}
                   onClick={() => scrollProjects(1)}
                   className="h-10 w-10 rounded-full border-[1.5px] border-[#c9d8ee] bg-white text-[#0a1f44] font-extrabold hover:bg-[#0a1f44] hover:text-white transition-colors grid place-items-center"
                 >
@@ -418,25 +433,25 @@ export default function HomePage() {
 
           {projLoading ? (
             <div className="flex items-center gap-3 rounded-2xl border border-[#e3eaf4] bg-white px-6 py-14 justify-center text-slate-500 font-semibold">
-              <Loader2 className="h-5 w-5 animate-spin" /> Loading latest projects…
+              <Loader2 className="h-5 w-5 animate-spin" /> {tr("Loading latest projects…", "সর্বশেষ প্রজেক্ট লোড হচ্ছে…")}
             </div>
           ) : projError ? (
             <div className="rounded-2xl border border-[#e3eaf4] bg-white px-6 py-12 text-center">
-              <p className="font-bold text-[#0a1f44]">Latest projects could not be loaded.</p>
+              <p className="font-bold text-[#0a1f44]">{tr("Latest projects could not be loaded.", "সর্বশেষ প্রজেক্ট লোড করা যায়নি।")}</p>
               <Button
                 variant="outline"
                 className="mt-4 font-bold"
                 onClick={() => setReloadKey((k) => k + 1)}
               >
-                <RefreshCw className="mr-2 h-4 w-4" /> Try Again
+                <RefreshCw className="mr-2 h-4 w-4" /> {tr("Try Again", "আবার চেষ্টা করুন")}
               </Button>
             </div>
           ) : projects.length === 0 ? (
             <div className="rounded-2xl border-[1.5px] border-dashed border-[#c3d2e8] bg-white px-6 py-12 text-center">
               <Building2 className="h-10 w-10 mx-auto text-slate-300" />
-              <p className="font-bold text-[#0a1f44] mt-3">No published projects yet</p>
+              <p className="font-bold text-[#0a1f44] mt-3">{tr("No published projects yet", "এখনো কোনো প্রকাশিত প্রজেক্ট নেই")}</p>
               <p className="text-sm text-slate-500 mt-1">
-                Published projects will appear here automatically.
+                {tr("Published projects will appear here automatically.", "প্রকাশিত প্রজেক্ট এখানে নিজে থেকেই দেখা যাবে।")}
               </p>
             </div>
           ) : (
@@ -478,7 +493,7 @@ export default function HomePage() {
                         </div>
                       )}
                       <span className="absolute left-3 top-3 rounded-full border border-amber-400/60 bg-[#081a3a]/80 px-2.5 py-1 text-[10px] font-black tracking-[.12em] text-amber-300">
-                        {categoryLabel(project.category).toUpperCase()}
+                        {categoryLabel(project.category, locale).toUpperCase()}
                       </span>
                     </div>
                     <div className="p-4">
@@ -516,7 +531,7 @@ export default function HomePage() {
             href="/portfolio"
             className="inline-flex items-center gap-2 mt-5 font-extrabold text-sm text-[#0a1f44] border-b-2 border-amber-500 pb-0.5 hover:text-amber-700 transition-colors"
           >
-            View All Projects <ArrowRight className="h-4 w-4" />
+            {tr("View All Projects", "সব প্রজেক্ট দেখুন")} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
@@ -525,9 +540,9 @@ export default function HomePage() {
       <section className="py-6 lg:py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-7">
-            <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">What We Do</span>
-            <h2 className="text-3xl md:text-4xl font-black font-heading text-[#0a1f44] mt-1.5">Our Services</h2>
-            <p className="text-slate-500 text-sm mt-2">A short preview — full details are on the Services page.</p>
+            <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">{tr("What We Do", "আমরা যা করি")}</span>
+            <h2 className="text-3xl md:text-4xl font-black font-heading text-[#0a1f44] mt-1.5">{tr("Our Services", "আমাদের সেবাসমূহ")}</h2>
+            <p className="text-slate-500 text-sm mt-2">{tr("A short preview — full details are on the Services page.", "সংক্ষিপ্ত ঝলক — বিস্তারিত সেবাসমূহ পেজে আছে।")}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {services.map((svc) => {
@@ -543,9 +558,9 @@ export default function HomePage() {
                     <Icon className="h-5 w-5" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-bold leading-snug text-[#0a1f44]">{svc.title}</span>
+                    <span className="block text-sm font-bold leading-snug text-[#0a1f44]">{tr(svc.title, svc.titleBn)}</span>
                     <span className="block text-[11.5px] font-semibold text-slate-500 mt-0.5">
-                      See details on Services
+                      {tr("See details on Services", "সেবাসমূহে বিস্তারিত দেখুন")}
                     </span>
                   </span>
                   <ArrowRight className="ml-auto h-4 w-4 flex-none text-amber-600 transition-transform group-hover:translate-x-0.5" />
@@ -558,7 +573,7 @@ export default function HomePage() {
             prefetch
             className="inline-flex items-center gap-2 mt-5 font-extrabold text-sm text-[#0a1f44] border-b-2 border-amber-500 pb-0.5 hover:text-amber-700 transition-colors"
           >
-            Explore All Services <ArrowRight className="h-4 w-4" />
+            {tr("Explore All Services", "সব সেবা দেখুন")} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
@@ -567,10 +582,10 @@ export default function HomePage() {
       <section className="py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">Simple Process</span>
-            <h2 className="text-3xl md:text-4xl font-black font-heading text-[#0a1f44] mt-1.5">How It Works</h2>
+            <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">{tr("Simple Process", "সহজ প্রক্রিয়া")}</span>
+            <h2 className="text-3xl md:text-4xl font-black font-heading text-[#0a1f44] mt-1.5">{tr("How It Works", "কীভাবে কাজ হয়")}</h2>
             <p className="text-slate-500 text-sm mt-2 max-w-xl leading-relaxed">
-              Four straightforward steps from your idea through design, submission support and construction.
+              {tr("Four straightforward steps from your idea through design, submission support and construction.", "আপনার ধারণা থেকে ডিজাইন, জমা দেওয়ার সহায়তা ও নির্মাণ পর্যন্ত চারটি সহজ ধাপ।")}
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -595,15 +610,15 @@ export default function HomePage() {
                 >
                   {step.step}
                 </div>
-                <h3 className="relative mt-3.5 text-[15px] font-bold text-[#0a1f44]">{step.title}</h3>
-                <p className="relative mt-1.5 text-[12.5px] leading-relaxed text-slate-500">{step.desc}</p>
+                <h3 className="relative mt-3.5 text-[15px] font-bold text-[#0a1f44]">{tr(step.title, step.titleBn)}</h3>
+                <p className="relative mt-1.5 text-[12.5px] leading-relaxed text-slate-500">{tr(step.desc, step.descBn)}</p>
               </motion.div>
             ))}
           </div>
           <div className="mt-8">
             <Link href="/book-appointment">
               <Button size="lg" className="font-extrabold px-8 bg-[#0a1f44] hover:bg-[#0e2c5f]">
-                Start Your Project Today <ArrowRight className="ml-2 w-5 h-5" />
+                {tr("Start Your Project Today", "আজই আপনার প্রজেক্ট শুরু করুন")} <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </Link>
           </div>
@@ -614,9 +629,9 @@ export default function HomePage() {
       <section className="pb-16 lg:pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">Why Choose Us</span>
+            <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">{tr("Why Choose Us", "কেন আমাদের বেছে নেবেন")}</span>
             <h2 className="text-3xl md:text-4xl font-black font-heading text-[#0a1f44] mt-1.5">
-              Experience You Can Build On
+              {tr("Experience You Can Build On", "যে অভিজ্ঞতার উপর ভরসা করে নির্মাণ করতে পারেন")}
             </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -635,8 +650,8 @@ export default function HomePage() {
                     <Icon className="h-[18px] w-[18px]" />
                   </span>
                   <span>
-                    <span className="block text-[13px] font-bold leading-snug text-[#0a1f44]">{item.title}</span>
-                    <span className="block text-[11.8px] leading-relaxed text-slate-500 mt-1">{item.desc}</span>
+                    <span className="block text-[13px] font-bold leading-snug text-[#0a1f44]">{tr(item.title, item.titleBn)}</span>
+                    <span className="block text-[11.8px] leading-relaxed text-slate-500 mt-1">{tr(item.desc, item.descBn)}</span>
                   </span>
                 </motion.div>
               );
@@ -667,10 +682,10 @@ export default function HomePage() {
             <div className="relative">
               <ShieldCheck className="w-12 h-12 text-amber-400 mx-auto" />
               <h2 className="text-2xl md:text-4xl font-black font-heading mt-4">
-                Track Your Plan Submission File
+                {tr("Track Your Plan Submission File", "আপনার প্ল্যান জমার ফাইল ট্র্যাক করুন")}
               </h2>
               <p className="text-blue-100/80 text-sm md:text-base mt-2.5">
-                Enter your File ID to see the current recorded status of your submission file.
+                {tr("Enter your File ID to see the current recorded status of your submission file.", "আপনার জমা দেওয়া ফাইলের বর্তমান রেকর্ড করা অবস্থা দেখতে ফাইল আইডি লিখুন।")}
               </p>
               <form
                 onSubmit={handleTrack}
@@ -680,8 +695,8 @@ export default function HomePage() {
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Enter File ID (e.g. HF-20261101-0001)"
-                    aria-label="File ID"
+                    placeholder={tr("Enter File ID (e.g. HF-20261101-0001)", "ফাইল আইডি লিখুন (যেমন HF-20261101-0001)")}
+                    aria-label={tr("File ID", "ফাইল আইডি")}
                     className="w-full h-[52px] pl-12 pr-4 rounded-[13px] bg-white text-slate-900 focus:ring-2 focus:ring-amber-400 outline-none"
                     value={trackQuery}
                     onChange={(e) => setTrackQuery(e.target.value)}
@@ -692,7 +707,7 @@ export default function HomePage() {
                   type="submit"
                   className="h-[52px] px-7 bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-400 hover:to-amber-500 text-[#231600] font-black text-base"
                 >
-                  Track Now
+                  {tr("Track Now", "এখনই ট্র্যাক করুন")}
                 </Button>
               </form>
             </div>
@@ -704,11 +719,11 @@ export default function HomePage() {
       <section className="pb-16 lg:pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">Client Reviews</span>
+            <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">{tr("Client Reviews", "ক্লায়েন্টের মতামত")}</span>
             <h2 className="text-3xl md:text-4xl font-black font-heading text-[#0a1f44] mt-1.5">
-              What Our Clients Say
+              {tr("What Our Clients Say", "আমাদের ক্লায়েন্টরা যা বলেন")}
             </h2>
-            <p className="text-slate-500 text-sm mt-2">Reviews published by clients after completed work.</p>
+            <p className="text-slate-500 text-sm mt-2">{tr("Reviews published by clients after completed work.", "কাজ শেষ হওয়ার পর ক্লায়েন্টদের প্রকাশিত মতামত।")}</p>
           </div>
           <TestimonialCarousel />
         </div>
@@ -718,8 +733,8 @@ export default function HomePage() {
       <section className="pb-16 lg:pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-7">
-            <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">FAQ</span>
-            <h2 className="text-3xl md:text-4xl font-black font-heading text-[#0a1f44] mt-1.5">Common Questions</h2>
+            <span className="text-[11px] font-black uppercase tracking-[.2em] text-amber-700">{tr("FAQ", "সাধারণ জিজ্ঞাসা")}</span>
+            <h2 className="text-3xl md:text-4xl font-black font-heading text-[#0a1f44] mt-1.5">{tr("Common Questions", "সাধারণ প্রশ্ন")}</h2>
           </div>
           <div className="grid gap-2.5 max-w-3xl">
             {faqs.map((faq) => (
@@ -728,11 +743,11 @@ export default function HomePage() {
                 className="group rounded-[14px] border border-[#e3eaf4] bg-white px-5 py-4"
               >
                 <summary className="cursor-pointer list-none flex items-center justify-between gap-3 font-extrabold text-sm text-[#0a1f44] [&::-webkit-details-marker]:hidden">
-                  {faq.q}
+                  {tr(faq.q, faq.qBn)}
                   <span className="text-amber-600 text-lg leading-none group-open:hidden">+</span>
                   <span className="text-amber-600 text-lg leading-none hidden group-open:inline">–</span>
                 </summary>
-                <p className="text-[13px] leading-relaxed text-slate-500 mt-2.5">{faq.a}</p>
+                <p className="text-[13px] leading-relaxed text-slate-500 mt-2.5">{tr(faq.a, faq.aBn)}</p>
               </details>
             ))}
           </div>
@@ -740,7 +755,7 @@ export default function HomePage() {
             href="/faq"
             className="inline-flex items-center gap-2 mt-5 font-extrabold text-sm text-[#0a1f44] border-b-2 border-amber-500 pb-0.5 hover:text-amber-700 transition-colors"
           >
-            See All FAQs <ArrowRight className="h-4 w-4" />
+            {tr("See All FAQs", "সব সাধারণ জিজ্ঞাসা দেখুন")} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
@@ -770,11 +785,10 @@ export default function HomePage() {
             <div className="relative">
               <Heart className="w-8 h-8 text-amber-400 mx-auto mb-3" />
               <h2 className="text-3xl md:text-4xl font-black font-heading leading-tight">
-                Plan your plot with <span className="text-amber-400">confidence</span>
+                {tr("Plan your plot with ", "আপনার প্লটের পরিকল্পনা করুন ")}<span className="text-amber-400">{tr("confidence", "আত্মবিশ্বাসে")}</span>
               </h2>
               <p className="text-blue-100/80 text-sm md:text-base mt-3 max-w-xl mx-auto leading-relaxed">
-                Talk to us in a free consultation about your land and requirements — step-by-step
-                guidance from design through construction support.
+                {tr("Talk to us in a free consultation about your land and requirements — step-by-step guidance from design through construction support.", "আপনার জমি ও চাহিদা নিয়ে ফ্রি পরামর্শে আমাদের সঙ্গে কথা বলুন — ডিজাইন থেকে নির্মাণ সহায়তা পর্যন্ত ধাপে ধাপে নির্দেশনা।")}
               </p>
               <div className="flex flex-col sm:flex-row justify-center gap-3 mt-7 font-black text-lg">
                 <a
@@ -796,7 +810,7 @@ export default function HomePage() {
                     size="lg"
                     className="w-full sm:w-auto h-14 px-8 text-base font-extrabold bg-gradient-to-b from-amber-300 to-amber-500 hover:from-amber-400 hover:to-amber-500 text-[#231600]"
                   >
-                    Book Free Consultation
+                    {tr("Book Free Consultation", "ফ্রি পরামর্শ বুক করুন")}
                   </Button>
                 </Link>
                 <a
@@ -809,7 +823,7 @@ export default function HomePage() {
                     size="lg"
                     className="w-full sm:w-auto h-14 px-8 text-base font-extrabold bg-[#22b573] hover:bg-[#1da266] text-white"
                   >
-                    <MessageCircle className="mr-2 w-5 h-5" /> WhatsApp Us
+                    <MessageCircle className="mr-2 w-5 h-5" /> {tr("WhatsApp Us", "WhatsApp করুন")}
                   </Button>
                 </a>
                 <a href="tel:+8801778506500" className="w-full sm:w-auto">
@@ -818,15 +832,15 @@ export default function HomePage() {
                     variant="outline"
                     className="w-full sm:w-auto h-14 px-8 text-base font-extrabold bg-white/5 border-[1.5px] border-white/40 text-white hover:bg-white hover:text-[#0a1f44]"
                   >
-                    <Phone className="mr-2 w-5 h-5" /> Call Now
+                    <Phone className="mr-2 w-5 h-5" /> {tr("Call Now", "কল করুন")}
                   </Button>
                 </a>
               </div>
               <p className="mt-6 flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-200/70">
                 <CheckCircle2 className="h-3.5 w-3.5 text-amber-400" />
-                Clear scope and quotation before work begins
+                {tr("Clear scope and quotation before work begins", "কাজ শুরুর আগে স্পষ্ট পরিধি ও কোটেশন")}
                 <Star className="h-3.5 w-3.5 text-amber-400 ml-2" />
-                Free first consultation
+                {tr("Free first consultation", "প্রথম পরামর্শ ফ্রি")}
               </p>
             </div>
           </motion.div>

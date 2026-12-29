@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
+import { bn as bnLocale } from "date-fns/locale";
+import { useLanguage } from "@/context/LanguageContext";
 
 type PlanStatusType = 'submitted' | 'under-review' | 'revision-required' | 'approved' | 'rejected';
 
@@ -36,14 +38,23 @@ interface PlanData {
   expectedCompletionDate?: string;
 }
 
-const STAGES: { id: PlanStatusType; label: string }[] = [
-  { id: 'submitted', label: 'Submitted' },
-  { id: 'under-review', label: 'Under Review' },
-  { id: 'revision-required', label: 'Revision' },
-  { id: 'approved', label: 'Approved' },
+const STAGES: { id: PlanStatusType; labelEn: string; labelBn: string }[] = [
+  { id: 'submitted', labelEn: 'Submitted', labelBn: 'জমা দেওয়া হয়েছে' },
+  { id: 'under-review', labelEn: 'Under Review', labelBn: 'পর্যালোচনাধীন' },
+  { id: 'revision-required', labelEn: 'Revision', labelBn: 'সংশোধন' },
+  { id: 'approved', labelEn: 'Approved', labelBn: 'অনুমোদিত' },
 ];
 
+const STATUS_LABELS: Record<PlanStatusType, { en: string; bn: string }> = {
+  'submitted': { en: 'Submitted', bn: 'জমা দেওয়া হয়েছে' },
+  'under-review': { en: 'Under Review', bn: 'পর্যালোচনাধীন' },
+  'revision-required': { en: 'Revision Required', bn: 'সংশোধন প্রয়োজন' },
+  'approved': { en: 'Approved', bn: 'অনুমোদিত' },
+  'rejected': { en: 'Rejected', bn: 'প্রত্যাখ্যাত' },
+};
+
 export default function PlanStatusTracker() {
+  const { locale, tr } = useLanguage();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query, 300);
   const [loading, setLoading] = useState(false);
@@ -63,7 +74,7 @@ export default function PlanStatusTracker() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || "Failed to fetch tracking information");
+        throw new Error(data.error || tr("Failed to fetch tracking information", "ট্র্যাকিং তথ্য আনা যায়নি"));
       }
 
       setPlan(data.data);
@@ -103,9 +114,9 @@ export default function PlanStatusTracker() {
       {/* Search Section */}
       <Card className="border-primary/20 shadow-lg">
         <CardHeader className="text-center pb-4">
-          <CardTitle className="text-2xl font-bold">Track Your Plan</CardTitle>
+          <CardTitle className="text-2xl font-bold">{tr("Track Your Plan", "আপনার প্ল্যান ট্র্যাক করুন")}</CardTitle>
           <CardDescription>
-            Enter your File ID or registered mobile number to check the approval status.
+            {tr("Enter your File ID or registered mobile number to check the approval status.", "অনুমোদনের অবস্থা জানতে আপনার ফাইল আইডি বা নিবন্ধিত মোবাইল নম্বর দিন।")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -116,7 +127,7 @@ export default function PlanStatusTracker() {
               </div>
               <Input
                 type="text"
-                placeholder="e.g. HF-20261101-0001 or 017..."
+                placeholder={tr("e.g. HF-20261101-0001 or 017...", "যেমন HF-20261101-0001 অথবা ০১৭...")}
                 className="pl-10 h-12 text-lg"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -124,7 +135,7 @@ export default function PlanStatusTracker() {
               />
             </div>
             <Button type="submit" className="h-12 px-8" disabled={loading || !query.trim()}>
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Track"}
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : tr("Track", "ট্র্যাক করুন")}
             </Button>
           </form>
 
@@ -147,17 +158,17 @@ export default function PlanStatusTracker() {
                 <div>
                   <div className="flex items-center gap-3 mb-1">
                     <CardTitle className="text-xl">{plan.projectTitle}</CardTitle>
-                    <Badge variant={plan.currentStatus === 'approved' ? 'default' : plan.currentStatus === 'rejected' ? 'destructive' : 'secondary'}>
-                      {plan.currentStatus.toUpperCase().replace('-', ' ')}
+                    <Badge variant={plan.currentStatus === 'approved' ? 'default' : plan.currentStatus === 'rejected' ? 'destructive' : 'secondary'} className="uppercase">
+                      {tr(STATUS_LABELS[plan.currentStatus].en, STATUS_LABELS[plan.currentStatus].bn)}
                     </Badge>
                   </div>
                   <CardDescription className="text-sm">
-                    File ID: <span className="font-mono font-medium text-foreground">{plan.fileId}</span>
+                    {tr("File ID:", "ফাইল আইডি:")} <span className="font-mono font-medium text-foreground">{plan.fileId}</span>
                   </CardDescription>
                 </div>
                 <div className="text-left md:text-right text-sm">
-                  <p><span className="text-muted-foreground">Client:</span> {plan.clientName}</p>
-                  <p><span className="text-muted-foreground">Location:</span> {plan.location}</p>
+                  <p><span className="text-muted-foreground">{tr("Client:", "ক্লায়েন্ট:")}</span> {plan.clientName}</p>
+                  <p><span className="text-muted-foreground">{tr("Location:", "অবস্থান:")}</span> {plan.location}</p>
                 </div>
               </div>
             </CardHeader>
@@ -176,7 +187,7 @@ export default function PlanStatusTracker() {
                   {/* Nodes */}
                   {STAGES.map((stage) => {
                     const isRejected = plan.currentStatus === 'rejected' && stage.id === 'approved';
-                    const label = isRejected ? 'Rejected' : stage.label;
+                    const label = isRejected ? tr('Rejected', 'প্রত্যাখ্যাত') : tr(stage.labelEn, stage.labelBn);
                     
                     return (
                       <div key={stage.id} className="relative z-10 flex flex-col items-center bg-card px-2">
@@ -192,7 +203,7 @@ export default function PlanStatusTracker() {
 
               {/* Status History & Remarks */}
               <div className="mt-8">
-                <h3 className="text-lg font-semibold mb-4 border-b pb-2">Status History & Remarks</h3>
+                <h3 className="text-lg font-semibold mb-4 border-b pb-2">{tr("Status History & Remarks", "অবস্থার ইতিহাস ও মন্তব্য")}</h3>
                 <div className="space-y-4">
                   {plan.statusHistory.slice().reverse().map((history, idx) => (
                     <div key={idx} className="flex gap-4 p-4 rounded-lg bg-secondary/30 border border-secondary">
@@ -201,18 +212,18 @@ export default function PlanStatusTracker() {
                       </div>
                       <div className="flex-grow">
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-1">
-                          <span className="font-semibold capitalize text-primary">{history.status.replace('-', ' ')}</span>
+                          <span className="font-semibold capitalize text-primary">{tr(STATUS_LABELS[history.status].en, STATUS_LABELS[history.status].bn)}</span>
                           <span className="text-xs text-muted-foreground">
-                            {format(new Date(history.date), "MMM dd, yyyy - hh:mm a")}
+                            {format(new Date(history.date), "MMM dd, yyyy - hh:mm a", { locale: locale === "bn" ? bnLocale : undefined })}
                           </span>
                         </div>
                         {history.note ? (
                           <p className="text-sm text-foreground mt-1 bg-background p-3 rounded border">
-                            <span className="font-medium text-xs text-muted-foreground uppercase tracking-wider block mb-1">Engineer&apos;s Remark:</span>
+                            <span className="font-medium text-xs text-muted-foreground uppercase tracking-wider block mb-1">{tr("Engineer's Remark:", "ইঞ্জিনিয়ারের মন্তব্য:")}</span>
                             {history.note}
                           </p>
                         ) : (
-                          <p className="text-sm text-muted-foreground mt-1 italic">Status updated.</p>
+                          <p className="text-sm text-muted-foreground mt-1 italic">{tr("Status updated.", "অবস্থা হালনাগাদ করা হয়েছে।")}</p>
                         )}
                       </div>
                     </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
+import { useLanguage, type Locale } from "@/context/LanguageContext";
 
 interface Project {
   title: string;
@@ -19,13 +20,22 @@ const COLORS: Record<string, string> = {
   "complete-building-design": "#e11d48",
 };
 
-const LEGEND = [
-  { key: "2d-plan", label: "2D Plan" },
-  { key: "3d-exterior", label: "3D Exterior" },
-  { key: "3d-interior", label: "3D Interior" },
-  { key: "construction", label: "Construction" },
-  { key: "complete-building-design", label: "Complete Building Design" },
+// Client-side display labels only: shared category seed/API labels stay
+// untouched (admin uses them too); known slugs get a Bangla name in BN mode.
+const LEGEND: { key: string; label: Record<Locale, string> }[] = [
+  { key: "2d-plan", label: { en: "2D Plan", bn: "২ডি প্ল্যান" } },
+  { key: "3d-exterior", label: { en: "3D Exterior", bn: "৩ডি এক্সটেরিয়র" } },
+  { key: "3d-interior", label: { en: "3D Interior", bn: "৩ডি ইন্টেরিয়র" } },
+  { key: "construction", label: { en: "Construction", bn: "নির্মাণ" } },
+  { key: "complete-building-design", label: { en: "Complete Building Design", bn: "সম্পূর্ণ বিল্ডিং ডিজাইন" } },
 ];
+
+function categoryLabel(slug: string, locale: Locale) {
+  return (
+    LEGEND.find((item) => item.key === slug)?.label[locale] ||
+    slug.replace(/-/g, " ")
+  );
+}
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (ch) => ({
@@ -38,7 +48,11 @@ function escapeHtml(value: string): string {
 }
 
 export default function ProjectMap({ projects }: { projects?: Project[] }) {
+  const { locale, tr } = useLanguage();
   const mapRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<any>(null);
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
   const [hoveredProject, setHoveredProject] = useState<Project | null>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
 
@@ -133,33 +147,36 @@ export default function ProjectMap({ projects }: { projects?: Project[] }) {
                 font-size:11px;
                 font-weight:600;
                 text-transform:uppercase;
-              ">${escapeHtml(project.category.replace(/-/g, " "))}</span>
+              ">${escapeHtml(categoryLabel(project.category, localeRef.current))}</span>
             </div>
           `, { maxWidth: 240 });
 
         marker.on("mouseover", () => marker.openPopup());
       });
 
+      mapInstanceRef.current = map;
       setMapLoaded(true);
     };
 
     loadLeaflet();
 
     return () => {
-      if (mapRef.current && (mapRef.current as any)._leaflet_id) {
-        const L = (window as any).L;
-        if (L) L.map(mapRef.current).remove?.();
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        setMapLoaded(false);
       }
     };
-  }, [displayProjects]);
+    // locale: rebuild markers/popups so their labels follow the language.
+  }, [displayProjects, locale]);
 
   if (displayProjects.length === 0) {
     return (
       <div className="flex min-h-[240px] flex-col items-center justify-center bg-muted/40 px-6 text-center">
         <MapPin className="mb-3 h-10 w-10 text-muted-foreground" />
-        <p className="font-bold text-foreground">No project locations published yet</p>
+        <p className="font-bold text-foreground">{tr("No project locations published yet", "এখনো কোনো প্রজেক্টের অবস্থান প্রকাশিত হয়নি")}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Published projects will appear here only after their real map coordinates are saved.
+          {tr("Published projects will appear here only after their real map coordinates are saved.", "প্রকাশিত প্রজেক্ট এখানে শুধুমাত্র তাদের আসল মানচিত্রের স্থানাঙ্ক সংরক্ষিত হওয়ার পরেই দেখা যাবে।")}
         </p>
       </div>
     );
@@ -172,7 +189,7 @@ export default function ProjectMap({ projects }: { projects?: Project[] }) {
         {LEGEND.map(item => (
           <div key={item.key} className="flex items-center gap-2 text-sm text-muted-foreground font-medium">
             <div className="w-3 h-3 rounded-full" style={{ background: COLORS[item.key] }} />
-            {item.label}
+            {item.label[locale]}
           </div>
         ))}
       </div>
@@ -184,14 +201,17 @@ export default function ProjectMap({ projects }: { projects?: Project[] }) {
           <div className="absolute inset-0 flex items-center justify-center bg-muted z-20">
             <div className="text-center">
               <MapPin className="w-10 h-10 text-accent mx-auto mb-2 animate-bounce" />
-              <p className="text-muted-foreground text-sm">Loading Map...</p>
+              <p className="text-muted-foreground text-sm">{tr("Loading Map...", "মানচিত্র লোড হচ্ছে...")}</p>
             </div>
           </div>
         )}
       </div>
 
       <p className="text-xs text-center text-muted-foreground">
-        Map data © OpenStreetMap contributors · {displayProjects.length} projects shown
+        {tr(
+          `Map data © OpenStreetMap contributors · ${displayProjects.length} projects shown`,
+          `মানচিত্রের তথ্য © OpenStreetMap অবদানকারীগণ · ${displayProjects.length.toLocaleString("bn-BD")}টি প্রজেক্ট দেখানো হচ্ছে`
+        )}
       </p>
     </div>
   );

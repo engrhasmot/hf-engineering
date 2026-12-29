@@ -30,6 +30,7 @@ import {
 import SEOHead from "@/components/shared/SEOHead";
 import ImageSlider from "@/components/portfolio/ImageSlider";
 import { SITE_CONFIG } from "@/lib/constants";
+import { useLanguage, type Locale } from "@/context/LanguageContext";
 import { formatStat, useSiteStats } from "@/lib/use-site-stats";
 
 const ProjectMap = dynamic(() => import("@/components/portfolio/ProjectMap"), {
@@ -76,17 +77,20 @@ const FALLBACK_CATEGORIES: CategoryItem[] = [
   { slug: "complete-building-design", name: "Complete Building Design", order: 5 },
 ];
 
-const KNOWN_CATEGORY_LABELS: Record<string, string> = {
-  "2d-plan": "2D Plans & Structural",
-  "3d-exterior": "3D Exterior",
-  "3d-interior": "3D Interior",
-  construction: "Construction & Sites",
-  "complete-building-design": "Complete Building Design",
+// Client-side display labels only: the shared category seed/API labels stay
+// untouched (admin uses them too); known slugs get a Bangla name in BN mode.
+// Admin-created categories fall back to their saved (DB) name, untranslated.
+const KNOWN_CATEGORY_LABELS: Record<string, { en: string; bn: string }> = {
+  "2d-plan": { en: "2D Plans & Structural", bn: "২ডি প্ল্যান ও স্ট্রাকচারাল" },
+  "3d-exterior": { en: "3D Exterior", bn: "৩ডি এক্সটেরিয়র" },
+  "3d-interior": { en: "3D Interior", bn: "৩ডি ইন্টেরিয়র" },
+  construction: { en: "Construction & Sites", bn: "নির্মাণ ও সাইট" },
+  "complete-building-design": { en: "Complete Building Design", bn: "সম্পূর্ণ বিল্ডিং ডিজাইন" },
 };
 
-function categoryLabel(slug: string, categories: CategoryItem[]) {
+function categoryLabel(slug: string, categories: CategoryItem[], locale: Locale = "en") {
   return (
-    KNOWN_CATEGORY_LABELS[slug] ||
+    KNOWN_CATEGORY_LABELS[slug]?.[locale] ||
     categories.find((category) => category.slug === slug)?.name ||
     slug.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
   );
@@ -125,23 +129,24 @@ function coverImage(project: ProjectItem) {
   return images.find((image) => !image.isBefore) || images[0] || null;
 }
 
-function formatDate(value?: string) {
+function formatDate(value?: string, locale: Locale = "en") {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
   }).format(date);
 }
 
-function formatArea(area?: number | string) {
+function formatArea(area?: number | string, locale: Locale = "en") {
   if (area === undefined || area === null || area === "") return null;
   const numeric = Number(area);
-  return Number.isFinite(numeric)
-    ? `${numeric.toLocaleString("en-US")} sq ft`
-    : String(area);
+  if (!Number.isFinite(numeric)) return String(area);
+  return locale === "bn"
+    ? `${numeric.toLocaleString("bn-BD")} বর্গফুট`
+    : `${numeric.toLocaleString("en-US")} sq ft`;
 }
 
 function Kicker({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
@@ -186,6 +191,7 @@ function StateBox({
   onRetry?: () => void;
   onReset?: () => void;
 }) {
+  const { tr } = useLanguage();
   return (
     <div className="rounded-[22px] border-[1.5px] border-dashed border-[#cfc4a6] bg-[#fffdf6] px-6 py-12 text-center">
       <Building2 className="mx-auto mb-4 h-10 w-10 text-[#b97c1e]" />
@@ -198,7 +204,7 @@ function StateBox({
           className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#0e2142] px-6 text-sm font-extrabold text-white transition hover:bg-[#132c55]"
         >
           {onRetry ? <RefreshCw className="h-4 w-4" /> : <Compass className="h-4 w-4" />}
-          {onRetry ? "Try Again" : "Show all projects"}
+          {onRetry ? tr("Try Again", "আবার চেষ্টা করুন") : tr("Show all projects", "সব প্রজেক্ট দেখুন")}
         </button>
       )}
     </div>
@@ -218,6 +224,9 @@ export default function PortfolioPage() {
   const [lightbox, setLightbox] = useState<{ project: ProjectItem; index: number } | null>(null);
   const latestStripRef = useRef<HTMLDivElement>(null);
   const liveStats = useSiteStats();
+  const { locale, tr } = useLanguage();
+  const num = (value: number) =>
+    locale === "bn" ? value.toLocaleString("bn-BD") : String(value);
 
   useEffect(() => {
     let active = true;
@@ -326,8 +335,10 @@ export default function PortfolioPage() {
         project.description,
         project.client,
         project.stories,
-        formatArea(project.area),
-        categoryLabel(project.category, categories),
+        formatArea(project.area, "en"),
+        formatArea(project.area, "bn"),
+        categoryLabel(project.category, categories, "en"),
+        categoryLabel(project.category, categories, "bn"),
         ...(project.tags || []),
       ]
         .filter(Boolean)
@@ -417,7 +428,7 @@ export default function PortfolioPage() {
 
   const renderProjectCard = (project: ProjectItem, strip = false) => {
     const cover = coverImage(project);
-    const publishedDate = formatDate(project.createdAt);
+    const publishedDate = formatDate(project.createdAt, locale);
     return (
       <motion.article
         key={`${strip ? "latest" : "all"}-${project._id}`}
@@ -434,7 +445,7 @@ export default function PortfolioPage() {
           type="button"
           onClick={() => (cover ? openLightbox(project) : openDetail(project))}
           className="relative block w-full cursor-pointer bg-[#dfe6f2] text-left"
-          aria-label={cover ? `Open photo gallery for ${project.title}` : `View ${project.title}`}
+          aria-label={cover ? tr(`Open photo gallery for ${project.title}`, `${project.title} প্রজেক্টের ছবির গ্যালারি খুলুন`) : tr(`View ${project.title}`, `${project.title} দেখুন`)}
         >
           {cover ? (
             <span className="relative block h-[236px] sm:h-[252px]">
@@ -449,12 +460,12 @@ export default function PortfolioPage() {
           ) : (
             <span className="flex h-[236px] flex-col items-center justify-center gap-2 bg-[#eef1f7] text-[#5c6b85] sm:h-[252px]">
               <Building2 className="h-11 w-11" />
-              <span className="text-xs font-bold">No project photo published</span>
+              <span className="text-xs font-bold">{tr("No project photo published", "প্রজেক্টের কোনো ছবি প্রকাশিত হয়নি")}</span>
             </span>
           )}
           <span className="absolute inset-0 bg-gradient-to-t from-[#081428]/70 via-transparent to-transparent" />
           <span className="absolute left-3.5 top-3.5 rounded-full bg-[#081428]/85 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#f6c15c]">
-            {categoryLabel(project.category, categories)}
+            {categoryLabel(project.category, categories, locale)}
           </span>
           {project.stories && (
             <span className="absolute right-3.5 top-3.5 rounded-full bg-[#e9a63a] px-2.5 py-1 text-[11px] font-extrabold text-[#1a1206]">
@@ -474,7 +485,7 @@ export default function PortfolioPage() {
 
         <div className="flex flex-1 flex-col gap-2 p-5">
           <p className="text-xs font-bold uppercase tracking-[0.04em] text-[#5c6b85]">
-            Published{publishedDate ? ` · ${publishedDate}` : ""}
+            {tr("Published", "প্রকাশিত")}{publishedDate ? ` · ${publishedDate}` : ""}
           </p>
           <h3 className="font-heading text-[17px] font-bold leading-snug text-[#16233c]">
             {project.title}
@@ -488,14 +499,14 @@ export default function PortfolioPage() {
               onClick={() => openDetail(project)}
               className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#0e2142] px-4 text-sm font-extrabold text-white transition hover:bg-[#132c55]"
             >
-              View Details <ArrowRight className="h-4 w-4" />
+              {tr("View Details", "বিস্তারিত দেখুন")} <ArrowRight className="h-4 w-4" />
             </button>
             {cover && (
               <button
                 type="button"
                 onClick={() => openLightbox(project)}
                 className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#e4e0d4] bg-white text-[#0e2142] transition hover:border-[#e9a63a] hover:text-[#b97c1e]"
-                aria-label={`Open gallery for ${project.title}`}
+                aria-label={tr(`Open gallery for ${project.title}`, `${project.title} প্রজেক্টের গ্যালারি খুলুন`)}
               >
                 <Images className="h-5 w-5" />
               </button>
@@ -517,20 +528,23 @@ export default function PortfolioPage() {
   const lightboxImage = lightbox ? lightboxImages[lightbox.index] : null;
 
   const stats = [
-    { value: formatStat(liveStats?.projects), label: "Projects" },
-    { value: formatStat(liveStats?.legalApprovals), label: "Approved Plans" },
+    { value: formatStat(liveStats?.projects), label: tr("Projects", "প্রজেক্ট") },
+    { value: formatStat(liveStats?.legalApprovals), label: tr("Approved Plans", "অনুমোদিত প্ল্যান") },
     {
       value: loading ? "—" : loadError ? "—" : String(projects.length),
-      label: "Projects in Gallery",
+      label: tr("Projects in Gallery", "গ্যালারিতে প্রজেক্ট"),
     },
-    { value: formatStat(liveStats?.clients), label: "Clients" },
+    { value: formatStat(liveStats?.clients), label: tr("Clients", "ক্লায়েন্ট") },
   ];
 
   return (
     <div className="min-h-screen w-full bg-[#fbfaf6] text-[#16233c]">
       <SEOHead
-        title="Portfolio"
-        description="Explore published 2D architectural drawings, 3D exterior and interior designs, complete building design and construction projects by HF Design & Engineering Solutions."
+        title={tr("Portfolio", "প্রজেক্টসমূহ")}
+        description={tr(
+          "Explore published 2D architectural drawings, 3D exterior and interior designs, complete building design and construction projects by HF Design & Engineering Solutions.",
+          "এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনসের প্রকাশিত ২ডি আর্কিটেকচারাল ড্রইং, ৩ডি এক্সটেরিয়র ও ইন্টেরিয়র ডিজাইন, সম্পূর্ণ বিল্ডিং ডিজাইন এবং নির্মাণ প্রজেক্ট দেখুন।"
+        )}
       />
 
       {/* Hero */}
@@ -545,13 +559,15 @@ export default function PortfolioPage() {
         />
         <div className="relative mx-auto grid max-w-[1180px] items-center gap-10 px-5 pb-10 pt-32 sm:px-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-11 lg:px-12 lg:pb-11 lg:pt-36">
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55 }}>
-            <Kicker>Our Portfolio</Kicker>
+            <Kicker>{tr("Our Portfolio", "আমাদের প্রজেক্টসমূহ")}</Kicker>
             <h1 className="mt-4 font-heading text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[52px]">
-              Projects Planned, Designed &amp; <span className="text-[#f6c15c]">Supervised</span>
+              {tr("Projects Planned, Designed & ", "পরিকল্পিত, ডিজাইন করা ও তত্ত্বাবধানে সম্পন্ন ")}<span className="text-[#f6c15c]">{tr("Supervised", "প্রজেক্টসমূহ")}</span>
             </h1>
             <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-[#b9cbe6] sm:text-base">
-              Published projects only — AutoCAD working drawings, 3D elevations, interiors and site
-              work added by HF. The newest project always appears first, automatically.
+              {tr(
+                "Published projects only — AutoCAD working drawings, 3D elevations, interiors and site work added by HF. The newest project always appears first, automatically.",
+                "শুধুমাত্র প্রকাশিত প্রজেক্ট — এইচএফের যোগ করা অটোক্যাড ওয়ার্কিং ড্রইং, ৩ডি এলিভেশন, ইন্টেরিয়র ও সাইটের কাজ। সবচেয়ে নতুন প্রজেক্ট সবসময় স্বয়ংক্রিয়ভাবে সবার আগে দেখা যায়।"
+              )}
             </p>
             <form
               className="mt-7 flex max-w-[520px] rounded-full bg-white p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
@@ -560,13 +576,13 @@ export default function PortfolioPage() {
                 document.getElementById("all-projects")?.scrollIntoView({ behavior: "smooth" });
               }}
             >
-              <label className="sr-only" htmlFor="portfolio-search">Search projects</label>
+              <label className="sr-only" htmlFor="portfolio-search">{tr("Search projects", "প্রজেক্ট খুঁজুন")}</label>
               <input
                 id="portfolio-search"
                 type="search"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search project or location…"
+                placeholder={tr("Search project or location…", "প্রজেক্ট বা এলাকা খুঁজুন…")}
                 className="min-h-11 min-w-0 flex-1 bg-transparent px-4 text-sm font-semibold text-[#16233c] outline-none placeholder:text-[#7a879c]"
               />
               {searchQuery && (
@@ -574,7 +590,7 @@ export default function PortfolioPage() {
                   type="button"
                   onClick={() => setSearchQuery("")}
                   className="grid h-11 w-9 shrink-0 place-items-center text-[#5c6b85]"
-                  aria-label="Clear search"
+                  aria-label={tr("Clear search", "খোঁজ মুছে ফেলুন")}
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -583,7 +599,7 @@ export default function PortfolioPage() {
                 type="submit"
                 className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#0e2142] px-5 text-sm font-extrabold text-white transition hover:bg-[#132c55]"
               >
-                <Search className="h-4 w-4" /> Search
+                <Search className="h-4 w-4" /> {tr("Search", "খুঁজুন")}
               </button>
             </form>
           </motion.div>
@@ -599,7 +615,7 @@ export default function PortfolioPage() {
               <div className="relative flex h-[280px] items-center justify-center rounded-[20px] border border-[#f6c15c]/45 bg-white/5 sm:h-[400px]">
                 <div className="text-center text-[#b9cbe6]">
                   <Building2 className="mx-auto mb-3 h-10 w-10 animate-pulse motion-reduce:animate-none" />
-                  <p className="text-sm font-bold">Loading latest published project…</p>
+                  <p className="text-sm font-bold">{tr("Loading latest published project…", "সর্বশেষ প্রকাশিত প্রজেক্ট লোড হচ্ছে…")}</p>
                 </div>
               </div>
             ) : heroProject && heroCover ? (
@@ -607,12 +623,12 @@ export default function PortfolioPage() {
                 type="button"
                 onClick={() => openLightbox(heroProject)}
                 className="relative block w-full overflow-hidden rounded-[20px] border border-[#f6c15c]/45 text-left"
-                aria-label={`Open latest project photo: ${heroProject.title}`}
+                aria-label={tr(`Open latest project photo: ${heroProject.title}`, `সর্বশেষ প্রজেক্টের ছবি খুলুন: ${heroProject.title}`)}
               >
                 <span className="relative block h-[280px] sm:h-[400px]">
                   <Image
                     src={heroCover.url}
-                    alt={heroCover.alt || `Latest published project: ${heroProject.title}`}
+                    alt={heroCover.alt || tr(`Latest published project: ${heroProject.title}`, `সর্বশেষ প্রকাশিত প্রজেক্ট: ${heroProject.title}`)}
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 520px"
@@ -621,11 +637,11 @@ export default function PortfolioPage() {
                 </span>
                 <span className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-[14px] border border-[#f6c15c]/35 bg-[#081428]/85 px-4 py-3 backdrop-blur">
                   <span className="min-w-0">
-                    <span className="block text-xs text-[#a9bedd]">Latest published project</span>
+                    <span className="block text-xs text-[#a9bedd]">{tr("Latest published project", "সর্বশেষ প্রকাশিত প্রজেক্ট")}</span>
                     <span className="block truncate text-sm font-bold text-white">{heroProject.title}</span>
                   </span>
                   <span className="shrink-0 rounded-full bg-[#e9a63a] px-2.5 py-1 text-[10px] font-black tracking-[0.12em] text-[#1a1206]">
-                    NEW
+                    {tr("NEW", "নতুন")}
                   </span>
                 </span>
               </button>
@@ -633,12 +649,12 @@ export default function PortfolioPage() {
               <div className="relative flex h-[280px] flex-col items-center justify-center rounded-[20px] border border-[#f6c15c]/45 bg-white/5 px-6 text-center sm:h-[400px]">
                 <Building2 className="mb-3 h-11 w-11 text-[#f6c15c]" />
                 <p className="font-heading text-xl font-bold">
-                  {loadError ? "Projects could not be loaded" : "No published project photo yet"}
+                  {loadError ? tr("Projects could not be loaded", "প্রজেক্ট লোড করা যায়নি") : tr("No published project photo yet", "এখনো প্রকাশিত প্রজেক্টের কোনো ছবি নেই")}
                 </p>
                 <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#b9cbe6]">
                   {loadError
-                    ? "Please try again. No sample project is shown in place of a real one."
-                    : "The latest published project will appear here automatically."}
+                    ? tr("Please try again. No sample project is shown in place of a real one.", "অনুগ্রহ করে আবার চেষ্টা করুন। আসল প্রজেক্টের বদলে কোনো নমুনা প্রজেক্ট দেখানো হয় না।")
+                    : tr("The latest published project will appear here automatically.", "সর্বশেষ প্রকাশিত প্রজেক্ট এখানে স্বয়ংক্রিয়ভাবে দেখা যাবে।")}
                 </p>
               </div>
             )}
@@ -659,17 +675,17 @@ export default function PortfolioPage() {
       <section className="mx-auto max-w-[1180px] px-5 pt-12 sm:px-8 lg:px-12 lg:pt-[52px]">
         <div className="mb-6 flex items-end justify-between gap-5">
           <div>
-            <Kicker dark>Just Published</Kicker>
-            <h2 className="mt-2.5 font-heading text-3xl font-extrabold leading-tight sm:text-4xl">Latest Projects</h2>
+            <Kicker dark>{tr("Just Published", "সদ্য প্রকাশিত")}</Kicker>
+            <h2 className="mt-2.5 font-heading text-3xl font-extrabold leading-tight sm:text-4xl">{tr("Latest Projects", "সর্বশেষ প্রজেক্টসমূহ")}</h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5c6b85]">
-              Newest first, straight from the project records — no manual updates needed.
+              {tr("Newest first, straight from the project records — no manual updates needed.", "সবচেয়ে নতুনটি সবার আগে, সরাসরি প্রজেক্টের রেকর্ড থেকে — ম্যানুয়াল আপডেটের প্রয়োজন নেই।")}
             </p>
           </div>
           <div className="hidden shrink-0 gap-2 md:flex">
-            <button type="button" onClick={() => scrollLatest(-1)} className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[#e4e0d4] bg-white text-[#0e2142] transition hover:bg-[#0e2142] hover:text-white" aria-label="Previous latest projects">
+            <button type="button" onClick={() => scrollLatest(-1)} className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[#e4e0d4] bg-white text-[#0e2142] transition hover:bg-[#0e2142] hover:text-white" aria-label={tr("Previous latest projects", "আগের সর্বশেষ প্রজেক্টসমূহ")}>
               <ArrowLeft className="h-5 w-5" />
             </button>
-            <button type="button" onClick={() => scrollLatest(1)} className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[#e4e0d4] bg-white text-[#0e2142] transition hover:bg-[#0e2142] hover:text-white" aria-label="Next latest projects">
+            <button type="button" onClick={() => scrollLatest(1)} className="grid h-[42px] w-[42px] place-items-center rounded-full border border-[#e4e0d4] bg-white text-[#0e2142] transition hover:bg-[#0e2142] hover:text-white" aria-label={tr("Next latest projects", "পরের সর্বশেষ প্রজেক্টসমূহ")}>
               <ArrowRight className="h-5 w-5" />
             </button>
           </div>
@@ -683,14 +699,14 @@ export default function PortfolioPage() {
           </div>
         ) : loadError ? (
           <StateBox
-            title="Projects could not be loaded"
-            message="Please check the connection and try again. No sample projects are shown in place of real ones."
+            title={tr("Projects could not be loaded", "প্রজেক্ট লোড করা যায়নি")}
+            message={tr("Please check the connection and try again. No sample projects are shown in place of real ones.", "অনুগ্রহ করে সংযোগ যাচাই করে আবার চেষ্টা করুন। আসল প্রজেক্টের বদলে কোনো নমুনা প্রজেক্ট দেখানো হয় না।")}
             onRetry={() => setReloadKey((key) => key + 1)}
           />
         ) : latestProjects.length === 0 ? (
           <StateBox
-            title="No published projects yet"
-            message="When the first project is published, it will appear here automatically — newest first."
+            title={tr("No published projects yet", "এখনো কোনো প্রকাশিত প্রজেক্ট নেই")}
+            message={tr("When the first project is published, it will appear here automatically — newest first.", "প্রথম প্রজেক্ট প্রকাশিত হলেই তা এখানে স্বয়ংক্রিয়ভাবে দেখা যাবে — সবচেয়ে নতুনটি সবার আগে।")}
           />
         ) : (
           <div
@@ -705,14 +721,14 @@ export default function PortfolioPage() {
       {/* All projects */}
       <section id="all-projects" className="mx-auto max-w-[1180px] scroll-mt-24 px-5 pt-12 sm:px-8 lg:px-12 lg:pt-[52px]">
         <div className="mb-6">
-          <Kicker dark>Full Gallery</Kicker>
-          <h2 className="mt-2.5 font-heading text-3xl font-extrabold leading-tight sm:text-4xl">All Published Projects</h2>
+          <Kicker dark>{tr("Full Gallery", "সম্পূর্ণ গ্যালারি")}</Kicker>
+          <h2 className="mt-2.5 font-heading text-3xl font-extrabold leading-tight sm:text-4xl">{tr("All Published Projects", "সব প্রকাশিত প্রজেক্ট")}</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5c6b85]">
-            Filter by category or search by project name and location. Tap any photo for the full gallery.
+            {tr("Filter by category or search by project name and location. Tap any photo for the full gallery.", "ক্যাটাগরি অনুযায়ী ছাঁকুন অথবা প্রজেক্টের নাম ও এলাকা দিয়ে খুঁজুন। সম্পূর্ণ গ্যালারির জন্য যেকোনো ছবিতে ট্যাপ করুন।")}
           </p>
         </div>
 
-        <div className="-mx-5 mb-6 flex gap-2.5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Project categories">
+        <div className="-mx-5 mb-6 flex gap-2.5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={tr("Project categories", "প্রজেক্টের ক্যাটাগরি")}>
           {allCategories.map((category) => {
             const isActive = activeCategory === category.slug;
             return (
@@ -728,9 +744,9 @@ export default function PortfolioPage() {
                     : "border-[#e4e0d4] bg-white text-[#16233c] hover:border-[#e9a63a]"
                 }`}
               >
-                {category.slug === "All" ? category.name : categoryLabel(category.slug, categories)}
+                {category.slug === "All" ? tr("All Projects", "সব প্রজেক্ট") : categoryLabel(category.slug, categories, locale)}
                 <span className={`rounded-full px-2 py-0.5 text-[11px] ${isActive ? "bg-[#e9a63a] text-[#1a1206]" : "bg-[#eef1f7] text-[#5c6b85]"}`}>
-                  {loading ? "—" : categoryCounts[category.slug] || 0}
+                  {loading ? "—" : num(categoryCounts[category.slug] || 0)}
                 </span>
               </button>
             );
@@ -745,22 +761,22 @@ export default function PortfolioPage() {
           </div>
         ) : loadError ? (
           <StateBox
-            title="Projects could not be loaded"
-            message="Please check the connection and try again. No sample projects are shown in place of real ones."
+            title={tr("Projects could not be loaded", "প্রজেক্ট লোড করা যায়নি")}
+            message={tr("Please check the connection and try again. No sample projects are shown in place of real ones.", "অনুগ্রহ করে সংযোগ যাচাই করে আবার চেষ্টা করুন। আসল প্রজেক্টের বদলে কোনো নমুনা প্রজেক্ট দেখানো হয় না।")}
             onRetry={() => setReloadKey((key) => key + 1)}
           />
         ) : projects.length === 0 ? (
           <StateBox
-            title="No projects published yet"
-            message="This gallery fills itself from published project records. Nothing is shown until a real project is added."
+            title={tr("No projects published yet", "এখনো কোনো প্রজেক্ট প্রকাশিত হয়নি")}
+            message={tr("This gallery fills itself from published project records. Nothing is shown until a real project is added.", "এই গ্যালারি প্রকাশিত প্রজেক্টের রেকর্ড থেকে নিজে নিজেই পূর্ণ হয়। আসল প্রজেক্ট যোগ না হওয়া পর্যন্ত কিছুই দেখানো হয় না।")}
           />
         ) : filteredProjects.length === 0 ? (
           <StateBox
-            title="No project found here yet"
+            title={tr("No project found here yet", "এখানে এখনো কোনো প্রজেক্ট পাওয়া যায়নি")}
             message={
               searchQuery
-                ? `Nothing matches “${searchQuery}” in this category. Try another name or location.`
-                : "No published project in this category yet. It will appear here as soon as one is added."
+                ? tr(`Nothing matches “${searchQuery}” in this category. Try another name or location.`, `এই ক্যাটাগরিতে “${searchQuery}” এর সাথে কিছু মেলেনি। অন্য নাম বা এলাকা দিয়ে চেষ্টা করুন।`)
+                : tr("No published project in this category yet. It will appear here as soon as one is added.", "এই ক্যাটাগরিতে এখনো কোনো প্রকাশিত প্রজেক্ট নেই। একটি যোগ হলেই তা এখানে দেখা যাবে।")
             }
             onReset={() => {
               setActiveCategory("All");
@@ -770,12 +786,16 @@ export default function PortfolioPage() {
         ) : (
           <>
             <p className="mb-5 text-sm font-semibold text-[#5c6b85]" aria-live="polite">
-              Showing <strong className="text-[#16233c]">{filteredProjects.length}</strong> of{" "}
-              <strong className="text-[#16233c]">{projects.length}</strong> published projects
-              {activeCategory !== "All" && (
-                <> in <strong className="text-[#16233c]">{categoryLabel(activeCategory, categories)}</strong></>
+              {locale === "bn" ? (
+                <>মোট <strong className="text-[#16233c]">{num(projects.length)}</strong>টি প্রকাশিত প্রজেক্টের মধ্যে <strong className="text-[#16233c]">{num(filteredProjects.length)}</strong>টি দেখানো হচ্ছে</>
+              ) : (
+                <>Showing <strong className="text-[#16233c]">{filteredProjects.length}</strong> of{" "}
+                <strong className="text-[#16233c]">{projects.length}</strong> published projects</>
               )}
-              {searchQuery && <> matching “<strong className="text-[#16233c]">{searchQuery}</strong>”</>}
+              {activeCategory !== "All" && (
+                <>{tr(" in ", " — ক্যাটাগরি: ")}<strong className="text-[#16233c]">{categoryLabel(activeCategory, categories, locale)}</strong></>
+              )}
+              {searchQuery && <>{tr(" matching ", " — খোঁজ: ")}“<strong className="text-[#16233c]">{searchQuery}</strong>”</>}
             </p>
             <motion.div layout className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               <AnimatePresence mode="popLayout">
@@ -789,10 +809,10 @@ export default function PortfolioPage() {
       {/* Before/After + Map: real data only */}
       <section className="mx-auto max-w-[1180px] px-5 pt-12 sm:px-8 lg:px-12 lg:pt-[52px]">
         <div className="mb-6">
-          <Kicker dark>When The Data Exists</Kicker>
-          <h2 className="mt-2.5 font-heading text-3xl font-extrabold leading-tight sm:text-4xl">Before / After &amp; Project Map</h2>
+          <Kicker dark>{tr("When The Data Exists", "তথ্য থাকলেই দেখা যাবে")}</Kicker>
+          <h2 className="mt-2.5 font-heading text-3xl font-extrabold leading-tight sm:text-4xl">{tr("Before / After & Project Map", "আগে / পরে ও প্রজেক্টের মানচিত্র")}</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5c6b85]">
-            These sections build themselves from real project data — and stay hidden until then.
+            {tr("These sections build themselves from real project data — and stay hidden until then.", "এই অংশগুলো আসল প্রজেক্টের তথ্য থেকে নিজে নিজেই তৈরি হয় — আর ততদিন লুকানো থাকে।")}
           </p>
         </div>
 
@@ -806,14 +826,14 @@ export default function PortfolioPage() {
                       <ImageSlider
                         beforeImage={before!.url}
                         afterImage={after!.url}
-                        beforeAlt={before!.alt || `${project.title} before`}
-                        afterAlt={after!.alt || `${project.title} after`}
+                        beforeAlt={before!.alt || tr(`${project.title} before`, `${project.title} — আগের অবস্থা`)}
+                        afterAlt={after!.alt || tr(`${project.title} after`, `${project.title} — পরের অবস্থা`)}
                       />
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-3 px-1 text-xs">
                       <span className="font-bold text-[#16233c]">{project.title}</span>
                       <span className="flex items-center gap-1 font-bold text-[#b97c1e]">
-                        <SlidersHorizontal className="h-3.5 w-3.5" /> Drag slider
+                        <SlidersHorizontal className="h-3.5 w-3.5" /> {tr("Drag slider", "স্লাইডার টানুন")}
                       </span>
                     </div>
                   </div>
@@ -824,10 +844,9 @@ export default function PortfolioPage() {
                 <div className="mb-4 grid h-[46px] w-[46px] place-items-center rounded-[13px] bg-[#fdf0d7] text-[#b97c1e]">
                   <SlidersHorizontal className="h-6 w-6" />
                 </div>
-                <h3 className="font-heading text-lg font-bold">Before / After</h3>
+                <h3 className="font-heading text-lg font-bold">{tr("Before / After", "আগে / পরে")}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#5c6b85]">
-                  Appears only for a project with both a before and an after photo saved. No project has
-                  that pair yet, so no comparison is shown — nothing is staged.
+                  {tr("Appears only for a project with both a before and an after photo saved. No project has that pair yet, so no comparison is shown — nothing is staged.", "শুধুমাত্র সেই প্রজেক্টের ক্ষেত্রেই দেখা যায় যার আগের ও পরের দুটি ছবিই সংরক্ষিত আছে। এখনো কোনো প্রজেক্টে সেই জোড়া নেই, তাই কোনো তুলনা দেখানো হচ্ছে না — কিছুই সাজানো নয়।")}
                 </p>
               </div>
             )}
@@ -841,10 +860,9 @@ export default function PortfolioPage() {
                 <div className="mb-4 grid h-[46px] w-[46px] place-items-center rounded-[13px] bg-[#fdf0d7] text-[#b97c1e]">
                   <Compass className="h-6 w-6" />
                 </div>
-                <h3 className="font-heading text-lg font-bold">Project Map</h3>
+                <h3 className="font-heading text-lg font-bold">{tr("Project Map", "প্রজেক্টের মানচিত্র")}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#5c6b85]">
-                  Shows only published projects with saved map coordinates. None are saved yet, so the map
-                  stays hidden instead of showing invented locations.
+                  {tr("Shows only published projects with saved map coordinates. None are saved yet, so the map stays hidden instead of showing invented locations.", "শুধুমাত্র সংরক্ষিত মানচিত্রের স্থানাঙ্কসহ প্রকাশিত প্রজেক্ট দেখায়। এখনো কোনোটিই সংরক্ষিত নেই, তাই বানানো এলাকা দেখানোর বদলে মানচিত্রটি লুকানো থাকে।")}
                 </p>
               </div>
             )}
@@ -855,13 +873,12 @@ export default function PortfolioPage() {
       {/* CTA */}
       <section className="mx-auto max-w-[1180px] px-5 pb-16 pt-14 sm:px-8 lg:px-12">
         <div className="relative overflow-hidden rounded-[26px] bg-[radial-gradient(560px_300px_at_100%_0,rgba(233,166,58,0.32),transparent_60%),linear-gradient(150deg,#132c55,#0a1830_65%)] px-6 py-10 text-white sm:px-10 lg:p-12">
-          <Kicker>Start Your Project</Kicker>
+          <Kicker>{tr("Start Your Project", "আপনার প্রজেক্ট শুরু করুন")}</Kicker>
           <h2 className="mt-3 max-w-xl font-heading text-3xl font-extrabold leading-tight sm:text-4xl">
-            Inspired by our portfolio? Let&apos;s design yours.
+            {tr("Inspired by our portfolio? Let's design yours.", "আমাদের প্রজেক্ট দেখে অনুপ্রাণিত? এবার আপনারটিও ডিজাইন করি।")}
           </h2>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#b9cbe6]">
-            Share your plot details and get a free consultation. Pricing is contractual — agreed clearly
-            before work begins, with an advance to start and no hidden charges.
+            {tr("Share your plot details and get a free consultation. Pricing is contractual — agreed clearly before work begins, with an advance to start and no hidden charges.", "আপনার প্লটের বিবরণ জানান এবং বিনামূল্যে পরামর্শ নিন। মূল্য চুক্তিভিত্তিক — কাজ শুরুর আগেই স্পষ্টভাবে ঠিক করা হয়, শুরুতে অগ্রিমসহ এবং কোনো লুকানো খরচ ছাড়াই।")}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a
@@ -880,17 +897,17 @@ export default function PortfolioPage() {
               href="/book-appointment"
               className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#35507e] px-6 text-sm font-extrabold text-[#dbe7fa] transition hover:bg-white/10"
             >
-              <Sparkles className="h-4 w-4" /> Free Consultation
+              <Sparkles className="h-4 w-4" /> {tr("Free Consultation", "বিনামূল্যে পরামর্শ")}
             </Link>
             <Link
               href="/cost-estimator"
               className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#35507e] px-6 text-sm font-extrabold text-[#dbe7fa] transition hover:bg-white/10"
             >
-              <Calculator className="h-4 w-4" /> Cost Estimator
+              <Calculator className="h-4 w-4" /> {tr("Cost Estimator", "খরচ ক্যালকুলেটর")}
             </Link>
           </div>
           <p className="mt-5 text-[13px] text-[#93a9cb]">
-            Free consultation · Contractual pricing · No hidden charges
+            {tr("Free consultation · Contractual pricing · No hidden charges", "বিনামূল্যে পরামর্শ · চুক্তিভিত্তিক মূল্য · কোনো লুকানো খরচ নেই")}
           </p>
         </div>
       </section>
@@ -906,7 +923,7 @@ export default function PortfolioPage() {
             onClick={() => setDetailProject(null)}
             role="dialog"
             aria-modal="true"
-            aria-label={`Project details: ${detailProject.title}`}
+            aria-label={tr(`Project details: ${detailProject.title}`, `প্রজেক্টের বিবরণ: ${detailProject.title}`)}
           >
             <motion.div
               initial={{ opacity: 0, y: 24 }}
@@ -923,8 +940,8 @@ export default function PortfolioPage() {
                       <ImageSlider
                         beforeImage={detailBefore!.url}
                         afterImage={detailAfter!.url}
-                        beforeAlt={detailBefore!.alt || `${detailProject.title} before`}
-                        afterAlt={detailAfter!.alt || `${detailProject.title} after`}
+                        beforeAlt={detailBefore!.alt || tr(`${detailProject.title} before`, `${detailProject.title} — আগের অবস্থা`)}
+                        afterAlt={detailAfter!.alt || tr(`${detailProject.title} after`, `${detailProject.title} — পরের অবস্থা`)}
                       />
                     </div>
                   </div>
@@ -933,7 +950,7 @@ export default function PortfolioPage() {
                     type="button"
                     onClick={() => openLightbox(detailProject, detailImageIndex)}
                     className="absolute inset-0 block h-full w-full cursor-zoom-in"
-                    aria-label={`Open full photo gallery for ${detailProject.title}`}
+                    aria-label={tr(`Open full photo gallery for ${detailProject.title}`, `${detailProject.title} প্রজেক্টের সম্পূর্ণ ছবির গ্যালারি খুলুন`)}
                   >
                     <Image
                       src={detailCover.url}
@@ -946,11 +963,11 @@ export default function PortfolioPage() {
                 ) : (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#eef1f7] text-[#5c6b85]">
                     <Building2 className="h-12 w-12" />
-                    <span className="text-sm font-bold">No project photo published</span>
+                    <span className="text-sm font-bold">{tr("No project photo published", "প্রজেক্টের কোনো ছবি প্রকাশিত হয়নি")}</span>
                   </div>
                 )}
                 <span className="absolute left-4 top-4 z-10 rounded-full bg-[#081428]/85 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#f6c15c]">
-                  {categoryLabel(detailProject.category, categories)}
+                  {categoryLabel(detailProject.category, categories, locale)}
                 </span>
                 {detailImages.length > 1 && !detailHasTransformation && (
                   <div className="absolute inset-x-0 bottom-0 z-10 flex gap-2 overflow-x-auto bg-gradient-to-t from-[#050d1c]/85 to-transparent p-4 pt-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -962,7 +979,7 @@ export default function PortfolioPage() {
                         className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
                           index === detailImageIndex ? "border-[#e9a63a]" : "border-transparent"
                         }`}
-                        aria-label={`Show photo ${index + 1} of ${detailImages.length}`}
+                        aria-label={tr(`Show photo ${index + 1} of ${detailImages.length}`, `${num(detailImages.length)}টি ছবির মধ্যে ${num(index + 1)} নম্বর ছবিটি দেখুন`)}
                       >
                         <ThumbImage url={image.url} />
                       </button>
@@ -976,11 +993,11 @@ export default function PortfolioPage() {
                   type="button"
                   onClick={() => setDetailProject(null)}
                   className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-[#e4e0d4] bg-white text-[#16233c] transition hover:border-[#e9a63a]"
-                  aria-label="Close project details"
+                  aria-label={tr("Close project details", "প্রজেক্টের বিবরণ বন্ধ করুন")}
                 >
                   <X className="h-5 w-5" />
                 </button>
-                <Kicker dark>Project Details</Kicker>
+                <Kicker dark>{tr("Project Details", "প্রজেক্টের বিবরণ")}</Kicker>
                 <h2 className="mr-12 mt-3 font-heading text-3xl font-extrabold leading-tight">
                   {detailProject.title}
                 </h2>
@@ -989,14 +1006,14 @@ export default function PortfolioPage() {
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
                     <MapPin className="h-3.5 w-3.5" /> {detailProject.location}
                   </span>
-                  {formatDate(detailProject.createdAt) && (
+                  {formatDate(detailProject.createdAt, locale) && (
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
-                      <Calendar className="h-3.5 w-3.5" /> Published {formatDate(detailProject.createdAt)}
+                      <Calendar className="h-3.5 w-3.5" /> {tr("Published", "প্রকাশিত")} {formatDate(detailProject.createdAt, locale)}
                     </span>
                   )}
-                  {formatArea(detailProject.area) && (
+                  {formatArea(detailProject.area, locale) && (
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
-                      <Maximize2 className="h-3.5 w-3.5" /> {formatArea(detailProject.area)}
+                      <Maximize2 className="h-3.5 w-3.5" /> {formatArea(detailProject.area, locale)}
                     </span>
                   )}
                   {detailProject.stories && (
@@ -1009,13 +1026,13 @@ export default function PortfolioPage() {
                       <User className="h-3.5 w-3.5" /> {detailProject.client}
                     </span>
                   )}
-                  {formatDate(detailProject.completionDate) && (
+                  {formatDate(detailProject.completionDate, locale) && (
                     <span className="rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
-                      Completed {formatDate(detailProject.completionDate)}
+                      {tr("Completed", "সম্পন্ন")} {formatDate(detailProject.completionDate, locale)}
                     </span>
                   )}
                   <span className="rounded-full border border-[#e4e0d4] bg-[#f2efe4] px-3 py-1.5 text-xs font-bold text-[#5a4a22]">
-                    {detailImages.length} photo{detailImages.length === 1 ? "" : "s"}
+                    {tr(`${detailImages.length} photo${detailImages.length === 1 ? "" : "s"}`, `${num(detailImages.length)}টি ছবি`)}
                   </span>
                 </div>
 
@@ -1040,18 +1057,21 @@ export default function PortfolioPage() {
                       onClick={() => openLightbox(detailProject, detailImageIndex)}
                       className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0e2142] px-5 text-sm font-extrabold text-white transition hover:bg-[#132c55]"
                     >
-                      <Images className="h-4 w-4" /> View Photo
+                      <Images className="h-4 w-4" /> {tr("View Photo", "ছবি দেখুন")}
                     </button>
                   )}
                   <a
                     href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
-                      `Hello HF Design & Engineering Solutions, I saw your project "${detailProject.title}" (${detailProject.location}) in the portfolio. I would like to discuss a similar design.`
+                      tr(
+                        `Hello HF Design & Engineering Solutions, I saw your project "${detailProject.title}" (${detailProject.location}) in the portfolio. I would like to discuss a similar design.`,
+                        `আসসালামু আলাইকুম, এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস। আমি আপনাদের প্রজেক্টসমূহে "${detailProject.title}" (${detailProject.location}) প্রজেক্টটি দেখেছি। আমি একই ধরনের একটি ডিজাইন নিয়ে আলোচনা করতে চাই।`
+                      )
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-br from-[#f6c15c] to-[#e9a63a] px-5 text-sm font-extrabold text-[#1a1206] transition hover:brightness-105"
                   >
-                    <MessageCircle className="h-4 w-4" /> Start Similar Project
+                    <MessageCircle className="h-4 w-4" /> {tr("Start Similar Project", "একই ধরনের প্রজেক্ট শুরু করুন")}
                   </a>
                 </div>
               </div>
@@ -1070,21 +1090,21 @@ export default function PortfolioPage() {
             className="fixed inset-0 z-[110] flex flex-col bg-[#050d1c]/95 text-white"
             role="dialog"
             aria-modal="true"
-            aria-label={`Photo gallery: ${lightbox.project.title}`}
+            aria-label={tr(`Photo gallery: ${lightbox.project.title}`, `ছবির গ্যালারি: ${lightbox.project.title}`)}
           >
             <div className="flex items-center gap-3 px-4 py-4 sm:px-6">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-bold">{lightbox.project.title}</p>
                 <p className="truncate text-xs text-[#a9bedd]">
-                  {lightbox.project.location} · {categoryLabel(lightbox.project.category, categories)}
-                  {lightboxImage.isBefore ? " · Before" : ""}
+                  {lightbox.project.location} · {categoryLabel(lightbox.project.category, categories, locale)}
+                  {lightboxImage.isBefore ? tr(" · Before", " · আগের অবস্থা") : ""}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => openDetail(lightbox.project)}
                 className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border border-[#35507e] bg-white/[0.06] text-white transition hover:bg-white/15"
-                aria-label="Project details"
+                aria-label={tr("Project details", "প্রজেক্টের বিবরণ")}
               >
                 <Building2 className="h-5 w-5" />
               </button>
@@ -1092,7 +1112,7 @@ export default function PortfolioPage() {
                 type="button"
                 onClick={() => setLightbox(null)}
                 className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border border-[#35507e] bg-white/[0.06] text-white transition hover:bg-white/15"
-                aria-label="Close gallery"
+                aria-label={tr("Close gallery", "গ্যালারি বন্ধ করুন")}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1105,7 +1125,7 @@ export default function PortfolioPage() {
                     type="button"
                     onClick={() => moveLightbox(-1)}
                     className="absolute left-3 top-1/2 z-10 grid h-[42px] w-[42px] -translate-y-1/2 place-items-center rounded-full border border-[#35507e] bg-[#081428]/85 text-white transition hover:bg-white/15 sm:left-6"
-                    aria-label="Previous photo"
+                    aria-label={tr("Previous photo", "আগের ছবি")}
                   >
                     <ChevronLeft className="h-6 w-6" />
                   </button>
@@ -1113,7 +1133,7 @@ export default function PortfolioPage() {
                     type="button"
                     onClick={() => moveLightbox(1)}
                     className="absolute right-3 top-1/2 z-10 grid h-[42px] w-[42px] -translate-y-1/2 place-items-center rounded-full border border-[#35507e] bg-[#081428]/85 text-white transition hover:bg-white/15 sm:right-6"
-                    aria-label="Next photo"
+                    aria-label={tr("Next photo", "পরের ছবি")}
                   >
                     <ChevronRight className="h-6 w-6" />
                   </button>
@@ -1132,7 +1152,7 @@ export default function PortfolioPage() {
             </div>
 
             <p className="pt-3 text-center text-[13px] font-bold text-[#a9bedd]">
-              {lightbox.index + 1} / {lightboxImages.length}
+              {num(lightbox.index + 1)} / {num(lightboxImages.length)}
             </p>
             {lightboxImages.length > 1 && (
               <div className="flex justify-start gap-2.5 overflow-x-auto px-4 py-4 [scrollbar-width:none] sm:justify-center [&::-webkit-scrollbar]:hidden">
@@ -1144,7 +1164,7 @@ export default function PortfolioPage() {
                     className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-[10px] border-2 ${
                       index === lightbox.index ? "border-[#e9a63a]" : "border-transparent"
                     }`}
-                    aria-label={`Photo ${index + 1} of ${lightboxImages.length}`}
+                    aria-label={tr(`Photo ${index + 1} of ${lightboxImages.length}`, `${num(lightboxImages.length)}টি ছবির মধ্যে ${num(index + 1)} নম্বর ছবি`)}
                   >
                     <ThumbImage url={image.url} />
                   </button>

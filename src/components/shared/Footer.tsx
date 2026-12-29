@@ -21,7 +21,7 @@ import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  const { locale } = useLanguage();
+  const { locale, tr } = useLanguage();
   const isBn = locale === "bn";
   const waHref = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
     isBn
@@ -71,12 +71,12 @@ export default function Footer() {
 
   const resources = isBn
     ? [
-        { label: "প্রতিষ্ঠান পরিচিতি (About Us)", href: "/about" },
-        { label: "আমাদের টিম (Our Team)", href: "/team" },
-        { label: "সম্পূর্ণ প্রজেক্ট গ্যালারি (Portfolio)", href: "/portfolio" },
+        { label: "প্রতিষ্ঠান পরিচিতি", href: "/about" },
+        { label: "আমাদের টিম", href: "/team" },
+        { label: "সম্পূর্ণ প্রজেক্ট গ্যালারি", href: "/portfolio" },
         { label: "পৌরসভা প্ল্যান অনুমোদন গাইড", href: "/approval-guide" },
         { label: "অফিসিয়াল নোটিশ বোর্ড", href: "/notices" },
-        { label: "সাধারণ জিজ্ঞাসা ও প্রশ্নোত্তর (FAQ)", href: "/faq" },
+        { label: "সাধারণ জিজ্ঞাসা ও প্রশ্নোত্তর", href: "/faq" },
         { label: "ইঞ্জিনিয়ারিং ব্লগ ও টিপস", href: "/blog" },
         { label: "যোগাযোগ", href: "/contact" },
       ]
@@ -196,17 +196,17 @@ export default function Footer() {
             <Link href="/" className="inline-flex items-center gap-2.5">
               <Image
                 src="/images/logo.png"
-                alt="HF Design & Engineering Solutions logo"
+                alt={tr("HF Design & Engineering Solutions logo", "HF Design & Engineering Solutions লোগো")}
                 width={140}
                 height={140}
                 className="h-11 w-auto object-contain"
               />
               <span className="flex flex-col leading-tight">
                 <span className="text-[15px] font-extrabold text-white whitespace-nowrap">
-                  HF Design &amp; Engineering
+                  {"HF Design & Engineering"}
                 </span>
                 <span className="text-[10px] font-semibold tracking-wider text-[#93a3ba] uppercase">
-                  Solutions
+                  {"Solutions"}
                 </span>
               </span>
             </Link>
@@ -219,7 +219,7 @@ export default function Footer() {
               href="https://www.facebook.com/profile.php?id=61592186641331"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="HF Design & Engineering Solutions Facebook Page"
+              aria-label={tr("HF Design & Engineering Solutions Facebook Page", "HF Design & Engineering Solutions ফেসবুক পেজ")}
               className="mt-4 w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-amber-500 hover:text-[#241a00] transition-colors"
             >
               <svg
@@ -275,7 +275,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="border-t border-white/10 mt-8 pt-5 flex flex-col sm:flex-row justify-between items-center gap-3">
           <p className="text-xs text-[#93a3ba] text-center sm:text-left">
-            &copy; {currentYear} HF Design &amp; Engineering Solutions. All rights reserved.
+            &copy; {currentYear} {tr("HF Design & Engineering Solutions. All rights reserved.", "HF Design & Engineering Solutions। সর্বস্বত্ব সংরক্ষিত।")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-[#93a3ba]">
             <Link href="/approval-guide" className="hover:text-amber-400 transition-colors">
@@ -283,7 +283,7 @@ export default function Footer() {
             </Link>
             <span>·</span>
             <Link href="/faq" className="hover:text-amber-400 transition-colors">
-              FAQ
+              {tr("FAQ", "সাধারণ জিজ্ঞাসা")}
             </Link>
             <span>·</span>
             <Link href="/privacy" className="hover:text-amber-400 transition-colors">

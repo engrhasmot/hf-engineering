@@ -6,6 +6,7 @@ import { Sparkles, Calculator, BarChart3, Headset, ShieldCheck, Scan, FileImage,
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
 import dynamic from "next/dynamic";
 import SEOHead from "@/components/shared/SEOHead";
+import { useLanguage } from "@/context/LanguageContext";
 
 const CostEstimator = dynamic(() => import("@/components/estimator/CostEstimator"), {
   loading: () => (
@@ -26,19 +27,23 @@ const BlueprintBOQAnalyzer = dynamic(() => import("@/components/estimator/Bluepr
 const TABS = [
   {
     id: "estimator",
-    label: "খরচ ক্যালকুলেটর",
+    labelBn: "খরচ ক্যালকুলেটর",
     labelEn: "Cost Estimator",
     icon: <Calculator className="w-4 h-4" />,
-    desc: "এলাকা ও তলা সংখ্যা দিয়ে নির্মাণ খরচ",
-    badge: null,
+    descEn: "Construction cost from area and number of floors",
+    descBn: "এলাকা ও তলা সংখ্যা দিয়ে নির্মাণ খরচ",
+    badgeEn: null,
+    badgeBn: null,
   },
   {
     id: "boq",
-    label: "AI Blueprint BOQ",
+    labelBn: "AI ব্লুপ্রিন্ট BOQ",
     labelEn: "AI BOQ Analyzer",
     icon: <Sparkles className="w-4 h-4" />,
-    desc: "ড্রয়িং আপলোড করে AI-তে মালামালের হিসাব",
-    badge: "নতুন ✨",
+    descEn: "Upload a drawing for an AI materials estimate",
+    descBn: "ড্রয়িং আপলোড করে AI-তে মালামালের হিসাব",
+    badgeEn: "New ✨",
+    badgeBn: "নতুন ✨",
   },
 ] as const;
 
@@ -47,41 +52,53 @@ type TabId = (typeof TABS)[number]["id"];
 const AI_FEATURES = [
   {
     icon: <Scan className="w-5 h-5" />,
-    title: "স্বয়ংক্রিয় ড্রয়িং রিডিং",
-    desc: "Gemini AI আপনার ফ্লোর প্ল্যানের রুম, ওয়াল ও কলাম স্বয়ংক্রিয়ভাবে শনাক্ত করে",
+    titleEn: "Automatic drawing reading",
+    titleBn: "স্বয়ংক্রিয় ড্রয়িং রিডিং",
+    descEn: "Gemini AI automatically identifies rooms, walls and columns in your floor plan",
+    descBn: "Gemini AI আপনার ফ্লোর প্ল্যানের রুম, ওয়াল ও কলাম স্বয়ংক্রিয়ভাবে শনাক্ত করে",
   },
   {
     icon: <Brain className="w-5 h-5" />,
-    title: "BNBC 2020 মান অনুসরণ",
-    desc: "বাংলাদেশ ন্যাশনাল বিল্ডিং কোড ও স্থানীয় পৌরসভা/কর্তৃপক্ষ বিধিমালা অনুযায়ী পরিমাণ নির্ধারণ",
+    titleEn: "Follows BNBC 2020 standards",
+    titleBn: "BNBC 2020 মান অনুসরণ",
+    descEn: "Quantities set by the Bangladesh National Building Code and local municipality/authority rules",
+    descBn: "বাংলাদেশ ন্যাশনাল বিল্ডিং কোড ও স্থানীয় পৌরসভা/কর্তৃপক্ষ বিধিমালা অনুযায়ী পরিমাণ নির্ধারণ",
   },
   {
     icon: <BarChart3 className="w-5 h-5" />,
-    title: "বিস্তারিত BOQ শিট",
-    desc: "রড (ডায়ামিটার ভেদে), সিমেন্ট, বালি, পাথর ও ইটের পরিমাণ আলাদাভাবে",
+    titleEn: "Detailed BOQ sheet",
+    titleBn: "বিস্তারিত BOQ শিট",
+    descEn: "Separate quantities for rebar (by diameter), cement, sand, stone and bricks",
+    descBn: "রড (ডায়ামিটার ভেদে), সিমেন্ট, বালি, পাথর ও ইটের পরিমাণ আলাদাভাবে",
   },
   {
     icon: <Cpu className="w-5 h-5" />,
-    title: "বর্তমান বাজারদর",
-    desc: "২০২৪-২০২৫ সালের সর্বশেষ বাজারদর অনুযায়ী খরচের প্রজেকশন",
+    titleEn: "Current market rates",
+    titleBn: "বর্তমান বাজারদর",
+    descEn: "Cost projection at the latest 2024-2025 market rates",
+    descBn: "২০২৪-২০২৫ সালের সর্বশেষ বাজারদর অনুযায়ী খরচের প্রজেকশন",
   },
 ];
 
 const trustBadges = [
-  { icon: BarChart3, label: "BNBC 2020 মান" },
-  { icon: Headset, label: "বিনামূল্যে পরামর্শ" },
-  { icon: ShieldCheck, label: "তাৎক্ষণিক রিপোর্ট" },
-  { icon: FileImage, label: "PDF/Image সাপোর্ট" },
+  { icon: BarChart3, labelEn: "BNBC 2020 standards", labelBn: "BNBC 2020 মান" },
+  { icon: Headset, labelEn: "Free consultation", labelBn: "বিনামূল্যে পরামর্শ" },
+  { icon: ShieldCheck, labelEn: "Instant report", labelBn: "তাৎক্ষণিক রিপোর্ট" },
+  { icon: FileImage, labelEn: "PDF/Image support", labelBn: "PDF/Image সাপোর্ট" },
 ];
 
 export default function CostEstimatorPage() {
+  const { tr } = useLanguage();
   const [activeTab, setActiveTab] = useState<TabId>("estimator");
 
   return (
     <div className="w-full">
       <SEOHead
-        title="নির্মাণ খরচ ক্যালকুলেটর ও AI BOQ Analyzer"
-        description="ফ্লোর প্ল্যান আপলোড করুন, AI দিয়ে রড, সিমেন্ট, বালি, ইটের পরিমাণ ও খরচ হিসাব করুন। BNBC 2020 ও স্থানীয় বিল্ডিং কোড মান অনুযায়ী।"
+        title={tr("Construction Cost Calculator & AI BOQ Analyzer", "নির্মাণ খরচ ক্যালকুলেটর ও AI BOQ অ্যানালাইজার")}
+        description={tr(
+          "Upload a floor plan and use AI to estimate rebar, cement, sand and brick quantities and cost, to BNBC 2020 and local building code standards.",
+          "ফ্লোর প্ল্যান আপলোড করুন, AI দিয়ে রড, সিমেন্ট, বালি, ইটের পরিমাণ ও খরচ হিসাব করুন। BNBC 2020 ও স্থানীয় বিল্ডিং কোড মান অনুযায়ী।"
+        )}
       />
 
       {/* ── Hero ── */}
@@ -100,7 +117,7 @@ export default function CostEstimatorPage() {
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 bg-accent/20 text-accent px-4 py-1.5 rounded-full text-sm font-bold mb-4 border border-accent/30"
           >
-            <Sparkles className="w-4 h-4" /> Free Consultation · 10+ years of practical work experience
+            <Sparkles className="w-4 h-4" /> {tr("Free Consultation · 10+ years of practical work experience", "ফ্রি পরামর্শ · ১০+ বছরের বাস্তব কাজের অভিজ্ঞতা")}
           </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -108,8 +125,8 @@ export default function CostEstimatorPage() {
             transition={{ delay: 0.1 }}
             className="text-3xl md:text-5xl font-bold font-heading text-primary-foreground mb-6 leading-tight"
           >
-            Building Cost{" "}
-            <span className="text-accent">Estimator</span>
+            {tr("Building Cost ", "বিল্ডিং খরচ ")}
+            <span className="text-accent">{tr("Estimator", "ক্যালকুলেটর")}</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0 }}
@@ -117,8 +134,10 @@ export default function CostEstimatorPage() {
             transition={{ delay: 0.2 }}
             className="text-base md:text-xl text-primary-foreground/80 max-w-3xl mx-auto"
           >
-            Estimate your building construction cost in a few steps, or upload a floor plan for a BOQ analysis.
-            The result is an approximate estimate — not a fixed quotation.
+            {tr(
+              "Estimate your building construction cost in a few steps, or upload a floor plan for a BOQ analysis. The result is an approximate estimate — not a fixed quotation.",
+              "কয়েকটি ধাপে আপনার বিল্ডিং নির্মাণের খরচ হিসাব করুন, অথবা BOQ বিশ্লেষণের জন্য ফ্লোর প্ল্যান আপলোড করুন। ফলাফলটি আনুমানিক হিসাব — নির্দিষ্ট কোটেশন নয়।"
+            )}
           </motion.p>
 
           {/* Trust Badges */}
@@ -134,7 +153,7 @@ export default function CostEstimatorPage() {
                 className="flex items-center gap-2 bg-primary-foreground/10 backdrop-blur-sm px-4 py-2 rounded-full border border-primary-foreground/20"
               >
                 <badge.icon className="w-4 h-4 text-accent" />
-                <span className="text-xs md:text-sm font-semibold text-primary-foreground">{badge.label}</span>
+                <span className="text-xs md:text-sm font-semibold text-primary-foreground">{tr(badge.labelEn, badge.labelBn)}</span>
               </div>
             ))}
           </motion.div>
@@ -155,8 +174,8 @@ export default function CostEstimatorPage() {
                   <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center mx-auto">
                     {f.icon}
                   </div>
-                  <div className="font-bold text-sm">{f.title}</div>
-                  <div className="text-xs text-muted-foreground leading-relaxed">{f.desc}</div>
+                  <div className="font-bold text-sm">{tr(f.titleEn, f.titleBn)}</div>
+                  <div className="text-xs text-muted-foreground leading-relaxed">{tr(f.descEn, f.descBn)}</div>
                 </div>
               ))}
             </div>
@@ -179,11 +198,10 @@ export default function CostEstimatorPage() {
                 }`}
               >
                 {tab.icon}
-                <span className="hidden sm:inline">{tab.label}</span>
-                <span className="sm:hidden">{tab.labelEn}</span>
-                {tab.badge && (
+                <span>{tr(tab.labelEn, tab.labelBn)}</span>
+                {tab.badgeEn && tab.badgeBn && (
                   <span className="absolute -top-1 -right-1 text-[10px] bg-accent text-primary-foreground px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap">
-                    {tab.badge}
+                    {tr(tab.badgeEn, tab.badgeBn)}
                   </span>
                 )}
               </button>
@@ -200,10 +218,13 @@ export default function CostEstimatorPage() {
             <motion.div key="estimator" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <div className="text-center mb-8">
                 <h2 className="text-2xl md:text-4xl font-bold font-heading mb-3">
-                  Construction Cost Calculator
+                  {tr("Construction Cost Calculator", "নির্মাণ খরচ ক্যালকুলেটর")}
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  Enter your area, floors and construction quality to get an approximate cost range with a clear breakdown.
+                  {tr(
+                    "Enter your area, floors and construction quality to get an approximate cost range with a clear breakdown.",
+                    "এলাকা, তলা ও নির্মাণের মান দিন — স্পষ্ট বিবরণসহ আনুমানিক খরচের পরিসর পাবেন।"
+                  )}
                 </p>
               </div>
               <CostEstimator />
@@ -214,14 +235,16 @@ export default function CostEstimatorPage() {
             <motion.div key="boq" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <div className="text-center mb-12">
                 <div className="inline-flex items-center gap-2 bg-accent/10 text-accent px-4 py-1.5 rounded-full text-sm font-bold mb-3 border border-accent/20">
-                  <Sparkles className="w-4 h-4" /> Powered by Gemini AI
+                  <Sparkles className="w-4 h-4" /> {tr("Powered by Gemini AI", "Gemini AI দ্বারা চালিত")}
                 </div>
                 <h2 className="text-2xl md:text-4xl font-bold font-heading mb-4">
-                  AI Blueprint BOQ Analyzer
+                  {tr("AI Blueprint BOQ Analyzer", "AI ব্লুপ্রিন্ট BOQ অ্যানালাইজার")}
                 </h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  আপনার ২D ফ্লোর প্ল্যান বা আর্কিটেকচারাল ড্রয়িং আপলোড করুন। AI ইঞ্জিন BNBC 2020 ও ন্যাশনাল
-                  বিল্ডিং কোড মান অনুযায়ী রড, সিমেন্ট, বালি, পাথর ও ইটের সম্পূর্ণ BOQ তৈরি করবে।
+                  {tr(
+                    "Upload your 2D floor plan or architectural drawing. The AI engine will prepare a complete BOQ for rebar, cement, sand, stone and bricks to BNBC 2020 and national building code standards.",
+                    "আপনার ২D ফ্লোর প্ল্যান বা আর্কিটেকচারাল ড্রয়িং আপলোড করুন। AI ইঞ্জিন BNBC 2020 ও ন্যাশনাল বিল্ডিং কোড মান অনুযায়ী রড, সিমেন্ট, বালি, পাথর ও ইটের সম্পূর্ণ BOQ তৈরি করবে।"
+                  )}
                 </p>
               </div>
               <BlueprintBOQAnalyzer />
@@ -234,21 +257,27 @@ export default function CostEstimatorPage() {
       <section className="py-10 bg-muted/30 border-t border-border">
         <div className="max-w-3xl mx-auto px-4 text-center space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold font-heading">
-            Need a detailed BOQ and construction plan?
+            {tr("Need a detailed BOQ and construction plan?", "বিস্তারিত BOQ ও নির্মাণ পরিকল্পনা দরকার?")}
           </h2>
           <p className="text-muted-foreground">
-            Talk to us for a free consultation. A fixed quotation is agreed before work begins — no hidden charges. Call 01631-186218 or WhatsApp 01778-506500.
+            {tr(
+              "Talk to us for a free consultation. A fixed quotation is agreed before work begins — no hidden charges. Call 01631-186218 or WhatsApp 01778-506500.",
+              "ফ্রি পরামর্শের জন্য আমাদের সঙ্গে কথা বলুন। কাজ শুরুর আগে নির্দিষ্ট কোটেশন ঠিক করা হয় — কোনো লুকানো খরচ নেই। কল করুন 01631-186218 অথবা WhatsApp 01778-506500।"
+            )}
           </p>
           <a
             href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801778506500"}?text=${encodeURIComponent(
-              "আমি AI BOQ Analyzer ব্যবহার করেছি এবং বিস্তারিত নির্মাণ পরিকল্পনার জন্য পরামর্শ নিতে চাই।"
+              tr(
+                "I used the AI BOQ Analyzer and would like advice on a detailed construction plan.",
+                "আমি AI BOQ অ্যানালাইজার ব্যবহার করেছি এবং বিস্তারিত নির্মাণ পরিকল্পনার জন্য পরামর্শ নিতে চাই।"
+              )
             )}`}
             target="_blank"
             rel="noopener noreferrer"
           >
             <button className="inline-flex items-center gap-3 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold px-8 py-4 rounded-xl text-lg transition-all hover:shadow-lg hover:scale-105">
               <WhatsAppIcon className="w-6 h-6" />
-              Chat on WhatsApp
+              {tr("Chat on WhatsApp", "WhatsApp-এ কথা বলুন")}
             </button>
           </a>
         </div>

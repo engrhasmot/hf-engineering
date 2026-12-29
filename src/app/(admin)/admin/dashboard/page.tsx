@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { 
   Users, 
   FolderKanban, 
@@ -15,7 +16,13 @@ import {
   Clock,
   Send,
   ExternalLink,
-  Copy
+  Copy,
+  Plus,
+  Newspaper,
+  UsersRound,
+  ImageIcon,
+  BarChart3,
+  ArrowRight
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -52,6 +59,9 @@ export default function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [lastBackup, setLastBackup] = useState<string | null>(null);
+  const [recentProjects, setRecentProjects] = useState<any[] | null>(null);
+  const [recentBookings, setRecentBookings] = useState<any[] | null>(null);
+  const [pageViews, setPageViews] = useState<{ date: string; count: number }[] | null>(null);
 
   // Daily WhatsApp Report State
   const [reportModalOpen, setReportModalOpen] = useState(false);
@@ -120,6 +130,21 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     fetchDashboard();
+    // Recent projects (existing API; admin cookie includes drafts)
+    fetch("/api/projects?limit=5")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (Array.isArray(j?.data)) setRecentProjects(j.data); })
+      .catch(() => {});
+    // Recent bookings (existing appointments API; hidden if role lacks access)
+    adminFetch("/api/admin/appointments?page=1&limit=5")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (Array.isArray(j?.data)) setRecentBookings(j.data); })
+      .catch(() => {});
+    // Real page-view series for chart (existing analytics API)
+    adminFetch("/api/admin/analytics?days=7")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (Array.isArray(j?.dailySeries)) setPageViews(j.dailySeries); })
+      .catch(() => {});
     try {
       const stored = localStorage.getItem("last_backup");
       if (stored) setLastBackup(stored);
@@ -185,10 +210,10 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-4 md:space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard Overview</h1>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#0B2A4A]">Dashboard Overview</h1>
           <p className="text-muted-foreground mt-1">Welcome back. Here&apos;s what&apos;s happening today.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -206,7 +231,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Metrics Grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">New Leads</CardTitle>
@@ -250,6 +275,114 @@ export default function AdminDashboard() {
             <p className="text-xs text-muted-foreground">Published in portfolio</p>
           </CardContent>
         </Card>
+      </div>
+
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          { href: "/admin/projects/new", label: "New Project", icon: Plus },
+          { href: "/admin/blog/new", label: "New Blog Post", icon: Newspaper },
+          { href: "/admin/team", label: "Team Members", icon: UsersRound },
+          { href: "/admin/media", label: "Upload Media", icon: ImageIcon },
+        ].map((a) => (
+          <Link key={a.href} href={a.href}
+            className="flex items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-3 text-sm font-semibold text-[#0B2A4A] shadow-sm hover:border-[#F2A900] hover:bg-amber-50 transition-colors">
+            <span className="w-8 h-8 rounded-lg bg-[#0B2A4A] text-[#F2A900] flex items-center justify-center shrink-0">
+              <a.icon className="w-4 h-4" />
+            </span>
+            <span className="truncate">{a.label}</span>
+          </Link>
+        ))}
+      </div>
+
+      {/* Page views chart + recent bookings/projects (real API data only) */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        {pageViews && (
+          <Card className="shadow-sm">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-base font-bold text-[#0B2A4A] flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-[#B97E00]" /> Page Views · 7 days
+              </CardTitle>
+              <Link href="/admin/analytics" className="text-xs font-semibold text-[#B97E00] inline-flex items-center gap-1">Analytics <ArrowRight className="w-3 h-3" /></Link>
+            </CardHeader>
+            <CardContent>
+              {pageViews.every((d) => d.count === 0) ? (
+                <p className="text-sm text-muted-foreground py-6 text-center">No page views recorded in the last 7 days.</p>
+              ) : (
+                <div className="flex items-end gap-1.5 h-28" role="img" aria-label="Daily page views, last 7 days">
+                  {pageViews.map((d) => {
+                    const max = Math.max(...pageViews.map((x) => x.count), 1);
+                    return (
+                      <div key={d.date} className="flex-1 flex flex-col items-center gap-1 min-w-0">
+                        <span className="text-[10px] font-semibold text-slate-500">{d.count}</span>
+                        <div className="w-full rounded-t-md bg-gradient-to-t from-[#0B2A4A] to-[#F2A900]" style={{ height: `${Math.max(4, (d.count / max) * 72)}px` }} />
+                        <span className="text-[10px] text-slate-400">{safeFormatDate(d.date, "EEE")}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {recentBookings && (
+          <Card className="shadow-sm">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-base font-bold text-[#0B2A4A] flex items-center gap-2">
+                <CalendarRange className="w-4 h-4 text-[#B97E00]" /> Recent Bookings
+              </CardTitle>
+              <Link href="/admin/site-visits" className="text-xs font-semibold text-[#B97E00] inline-flex items-center gap-1">All <ArrowRight className="w-3 h-3" /></Link>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {recentBookings.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-4 text-center">No bookings yet.</p>
+              ) : recentBookings.map((b: any, i: number) => (
+                <div key={b?._id ? String(b._id) : i} className="flex items-center gap-2.5 rounded-lg border border-slate-100 px-3 py-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold truncate">{b?.name || "Client"}</p>
+                    <p className="text-xs text-muted-foreground truncate">{safeFormatDate(b?.date || b?.createdAt)} · {b?.timeSlot || b?.appointmentType || ""}</p>
+                  </div>
+                  <Badge variant={b?.status === "pending" ? "default" : b?.status === "cancelled" ? "destructive" : "secondary"} className="capitalize shrink-0">
+                    {b?.status || "pending"}
+                  </Badge>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
+        {recentProjects && (
+          <Card className="shadow-sm">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-base font-bold text-[#0B2A4A] flex items-center gap-2">
+                <FolderKanban className="w-4 h-4 text-[#B97E00]" /> Recent Projects
+              </CardTitle>
+              <Link href="/admin/projects" className="text-xs font-semibold text-[#B97E00] inline-flex items-center gap-1">All <ArrowRight className="w-3 h-3" /></Link>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {recentProjects.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-4 text-center">No projects yet.</p>
+              ) : recentProjects.map((pr: any, i: number) => (
+                <Link key={pr?._id ? String(pr._id) : i} href="/admin/projects"
+                  className="flex items-center gap-2.5 rounded-lg border border-slate-100 px-2.5 py-2 hover:bg-amber-50 transition-colors">
+                  {pr?.images?.[0]?.url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={pr.images[0].url} alt="" className="w-11 h-11 rounded-lg object-cover shrink-0" loading="lazy" />
+                  ) : (
+                    <span className="w-11 h-11 rounded-lg bg-[#0B2A4A]/10 flex items-center justify-center shrink-0"><FolderKanban className="w-5 h-5 text-[#0B2A4A]" /></span>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold truncate">{pr?.title || "Project"}</p>
+                    <p className="text-xs text-muted-foreground truncate">{pr?.location || ""}</p>
+                  </div>
+                  <Badge variant={pr?.status === "published" ? "secondary" : "outline"} className="capitalize shrink-0">{pr?.status || "draft"}</Badge>
+                </Link>
+              ))}
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {/* Today's Schedule & Site Visits */}
@@ -384,7 +517,7 @@ export default function AdminDashboard() {
       {/* Recent Leads Table */}
       <Card className="rounded-2xl border-slate-800/20 shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="font-heading">Recent Cost Estimator & Consultation Leads</CardTitle>
+          <CardTitle className="font-heading text-base md:text-lg">Recent Cost Estimator & Consultation Leads</CardTitle>
           <button 
             onClick={downloadCSV}
             className="flex items-center text-xs font-black uppercase tracking-wider px-4 py-2 bg-secondary hover:bg-secondary/80 text-foreground rounded-lg transition-colors border border-border"

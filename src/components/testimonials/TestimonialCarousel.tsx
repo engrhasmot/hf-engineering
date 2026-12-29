@@ -16,6 +16,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface Testimonial {
   _id: string;
@@ -29,6 +30,7 @@ interface Testimonial {
 }
 
 export default function TestimonialCarousel() {
+  const { tr } = useLanguage();
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [current, setCurrent] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -82,7 +84,7 @@ export default function TestimonialCarousel() {
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reviewName.trim() || !reviewContent.trim()) {
-      toast.error("Please enter your name and review message");
+      toast.error(tr("Please enter your name and review message", "অনুগ্রহ করে আপনার নাম ও রিভিউ বার্তা লিখুন"));
       return;
     }
 
@@ -101,17 +103,17 @@ export default function TestimonialCarousel() {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        toast.success("Thank you! Your review has been submitted for approval.");
+        toast.success(tr("Thank you! Your review has been submitted for approval.", "ধন্যবাদ! আপনার রিভিউ অনুমোদনের জন্য জমা দেওয়া হয়েছে।"));
         setReviewOpen(false);
         setReviewName("");
         setReviewDesignation("");
         setReviewContent("");
         setReviewRating(5);
       } else {
-        toast.error(data.error || "Failed to submit review");
+        toast.error(data.error || tr("Failed to submit review", "রিভিউ জমা দিতে ব্যর্থ হয়েছে"));
       }
     } catch {
-      toast.error("Network error. Please try again.");
+      toast.error(tr("Network error. Please try again.", "নেটওয়ার্ক সমস্যা। অনুগ্রহ করে আবার চেষ্টা করুন।"));
     } finally {
       setSubmittingReview(false);
     }
@@ -138,7 +140,7 @@ export default function TestimonialCarousel() {
           className="gap-2 border-primary/30 text-primary hover:bg-primary/10 shadow-sm"
         >
           <MessageSquarePlus className="w-4 h-4" />
-          আপনার মতামত দিন (Write a Review)
+          {tr("Write a Review", "আপনার মতামত দিন")}
         </Button>
 
         <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
@@ -146,19 +148,19 @@ export default function TestimonialCarousel() {
             <DialogHeader>
               <DialogTitle className="text-xl font-bold flex items-center gap-2">
                 <Star className="w-5 h-5 text-yellow-400 fill-yellow-400" />
-                আপনার মূল্যবান অভিজ্ঞতা জানান
+                {tr("Share your valuable experience", "আপনার মূল্যবান অভিজ্ঞতা জানান")}
               </DialogTitle>
               <DialogDescription>
-                HF Design & Engineering Solutions-এর সাথে আপনার কাজের অভিজ্ঞতা শেয়ার করুন।
+                {tr("Share your experience of working with HF Design & Engineering Solutions.", "HF Design & Engineering Solutions-এর সাথে আপনার কাজের অভিজ্ঞতা শেয়ার করুন।")}
               </DialogDescription>
             </DialogHeader>
 
             <form onSubmit={handleReviewSubmit} className="space-y-4 pt-2">
               <div className="space-y-1.5">
-                <Label htmlFor="review-name">আপনার নাম *</Label>
+                <Label htmlFor="review-name">{tr("Your name", "আপনার নাম")} *</Label>
                 <Input
                   id="review-name"
-                  placeholder="যেমন: ইঞ্জিনিয়ার শফিউল ইসলাম"
+                  placeholder={tr("e.g. Engr. Shafiul Islam", "যেমন: ইঞ্জিনিয়ার শফিউল ইসলাম")}
                   value={reviewName}
                   onChange={(e) => setReviewName(e.target.value)}
                   required
@@ -166,17 +168,17 @@ export default function TestimonialCarousel() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="review-designation">পদবী / এলাকা / প্রজেক্ট (ঐচ্ছিক)</Label>
+                <Label htmlFor="review-designation">{tr("Designation / Area / Project (optional)", "পদবী / এলাকা / প্রজেক্ট (ঐচ্ছিক)")}</Label>
                 <Input
                   id="review-designation"
-                  placeholder="যেমন: বাড়ি মালিক, সাভার / MD, ABC Group"
+                  placeholder={tr("e.g. Home owner, Savar / MD, ABC Group", "যেমন: বাড়ি মালিক, সাভার / এমডি, এবিসি গ্রুপ")}
                   value={reviewDesignation}
                   onChange={(e) => setReviewDesignation(e.target.value)}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label>স্টার রেটিং *</Label>
+                <Label>{tr("Star rating", "স্টার রেটিং")} *</Label>
                 <div className="flex items-center gap-2 py-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
@@ -195,17 +197,17 @@ export default function TestimonialCarousel() {
                     </button>
                   ))}
                   <span className="text-sm font-semibold text-muted-foreground ml-2">
-                    {reviewRating} / 5 Stars
+                    {reviewRating} / 5 {tr("Stars", "স্টার")}
                   </span>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="review-content">আপনার মন্তব্য / অভিজ্ঞতা *</Label>
+                <Label htmlFor="review-content">{tr("Your comment / experience", "আপনার মন্তব্য / অভিজ্ঞতা")} *</Label>
                 <Textarea
                   id="review-content"
                   rows={4}
-                  placeholder="ডিজাইনের মান, কাজের সময়সীমা বা সার্বিক সার্ভিস সম্পর্কে আপনার মন্তব্য লিখুন..."
+                  placeholder={tr("Write your comment about design quality, work timeline or overall service...", "ডিজাইনের মান, কাজের সময়সীমা বা সার্বিক সার্ভিস সম্পর্কে আপনার মন্তব্য লিখুন...")}
                   value={reviewContent}
                   onChange={(e) => setReviewContent(e.target.value)}
                   required
@@ -219,16 +221,16 @@ export default function TestimonialCarousel() {
                   onClick={() => setReviewOpen(false)}
                   disabled={submittingReview}
                 >
-                  বাতিল
+                  {tr("Cancel", "বাতিল")}
                 </Button>
                 <Button type="submit" disabled={submittingReview} className="bg-primary">
                   {submittingReview ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      জমা হচ্ছে...
+                      {tr("Submitting...", "জমা হচ্ছে...")}
                     </>
                   ) : (
-                    "রিভিউ সাবমিট করুন"
+                    tr("Submit review", "রিভিউ সাবমিট করুন")
                   )}
                 </Button>
               </div>
@@ -240,10 +242,10 @@ export default function TestimonialCarousel() {
       {!testimonials.length ? (
         <div className="py-20 text-center text-muted-foreground">
           <Quote className="mx-auto h-12 w-12 mb-4 opacity-30" />
-          <p>{loadError ? "Reviews could not be loaded." : "No approved client reviews yet."}</p>
+          <p>{loadError ? tr("Reviews could not be loaded.", "রিভিউ লোড করা যায়নি।") : tr("No approved client reviews yet.", "এখনো কোনো অনুমোদিত ক্লায়েন্ট রিভিউ নেই।")}</p>
           {loadError && (
             <Button variant="outline" className="mt-5" onClick={fetchTestimonials}>
-              Try Again
+              {tr("Try Again", "আবার চেষ্টা করুন")}
             </Button>
           )}
         </div>
@@ -310,14 +312,14 @@ export default function TestimonialCarousel() {
               <button
                 onClick={prev}
                 className="absolute left-0 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background shadow-md border border-border flex items-center justify-center hover:bg-muted transition-colors z-10"
-                aria-label="Previous"
+                aria-label={tr("Previous", "আগেরটি")}
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
               <button
                 onClick={next}
                 className="absolute right-0 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background shadow-md border border-border flex items-center justify-center hover:bg-muted transition-colors z-10"
-                aria-label="Next"
+                aria-label={tr("Next", "পরেরটি")}
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -333,7 +335,7 @@ export default function TestimonialCarousel() {
                   className={`h-2 rounded-full transition-all duration-300 ${
                     i === current ? "w-8 bg-primary" : "w-2 bg-muted-foreground/30"
                   }`}
-                  aria-label={`Go to testimonial ${i + 1}`}
+                  aria-label={tr(`Go to testimonial ${i + 1}`, `রিভিউ ${i + 1}-এ যান`)}
                 />
               ))}
             </div>

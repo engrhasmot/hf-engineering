@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { Phone, ArrowRight, ShieldCheck } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/constants";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
+import { useLanguage } from "@/context/LanguageContext";
 
 export type LegalSection = {
   heading: string;
@@ -11,6 +14,8 @@ export type LegalSection = {
 
 /**
  * Compact premium navy/amber layout shared by the Privacy and Terms pages.
+ * Content arrives already language-resolved from the page (paired tr() there);
+ * this component only localizes its own chrome strings.
  */
 export default function LegalPage({
   eyebrow,
@@ -29,8 +34,12 @@ export default function LegalPage({
   otherLabel: string;
   otherHref: string;
 }) {
+  const { locale, tr } = useLanguage();
   const waHref = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
-    "Assalamu alaikum, I have a question about your privacy / terms page."
+    tr(
+      "Assalamu alaikum, I have a question about your privacy / terms page.",
+      "আসসালামু আলাইকুম, আপনাদের গোপনীয়তা / শর্তাবলি পেজ নিয়ে আমার একটি প্রশ্ন আছে।"
+    )
   )}`;
 
   return (
@@ -43,7 +52,7 @@ export default function LegalPage({
           </p>
           <h1 className="mt-3 font-heading text-3xl font-extrabold leading-tight sm:text-4xl">{title}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#C7D5E6] sm:text-[15px]">{intro}</p>
-          <p className="mt-4 text-xs font-bold text-[#9FB4CC]">Last updated: {updated}</p>
+          <p className="mt-4 text-xs font-bold text-[#9FB4CC]">{tr("Last updated:", "সর্বশেষ হালনাগাদ:")} {updated}</p>
         </div>
         <div className="h-1 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500" />
       </section>
@@ -55,7 +64,7 @@ export default function LegalPage({
             <article key={section.heading} className="rounded-2xl border border-border bg-white p-5 sm:p-6">
               <h2 className="flex items-center gap-3 font-heading text-lg font-extrabold text-primary">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-extrabold text-[#FFC94D]">
-                  {i + 1}
+                  {locale === "bn" ? (i + 1).toLocaleString("bn-BD") : i + 1}
                 </span>
                 {section.heading}
               </h2>
@@ -80,9 +89,12 @@ export default function LegalPage({
 
         {/* Contact card */}
         <div className="mt-6 rounded-2xl bg-[linear-gradient(135deg,#081E36,#0B2A4A_60%,#123A63)] p-6 text-white sm:p-7">
-          <h2 className="font-heading text-xl font-extrabold">Questions about this page?</h2>
+          <h2 className="font-heading text-xl font-extrabold">{tr("Questions about this page?", "এই পেজ নিয়ে কোনো প্রশ্ন আছে?")}</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#C7D5E6]">
-            Call or message HF Design &amp; Engineering Solutions and we will explain in plain words.
+            {tr(
+              "Call or message HF Design & Engineering Solutions and we will explain in plain words.",
+              "HF Design & Engineering Solutions-এ কল বা মেসেজ করুন, আমরা সহজ ভাষায় বুঝিয়ে দেব।"
+            )}
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <a
@@ -103,7 +115,7 @@ export default function LegalPage({
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#128C4B] px-4 text-sm font-extrabold transition hover:bg-[#0e7a40]"
             >
-              <WhatsAppIcon className="h-4 w-4" /> WhatsApp Us
+              <WhatsAppIcon className="h-4 w-4" /> {tr("WhatsApp Us", "WhatsApp-এ মেসেজ করুন")}
             </a>
             <Link
               href={otherHref}

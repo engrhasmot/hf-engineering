@@ -34,6 +34,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { SITE_CONFIG } from "@/lib/constants";
+import { useLanguage, type Locale } from "@/context/LanguageContext";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type BuildingType = "residential" | "commercial" | "industrial";
@@ -85,40 +86,43 @@ interface BOQResult {
 }
 
 // ─── Config ──────────────────────────────────────────────────────────────────
-const BUILDING_TYPES: { key: BuildingType; label: string; labelBn: string; icon: React.ReactNode; desc: string }[] = [
+const BUILDING_TYPES: { key: BuildingType; label: string; labelBn: string; icon: React.ReactNode; desc: string; descBn: string }[] = [
   {
     key: "residential",
     label: "Residential",
     labelBn: "আবাসিক",
     icon: <Building2 className="w-6 h-6" />,
-    desc: "বাড়ি, ফ্ল্যাট, অ্যাপার্টমেন্ট",
+    desc: "House, flat, apartment",
+    descBn: "বাড়ি, ফ্ল্যাট, অ্যাপার্টমেন্ট",
   },
   {
     key: "commercial",
     label: "Commercial",
     labelBn: "বাণিজ্যিক",
     icon: <HardHat className="w-6 h-6" />,
-    desc: "দোকান, শপিংমল, অফিস",
+    desc: "Shop, shopping mall, office",
+    descBn: "দোকান, শপিংমল, অফিস",
   },
   {
     key: "industrial",
     label: "Industrial",
     labelBn: "শিল্প/কারখানা",
     icon: <Factory className="w-6 h-6" />,
-    desc: "কারখানা, গুদামঘর",
+    desc: "Factory, warehouse",
+    descBn: "কারখানা, গুদামঘর",
   },
 ];
 
-const CONFIDENCE_CONFIG: Record<ConfidenceLevel, { label: string; color: string; icon: React.ReactNode }> = {
-  high: { label: "উচ্চ নির্ভুলতা", color: "text-green-500", icon: <CheckCircle2 className="w-4 h-4" /> },
-  medium: { label: "মধ্যম নির্ভুলতা", color: "text-yellow-500", icon: <AlertCircle className="w-4 h-4" /> },
-  low: { label: "প্রাথমিক অনুমান", color: "text-orange-500", icon: <AlertCircle className="w-4 h-4" /> },
+const CONFIDENCE_CONFIG: Record<ConfidenceLevel, { label: string; labelBn: string; color: string; icon: React.ReactNode }> = {
+  high: { label: "High accuracy", labelBn: "উচ্চ নির্ভুলতা", color: "text-green-500", icon: <CheckCircle2 className="w-4 h-4" /> },
+  medium: { label: "Medium accuracy", labelBn: "মধ্যম নির্ভুলতা", color: "text-yellow-500", icon: <AlertCircle className="w-4 h-4" /> },
+  low: { label: "Preliminary estimate", labelBn: "প্রাথমিক অনুমান", color: "text-orange-500", icon: <AlertCircle className="w-4 h-4" /> },
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
-function formatBDT(value: number): string {
-  if (value >= 10_000_000) return `৳${(value / 10_000_000).toFixed(2)} কোটি`;
-  if (value >= 100_000) return `৳${(value / 100_000).toFixed(2)} লক্ষ`;
+function formatBDT(value: number, locale: Locale = "en"): string {
+  if (value >= 10_000_000) return `৳${(value / 10_000_000).toFixed(2)} ${locale === "bn" ? "কোটি" : "Crore"}`;
+  if (value >= 100_000) return `৳${(value / 100_000).toFixed(2)} ${locale === "bn" ? "লক্ষ" : "Lakh"}`;
   return `৳${value.toLocaleString("en-BD")}`;
 }
 
@@ -138,6 +142,7 @@ function UploadZone({
   onFile: (f: File) => void;
   onClear: () => void;
 }) {
+  const { locale, tr } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -149,10 +154,11 @@ function UploadZone({
       if (dropped && (dropped.type.startsWith("image/") || dropped.type === "application/pdf")) {
         onFile(dropped);
       } else {
-        toast.error("শুধুমাত্র Image (JPG/PNG) বা PDF ফাইল আপলোড করুন।");
+        toast.error(tr("Please upload only an Image (JPG/PNG) or PDF file.", "শুধুমাত্র Image (JPG/PNG) বা PDF ফাইল আপলোড করুন।"));
       }
     },
-    [onFile]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [onFile, locale]
   );
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -163,10 +169,11 @@ function UploadZone({
   if (file && preview) {
     return (
       <div className="relative rounded-2xl overflow-hidden border-2 border-accent/50 bg-accent/5">
-        <img src={preview} alt="Blueprint preview" className="w-full max-h-72 object-contain py-4 px-4" />
+        <img src={preview} alt={tr("Blueprint preview", "ব্লুপ্রিন্ট প্রিভিউ")} className="w-full max-h-72 object-contain py-4 px-4" />
         <div className="absolute top-3 right-3 flex gap-2">
           <button
             type="button"
+            aria-label={tr("Remove file", "ফাইল সরান")}
             onClick={onClear}
             className="w-8 h-8 rounded-full bg-destructive text-white flex items-center justify-center hover:bg-destructive/80 transition-colors shadow-lg"
           >
@@ -205,12 +212,12 @@ function UploadZone({
         <Upload className="w-8 h-8" />
       </div>
       <div className="text-center">
-        <p className="font-bold text-lg text-foreground">ফ্লোর প্ল্যান আপলোড করুন</p>
-        <p className="text-sm text-muted-foreground mt-1">ড্র্যাগ করুন অথবা ক্লিক করে বেছে নিন</p>
-        <p className="text-xs text-muted-foreground/70 mt-2">সাপোর্টেড ফরম্যাট: JPG, PNG, PDF • সর্বোচ্চ ১০ MB</p>
+        <p className="font-bold text-lg text-foreground">{tr("Upload your floor plan", "ফ্লোর প্ল্যান আপলোড করুন")}</p>
+        <p className="text-sm text-muted-foreground mt-1">{tr("Drag it here or click to choose", "ড্র্যাগ করুন অথবা ক্লিক করে বেছে নিন")}</p>
+        <p className="text-xs text-muted-foreground/70 mt-2">{tr("Supported formats: JPG, PNG, PDF • Maximum 10 MB", "সাপোর্টেড ফরম্যাট: JPG, PNG, PDF • সর্বোচ্চ ১০ MB")}</p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        {["2D Floor Plan", "Architectural Drawing", "AutoCAD Export", "Hand Sketch"].map((tag) => (
+        {[tr("2D Floor Plan", "2D ফ্লোর প্ল্যান"), tr("Architectural Drawing", "আর্কিটেকচারাল ড্রয়িং"), tr("AutoCAD Export", "AutoCAD এক্সপোর্ট"), tr("Hand Sketch", "হাতে আঁকা স্কেচ")].map((tag) => (
           <span key={tag} className="text-xs px-3 py-1 rounded-full bg-secondary text-muted-foreground border border-border">
             {tag}
           </span>
@@ -222,6 +229,7 @@ function UploadZone({
 
 // ─── BOQ Result Card ──────────────────────────────────────────────────────────
 function BOQResultView({ result, name, phone }: { result: BOQResult; name: string; phone: string }) {
+  const { locale, tr } = useLanguage();
   const [expandRod, setExpandRod] = useState(false);
   const [expandRates, setExpandRates] = useState(false);
   const { aiAnalysis, boq, estimateNo } = result;
@@ -229,62 +237,71 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
 
   const materials = [
     {
+      key: "steel",
       icon: <Hammer className="w-5 h-5" />,
-      label: "রড (Steel)",
-      value: `${boq.quantities.rod.ton} টন`,
-      sub: `${formatNum(boq.quantities.rod.kg)} কেজি`,
+      label: tr("Steel (Rod)", "রড"),
+      value: `${boq.quantities.rod.ton} ${tr("ton", "টন")}`,
+      sub: `${formatNum(boq.quantities.rod.kg)} ${tr("kg", "কেজি")}`,
       cost: boq.costs.rod,
       color: "bg-red-500/10 text-red-600 border-red-200 dark:border-red-900",
       iconColor: "text-red-500",
     },
     {
+      key: "cement",
       icon: <FlaskConical className="w-5 h-5" />,
-      label: "সিমেন্ট",
-      value: `${formatNum(boq.quantities.cement.total)} ব্যাগ`,
-      sub: `কাস্টিং: ${formatNum(boq.quantities.cement.casting)} + রাজমিস্ত্রি: ${formatNum(boq.quantities.cement.masonry)}`,
+      label: tr("Cement", "সিমেন্ট"),
+      value: `${formatNum(boq.quantities.cement.total)} ${tr("bags", "ব্যাগ")}`,
+      sub: `${tr("Casting:", "কাস্টিং:")} ${formatNum(boq.quantities.cement.casting)} + ${tr("Masonry:", "রাজমিস্ত্রি:")} ${formatNum(boq.quantities.cement.masonry)}`,
       cost: boq.costs.cement,
       color: "bg-gray-500/10 text-gray-600 border-gray-200 dark:border-gray-700",
       iconColor: "text-gray-500",
     },
     {
       icon: <Layers className="w-5 h-5" />,
-      label: "মোটা বালি (Coarse Sand)",
+      key: "coarseSand",
+      label: tr("Coarse Sand", "মোটা বালি"),
       value: `${formatNum(boq.quantities.coarseSand.cft)} CFT`,
-      sub: "সিলেট মোটা বালি",
+      sub: tr("Sylhet coarse sand", "সিলেট মোটা বালি"),
       cost: boq.costs.coarseSand,
       color: "bg-yellow-500/10 text-yellow-700 border-yellow-200 dark:border-yellow-900",
       iconColor: "text-yellow-500",
     },
     {
       icon: <Layers className="w-5 h-5" />,
-      label: "মিহি বালি (Fine Sand)",
+      key: "fineSand",
+      label: tr("Fine Sand", "মিহি বালি"),
       value: `${formatNum(boq.quantities.fineSand.cft)} CFT`,
-      sub: "রাজমিস্ত্রি ও প্লাস্টার",
+      sub: tr("Masonry and plaster", "রাজমিস্ত্রি ও প্লাস্টার"),
       cost: boq.costs.fineSand,
       color: "bg-amber-500/10 text-amber-700 border-amber-200 dark:border-amber-900",
       iconColor: "text-amber-500",
     },
     {
       icon: <Boxes className="w-5 h-5" />,
-      label: "পাথর (Stone Aggregate)",
+      key: "aggregate",
+      label: tr("Stone Aggregate", "পাথর"),
       value: `${formatNum(boq.quantities.aggregate.cft)} CFT`,
-      sub: "২০মিমি স্টোন চিপস",
+      sub: tr("20mm stone chips", "২০মিমি স্টোন চিপস"),
       cost: boq.costs.aggregate,
       color: "bg-slate-500/10 text-slate-600 border-slate-200 dark:border-slate-700",
       iconColor: "text-slate-500",
     },
     {
       icon: <LayoutGrid className="w-5 h-5" />,
-      label: "ইট (Brick)",
-      value: `${formatNum(boq.quantities.brick.pcs)} পিস`,
-      sub: "প্রথম শ্রেণির পোড়া ইট",
+      key: "brick",
+      label: tr("Brick", "ইট"),
+      value: `${formatNum(boq.quantities.brick.pcs)} ${tr("pcs", "পিস")}`,
+      sub: tr("First-class burnt brick", "প্রথম শ্রেণির পোড়া ইট"),
       cost: boq.costs.brick,
       color: "bg-orange-500/10 text-orange-700 border-orange-200 dark:border-orange-900",
       iconColor: "text-orange-500",
     },
   ];
 
-  const waMsg = `আমার Blueprint BOQ বিশ্লেষণ রেফারেন্স নম্বর: *${estimateNo}*\n\nবিস্তারিত পরামর্শের জন্য যোগাযোগ করছি।\n\nনাম: ${name}\nফোন: ${phone}`;
+  const waMsg =
+    locale === "bn"
+      ? `আমার ব্লুপ্রিন্ট BOQ বিশ্লেষণ রেফারেন্স নম্বর: *${estimateNo}*\n\nবিস্তারিত পরামর্শের জন্য যোগাযোগ করছি।\n\nনাম: ${name}\nফোন: ${phone}`
+      : `My Blueprint BOQ analysis reference number: *${estimateNo}*\n\nI am contacting you for detailed advice.\n\nName: ${name}\nPhone: ${phone}`;
   const waUrl = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(waMsg)}`;
 
   return (
@@ -301,26 +318,26 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="w-5 h-5 text-accent" />
-                <span className="text-xs font-bold uppercase tracking-widest text-accent">AI BOQ বিশ্লেষণ সম্পন্ন</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-accent">{tr("AI BOQ Analysis Complete", "AI BOQ বিশ্লেষণ সম্পন্ন")}</span>
               </div>
               <h3 className="text-2xl md:text-3xl font-extrabold text-primary font-heading">
-                {formatBDT(boq.costs.minTotal)} – {formatBDT(boq.costs.maxTotal)}
+                {formatBDT(boq.costs.minTotal, locale)} – {formatBDT(boq.costs.maxTotal, locale)}
               </h3>
-              <p className="text-sm text-muted-foreground mt-1">প্রাথমিক মালামাল খরচের পরিসর (BDT)</p>
+              <p className="text-sm text-muted-foreground mt-1">{tr("Preliminary material cost range (BDT)", "প্রাথমিক মালামাল খরচের পরিসর (BDT)")}</p>
             </div>
             <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-sm font-semibold ${conf.color} bg-current/5 border-current/20`}>
               {conf.icon}
-              {conf.label}
+              {locale === "bn" ? conf.labelBn : conf.label}
             </div>
           </div>
 
           {/* Key Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
             {[
-              { label: "মোট এলাকা", value: `${formatNum(aiAnalysis.totalArea)} বর্গফুট` },
-              { label: "রুম সংখ্যা", value: `${aiAnalysis.detectedRooms.length}টি রুম` },
-              { label: "কলাম", value: `${aiAnalysis.columnCount}টি` },
-              { label: "প্রতি বর্গফুট", value: `৳${formatNum(boq.costs.perSqft)}` },
+              { label: tr("Total Area", "মোট এলাকা"), value: `${formatNum(aiAnalysis.totalArea)} ${tr("sq.ft", "বর্গফুট")}` },
+              { label: tr("Number of Rooms", "রুম সংখ্যা"), value: locale === "bn" ? `${aiAnalysis.detectedRooms.length}টি রুম` : `${aiAnalysis.detectedRooms.length} rooms` },
+              { label: tr("Columns", "কলাম"), value: locale === "bn" ? `${aiAnalysis.columnCount}টি` : `${aiAnalysis.columnCount}` },
+              { label: tr("Per Sq.Ft", "প্রতি বর্গফুট"), value: `৳${formatNum(boq.costs.perSqft)}` },
             ].map((stat) => (
               <div key={stat.label} className="bg-background/70 backdrop-blur rounded-xl p-3 border border-border text-center">
                 <div className="text-lg font-extrabold text-primary">{stat.value}</div>
@@ -334,7 +351,7 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
           {/* Detected Rooms */}
           <div>
             <h4 className="font-bold text-sm uppercase tracking-wide text-muted-foreground mb-3 flex items-center gap-2">
-              <LayoutGrid className="w-4 h-4" /> AI-তে শনাক্তকৃত রুমসমূহ
+              <LayoutGrid className="w-4 h-4" /> {tr("Rooms Detected by AI", "AI-তে শনাক্তকৃত রুমসমূহ")}
             </h4>
             <div className="flex flex-wrap gap-2">
               {aiAnalysis.detectedRooms.map((room, i) => (
@@ -348,9 +365,9 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
           {/* Structural Details */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {[
-              { label: "ওয়াল লেন্থ", value: `${formatNum(aiAnalysis.wallLength)} RFT` },
-              { label: "দরজা/জানালা", value: `${aiAnalysis.openingPercentage}%` },
-              { label: "রেফারেন্স", value: estimateNo },
+              { label: tr("Wall Length", "ওয়াল লেন্থ"), value: `${formatNum(aiAnalysis.wallLength)} RFT` },
+              { label: tr("Doors/Windows", "দরজা/জানালা"), value: `${aiAnalysis.openingPercentage}%` },
+              { label: tr("Reference", "রেফারেন্স"), value: estimateNo },
             ].map((item) => (
               <div key={item.label} className="bg-secondary/40 rounded-xl p-3 border border-border">
                 <div className="text-xs text-muted-foreground">{item.label}</div>
@@ -364,7 +381,7 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
             <div className="flex gap-3 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20">
               <Info className="w-5 h-5 text-blue-500 mt-0.5 flex-shrink-0" />
               <div>
-                <p className="text-xs font-bold text-blue-600 mb-1">AI পর্যবেক্ষণ</p>
+                <p className="text-xs font-bold text-blue-600 mb-1">{tr("AI Observation", "AI পর্যবেক্ষণ")}</p>
                 <p className="text-sm text-muted-foreground">{aiAnalysis.notes}</p>
               </div>
             </div>
@@ -375,7 +392,7 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
       {/* Material Cards */}
       <div>
         <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-          <Ruler className="w-5 h-5 text-accent" /> মালামালের পরিমাণ ও খরচ
+          <Ruler className="w-5 h-5 text-accent" /> {tr("Material Quantities & Costs", "মালামালের পরিমাণ ও খরচ")}
           <span className="text-xs font-normal text-muted-foreground ml-2">({boq.bnbcRef})</span>
         </h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -402,14 +419,14 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
               </div>
 
               {/* Rod breakdown toggle */}
-              {mat.label.includes("রড") && (
+              {mat.key === "steel" && (
                 <div className="mt-3">
                   <button
                     onClick={() => setExpandRod(!expandRod)}
                     className="flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
                   >
                     {expandRod ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                    ডায়ামিটার অনুযায়ী বিভাজন
+                    {tr("Breakdown by diameter", "ডায়ামিটার অনুযায়ী বিভাজন")}
                   </button>
                   <AnimatePresence>
                     {expandRod && (
@@ -422,7 +439,7 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
                         {result.boq.quantities.rod.breakdown.map((r) => (
                           <div key={r.label} className="flex justify-between text-xs text-muted-foreground bg-background/60 px-3 py-1.5 rounded-lg">
                             <span>{r.label}</span>
-                            <span className="font-bold text-foreground">{r.ton} টন ({formatNum(r.kg)} কেজি)</span>
+                            <span className="font-bold text-foreground">{r.ton} {tr("ton", "টন")} ({formatNum(r.kg)} {tr("kg", "কেজি")})</span>
                           </div>
                         ))}
                       </motion.div>
@@ -440,20 +457,20 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
         <CardContent className="p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-sm text-muted-foreground font-medium">মোট মালামাল খরচ (অনুমানিক)</p>
+              <p className="text-sm text-muted-foreground font-medium">{tr("Total Material Cost (Estimated)", "মোট মালামাল খরচ (অনুমানিক)")}</p>
               <p className="text-3xl font-extrabold text-primary mt-1">
-                {formatBDT(boq.costs.minTotal)} – {formatBDT(boq.costs.maxTotal)}
+                {formatBDT(boq.costs.minTotal, locale)} – {formatBDT(boq.costs.maxTotal, locale)}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                প্রতি বর্গফুট: ৳{formatNum(boq.costs.perSqft)} | মোট: {formatNum(aiAnalysis.totalArea)} বর্গফুট
+                {tr("Per sq.ft:", "প্রতি বর্গফুট:")} ৳{formatNum(boq.costs.perSqft)} | {tr("Total:", "মোট:")} {formatNum(aiAnalysis.totalArea)} {tr("sq.ft", "বর্গফুট")}
               </p>
             </div>
             <div className="flex flex-col items-end gap-1">
               <span className="text-xs px-2 py-1 bg-accent/10 text-accent rounded-full border border-accent/20 font-semibold">
-                BNBC 2020 মান
+                {tr("BNBC 2020 Standard", "BNBC 2020 মান")}
               </span>
               <span className="text-xs px-2 py-1 bg-green-500/10 text-green-600 rounded-full border border-green-200 font-semibold">
-                RAJUK ২০২৩
+                {tr("RAJUK 2023", "RAJUK ২০২৩")}
               </span>
             </div>
           </div>
@@ -464,7 +481,7 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
             className="mt-4 w-full flex items-center justify-between p-3 rounded-xl bg-secondary/50 hover:bg-secondary transition-colors border border-border text-sm font-semibold"
           >
             <span className="flex items-center gap-2">
-              <FlaskConical className="w-4 h-4 text-accent" /> বর্তমান বাজারদর (২০২৪-২০২৫)
+              <FlaskConical className="w-4 h-4 text-accent" /> {tr("Current Market Rates (2024-2025)", "বর্তমান বাজারদর (২০২৪-২০২৫)")}
             </span>
             {expandRates ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
@@ -496,9 +513,11 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
       <div className="flex gap-3 p-4 rounded-xl bg-yellow-500/5 border border-yellow-500/20">
         <Shield className="w-5 h-5 text-yellow-500 mt-0.5 flex-shrink-0" />
         <div className="text-xs text-muted-foreground leading-relaxed">
-          <strong className="text-foreground">দাবিত্যাগ:</strong> এই BOQ হলো BNBC 2020 এবং RAJUK বিল্ডিং নির্মাণ বিধিমালা ২০২৩ অনুযায়ী AI-সহায়তায় তৈরি প্রাথমিক অনুমান।
-          নির্ভুল পরিমাণের জন্য সার্টিফাইড স্ট্রাকচারাল ইঞ্জিনিয়ার কর্তৃক বিস্তারিত Structural Design ও BOQ প্রণয়ন অপরিহার্য।
-          বাজারদর দৈনিক পরিবর্তনশীল। এই রিপোর্ট কোনো চুক্তি দলিল নয়।
+          <strong className="text-foreground">{tr("Disclaimer:", "দাবিত্যাগ:")}</strong>{" "}
+          {tr(
+            "This BOQ is a preliminary AI-assisted estimate prepared according to BNBC 2020 and the RAJUK Building Construction Rules 2023. For accurate quantities, a detailed Structural Design and BOQ by a certified structural engineer is essential. Market rates change daily. This report is not a contract document.",
+            "এই BOQ হলো BNBC 2020 এবং RAJUK বিল্ডিং নির্মাণ বিধিমালা ২০২৩ অনুযায়ী AI-সহায়তায় তৈরি প্রাথমিক অনুমান। নির্ভুল পরিমাণের জন্য সার্টিফাইড স্ট্রাকচারাল ইঞ্জিনিয়ার কর্তৃক বিস্তারিত স্ট্রাকচারাল ডিজাইন ও BOQ প্রণয়ন অপরিহার্য। বাজারদর দৈনিক পরিবর্তনশীল। এই রিপোর্ট কোনো চুক্তি দলিল নয়।"
+          )}
         </div>
       </div>
 
@@ -507,24 +526,25 @@ function BOQResultView({ result, name, phone }: { result: BOQResult; name: strin
         <a href={waUrl} target="_blank" rel="noopener noreferrer">
           <Button className="w-full h-14 text-base font-bold bg-[#25D366] hover:bg-[#20bd5a] text-white">
             <WhatsAppIcon className="w-5 h-5 mr-3" />
-            বিস্তারিত BOQ-এর জন্য যোগাযোগ
+            {tr("Contact for a Detailed BOQ", "বিস্তারিত BOQ-এর জন্য যোগাযোগ")}
           </Button>
         </a>
         <a href={`tel:${SITE_CONFIG.phone}`}>
           <Button variant="outline" className="w-full h-14 text-base font-bold border-accent text-accent hover:bg-accent hover:text-primary-foreground">
             <PhoneCall className="w-5 h-5 mr-3" />
-            ইঞ্জিনিয়ারকে সরাসরি কল করুন
+            {tr("Call the Engineer Directly", "ইঞ্জিনিয়ারকে সরাসরি কল করুন")}
           </Button>
         </a>
       </div>
 
-      <p className="text-center text-xs text-muted-foreground">রেফারেন্স নম্বর: <strong>{estimateNo}</strong> • স্ক্রিনশট নিন বা সেভ করুন</p>
+      <p className="text-center text-xs text-muted-foreground">{tr("Reference number:", "রেফারেন্স নম্বর:")} <strong>{estimateNo}</strong> • {tr("Take a screenshot or save it", "স্ক্রিনশট নিন বা সেভ করুন")}</p>
     </motion.div>
   );
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function BlueprintBOQAnalyzer() {
+  const { locale, tr } = useLanguage();
   const [step, setStep] = useState<"form" | "analyzing" | "result">("form");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -536,11 +556,11 @@ export default function BlueprintBOQAnalyzer() {
   const [analysisStage, setAnalysisStage] = useState(0);
 
   const STAGES = [
-    "ফাইল আপলোড হচ্ছে Cloudinary-তে...",
-    "Gemini AI ড্রয়িং বিশ্লেষণ করছে...",
-    "রুম, ওয়াল ও কলাম শনাক্ত করা হচ্ছে...",
-    "BNBC 2020 অনুযায়ী BOQ তৈরি হচ্ছে...",
-    "বাজারদর প্রজেকশন তৈরি হচ্ছে...",
+    tr("Uploading the file to Cloudinary...", "ফাইল আপলোড হচ্ছে Cloudinary-তে..."),
+    tr("Gemini AI is analyzing the drawing...", "Gemini AI ড্রয়িং বিশ্লেষণ করছে..."),
+    tr("Detecting rooms, walls and columns...", "রুম, ওয়াল ও কলাম শনাক্ত করা হচ্ছে..."),
+    tr("Preparing the BOQ according to BNBC 2020...", "BNBC 2020 অনুযায়ী BOQ তৈরি হচ্ছে..."),
+    tr("Preparing the market-rate projection...", "বাজারদর প্রজেকশন তৈরি হচ্ছে..."),
   ];
 
   const handleFile = useCallback((f: File) => {
@@ -569,15 +589,15 @@ export default function BlueprintBOQAnalyzer() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim()) {
-      toast.error("আপনার নাম ও ফোন নম্বর দিন।");
+      toast.error(tr("Please enter your name and phone number.", "আপনার নাম ও ফোন নম্বর দিন।"));
       return;
     }
     if (!/^(?:\+?880)?[0-9]{10,11}$/.test(phone.replace(/[\s-]/g, ""))) {
-      toast.error("সঠিক বাংলাদেশি মোবাইল নম্বর দিন।");
+      toast.error(tr("Please enter a correct Bangladeshi mobile number.", "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"));
       return;
     }
     if (!file) {
-      toast.error("অনুগ্রহ করে ফ্লোর প্ল্যান বা ড্রয়িং আপলোড করুন।");
+      toast.error(tr("Please upload a floor plan or drawing.", "অনুগ্রহ করে ফ্লোর প্ল্যান বা ড্রয়িং আপলোড করুন।"));
       return;
     }
 
@@ -603,12 +623,12 @@ export default function BlueprintBOQAnalyzer() {
       });
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.error || "বিশ্লেষণ করতে ব্যর্থ হয়েছে।");
+      if (!res.ok) throw new Error(data.error || tr("Analysis failed.", "বিশ্লেষণ করতে ব্যর্থ হয়েছে।"));
 
       clearInterval(stageTimer);
       setResult(data);
       setStep("result");
-      toast.success("AI BOQ বিশ্লেষণ সম্পন্ন হয়েছে! 🎉");
+      toast.success(tr("AI BOQ analysis complete! 🎉", "AI BOQ বিশ্লেষণ সম্পন্ন হয়েছে! 🎉"));
     } catch (err: any) {
       clearInterval(stageTimer);
       toast.error(err.message);
@@ -633,10 +653,10 @@ export default function BlueprintBOQAnalyzer() {
                   {/* Client Info */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label htmlFor="bp-name" className="text-sm font-bold">পূর্ণ নাম *</Label>
+                      <Label htmlFor="bp-name" className="text-sm font-bold">{tr("Full Name", "পূর্ণ নাম")} *</Label>
                       <Input
                         id="bp-name"
-                        placeholder="যেমন: মোঃ আনিসুর রহমান"
+                        placeholder={tr("e.g. Md. Anisur Rahman", "যেমন: মোঃ আনিসুর রহমান")}
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         required
@@ -644,7 +664,7 @@ export default function BlueprintBOQAnalyzer() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="bp-phone" className="text-sm font-bold">মোবাইল নম্বর *</Label>
+                      <Label htmlFor="bp-phone" className="text-sm font-bold">{tr("Mobile Number", "মোবাইল নম্বর")} *</Label>
                       <Input
                         id="bp-phone"
                         type="tel"
@@ -659,7 +679,7 @@ export default function BlueprintBOQAnalyzer() {
 
                   {/* Building Type */}
                   <div className="space-y-3">
-                    <Label className="text-sm font-bold">ভবনের ধরণ *</Label>
+                    <Label className="text-sm font-bold">{tr("Building Type", "ভবনের ধরণ")} *</Label>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       {BUILDING_TYPES.map((bt) => (
                         <button
@@ -678,8 +698,8 @@ export default function BlueprintBOQAnalyzer() {
                           <div className={`mb-2 ${buildingType === bt.key ? "text-accent" : "text-muted-foreground"}`}>
                             {bt.icon}
                           </div>
-                          <div className="font-bold text-sm">{bt.labelBn}</div>
-                          <div className="text-xs text-muted-foreground mt-0.5">{bt.desc}</div>
+                          <div className="font-bold text-sm">{locale === "bn" ? bt.labelBn : bt.label}</div>
+                          <div className="text-xs text-muted-foreground mt-0.5">{locale === "bn" ? bt.descBn : bt.desc}</div>
                         </button>
                       ))}
                     </div>
@@ -687,7 +707,7 @@ export default function BlueprintBOQAnalyzer() {
 
                   {/* Floors */}
                   <div className="space-y-2">
-                    <Label className="text-sm font-bold">মোট তলার সংখ্যা *</Label>
+                    <Label className="text-sm font-bold">{tr("Total Number of Floors", "মোট তলার সংখ্যা")} *</Label>
                     <div className="flex items-center gap-4">
                       <button
                         type="button"
@@ -699,7 +719,7 @@ export default function BlueprintBOQAnalyzer() {
                       </button>
                       <div className="flex-1 text-center bg-secondary/30 rounded-xl py-3 border border-border">
                         <span className="text-3xl font-extrabold text-primary">{floors}</span>
-                        <span className="text-sm text-muted-foreground ml-2">তলা</span>
+                        <span className="text-sm text-muted-foreground ml-2">{tr(floors > 1 ? "Floors" : "Floor", "তলা")}</span>
                       </div>
                       <button
                         type="button"
@@ -714,14 +734,14 @@ export default function BlueprintBOQAnalyzer() {
 
                   {/* Upload Zone */}
                   <div className="space-y-2">
-                    <Label className="text-sm font-bold">ফ্লোর প্ল্যান / আর্কিটেকচারাল ড্রয়িং *</Label>
+                    <Label className="text-sm font-bold">{tr("Floor Plan / Architectural Drawing", "ফ্লোর প্ল্যান / আর্কিটেকচারাল ড্রয়িং")} *</Label>
                     <UploadZone file={file} preview={preview} onFile={handleFile} onClear={handleClear} />
                   </div>
 
                   {/* Submit */}
                   <Button type="submit" className="w-full h-14 text-lg font-bold" disabled={!file}>
                     <Sparkles className="w-5 h-5 mr-3" />
-                    AI দিয়ে BOQ বিশ্লেষণ করুন
+                    {tr("Analyze BOQ with AI", "AI দিয়ে BOQ বিশ্লেষণ করুন")}
                   </Button>
                 </form>
               </CardContent>
@@ -757,7 +777,7 @@ export default function BlueprintBOQAnalyzer() {
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="text-xl font-extrabold">AI বিশ্লেষণ চলছে...</h3>
+                  <h3 className="text-xl font-extrabold">{tr("AI analysis in progress...", "AI বিশ্লেষণ চলছে...")}</h3>
                   <motion.p
                     key={analysisStage}
                     initial={{ opacity: 0, y: 5 }}
@@ -797,7 +817,7 @@ export default function BlueprintBOQAnalyzer() {
             <BOQResultView result={result} name={name} phone={phone} />
             <div className="mt-6 text-center">
               <Button variant="ghost" onClick={handleReset} className="text-muted-foreground">
-                <RefreshCcw className="w-4 h-4 mr-2" /> নতুন প্ল্যান বিশ্লেষণ করুন
+                <RefreshCcw className="w-4 h-4 mr-2" /> {tr("Analyze a New Plan", "নতুন প্ল্যান বিশ্লেষণ করুন")}
               </Button>
             </div>
           </motion.div>

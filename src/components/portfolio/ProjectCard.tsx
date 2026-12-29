@@ -6,6 +6,17 @@ import { MapPin, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import ProjectModal, { ProjectData } from "./ProjectModal";
+import { useLanguage } from "@/context/LanguageContext";
+// Client-side display labels only: shared category seed/API labels stay
+// untouched (admin uses them too); known slugs get a Bangla name in BN mode.
+const KNOWN_CATEGORY_LABELS: Record<string, { en: string; bn: string }> = {
+  "2d-plan": { en: "2D Plans & Structural", bn: "২ডি প্ল্যান ও স্ট্রাকচারাল" },
+  "3d-exterior": { en: "3D Exterior", bn: "৩ডি এক্সটেরিয়র" },
+  "3d-interior": { en: "3D Interior", bn: "৩ডি ইন্টেরিয়র" },
+  construction: { en: "Construction & Sites", bn: "নির্মাণ ও সাইট" },
+  "complete-building-design": { en: "Complete Building Design", bn: "সম্পূর্ণ বিল্ডিং ডিজাইন" },
+};
+
 
 interface ProjectCardProps {
   project: ProjectData;
@@ -13,11 +24,12 @@ interface ProjectCardProps {
 }
 
 export default function ProjectCard({ project, index }: ProjectCardProps) {
+  const { locale, tr } = useLanguage();
   const coverImage = project.images.find(img => !img.isBefore) || project.images[0];
 
-  const formatCategory = (cat: string) => {
-    return cat.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  };
+  const formatCategory = (cat: string) =>
+    KNOWN_CATEGORY_LABELS[cat]?.[locale] ||
+    cat.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
   return (
     <motion.div
@@ -40,7 +52,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
               />
             ) : (
               <div className="flex items-center justify-center w-full h-full text-muted-foreground">
-                No Image
+                {tr("No Image", "কোনো ছবি নেই")}
               </div>
             )}
             
@@ -66,7 +78,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
           
           <CardFooter className="p-5 pt-0 mt-auto">
             <div className="flex items-center text-primary font-medium text-sm">
-              View Details 
+              {tr("View Details", "বিস্তারিত দেখুন")}
               <ArrowRight className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-1" />
             </div>
           </CardFooter>

@@ -12,6 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { SITE_CONFIG } from "@/lib/constants";
 import EstimatePDFExport from "@/components/estimator/EstimatePDFExport";
+import { useLanguage, type Locale } from "@/context/LanguageContext";
 
 type QualityType = "standard" | "premium" | "luxury";
 
@@ -39,10 +40,19 @@ interface EstimateData {
   };
 }
 
-const QUALITY_CONFIG: Record<QualityType, { label: string; rate: number; desc: string; icon: string }> = {
-  standard: { label: "Standard", rate: 1800, desc: "Standard brick, ceramic tiles & regular fittings", icon: "🏠" },
-  premium: { label: "Premium", rate: 2200, desc: "Premium ceramic/marble, branded fittings & exterior design", icon: "🏛️" },
-  luxury: { label: "Luxury", rate: 2800, desc: "High-end 3D finishing, imported tiles, glass facade & automation", icon: "✨" },
+const QUALITY_CONFIG: Record<QualityType, { label: string; labelBn: string; rate: number; desc: string; descBn: string; icon: string }> = {
+  standard: { label: "Standard", labelBn: "স্ট্যান্ডার্ড", rate: 1800, desc: "Standard brick, ceramic tiles & regular fittings", descBn: "স্ট্যান্ডার্ড ইট, সিরামিক টাইলস ও সাধারণ ফিটিংস", icon: "🏠" },
+  premium: { label: "Premium", labelBn: "প্রিমিয়াম", rate: 2200, desc: "Premium ceramic/marble, branded fittings & exterior design", descBn: "প্রিমিয়াম সিরামিক/মার্বেল, ব্র্যান্ডেড ফিটিংস ও এক্সটেরিয়র ডিজাইন", icon: "🏛️" },
+  luxury: { label: "Luxury", labelBn: "লাক্সারি", rate: 2800, desc: "High-end 3D finishing, imported tiles, glass facade & automation", descBn: "উচ্চমানের 3D ফিনিশিং, আমদানি করা টাইলস, গ্লাস ফ্যাসাড ও অটোমেশন", icon: "✨" },
+};
+
+// Breakdown labels come from the API in English; the keys are known, so
+// show the paired label for the active language (fallback: API label).
+const BREAKDOWN_LABELS: Record<string, { en: string; bn: string }> = {
+  civil: { en: "Civil Structure & Foundation", bn: "সিভিল স্ট্রাকচার ও ফাউন্ডেশন" },
+  finishing: { en: "Finishing Works (Tiles, Paint, Doors/Windows)", bn: "ফিনিশিং কাজ (টাইলস, রং, দরজা/জানালা)" },
+  electrical: { en: "Plumbing & Electrical", bn: "প্লাম্বিং ও ইলেকট্রিক্যাল" },
+  fees: { en: "Architecture, Engineering & Supervision", bn: "আর্কিটেকচার, ইঞ্জিনিয়ারিং ও সুপারভিশন" },
 };
 
 const BREAKDOWN_ICONS: Record<string, React.ReactNode> = {
@@ -52,9 +62,9 @@ const BREAKDOWN_ICONS: Record<string, React.ReactNode> = {
   fees: <HardHat className="w-5 h-5" />,
 };
 
-function formatBDT(value: number): string {
-  if (value >= 10000000) return `${(value / 10000000).toFixed(2)} Crore`;
-  return `${(value / 100000).toFixed(2)} Lakh`;
+function formatBDT(value: number, locale: Locale = "en"): string {
+  if (value >= 10000000) return `${(value / 10000000).toFixed(2)} ${locale === "bn" ? "কোটি" : "Crore"}`;
+  return `${(value / 100000).toFixed(2)} ${locale === "bn" ? "লক্ষ" : "Lakh"}`;
 }
 
 function formatBdtShort(value: number): string {
@@ -62,6 +72,7 @@ function formatBdtShort(value: number): string {
 }
 
 export default function CostEstimator() {
+  const { locale, tr } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<EstimateData | null>(null);
   const [showBreakdown, setShowBreakdown] = useState(false);
@@ -91,15 +102,15 @@ export default function CostEstimator() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !phone) {
-      toast.error("Please enter your name and phone number");
+      toast.error(tr("Please enter your name and phone number", "অনুগ্রহ করে আপনার নাম ও ফোন নম্বর দিন"));
       return;
     }
     if (!/^(?:\+?880)?\d{10,11}$/.test(phone.replace(/[\s-]/g, ""))) {
-      toast.error("Please enter a valid Bangladeshi phone number");
+      toast.error(tr("Please enter a valid Bangladeshi phone number", "অনুগ্রহ করে সঠিক বাংলাদেশি ফোন নম্বর দিন"));
       return;
     }
     if (!area || area < 100) {
-      toast.error("Minimum 100 sq. ft. area required");
+      toast.error(tr("Minimum 100 sq. ft. area required", "সর্বনিম্ন ১০০ বর্গফুট এলাকা প্রয়োজন"));
       return;
     }
 
@@ -113,10 +124,10 @@ export default function CostEstimator() {
         body: JSON.stringify({ name, phone, areaSqFt: area, floors, quality }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to calculate");
+      if (!res.ok) throw new Error(data.error || tr("Failed to calculate", "হিসাব করতে ব্যর্থ হয়েছে"));
       setResult(data.data);
       setActiveTab("result");
-      toast.success("Your cost estimate is ready!");
+      toast.success(tr("Your cost estimate is ready!", "আপনার খরচের হিসাব প্রস্তুত!"));
     } catch (error: any) {
       toast.error(error.message);
     } finally {
@@ -127,7 +138,17 @@ export default function CostEstimator() {
   const getWhatsAppMessage = () => {
     if (!result) return "";
     const totalArea = result.totalArea;
-    return `Hello Engr. Hasmot,
+    return locale === "bn"
+      ? `আসসালামু আলাইকুম ইঞ্জিনিয়ার হাসমত,
+আমি আপনার ওয়েবসাইটে আমার প্রজেক্টের খরচের হিসাব করেছি।
+
+*প্রজেক্টের বিবরণ:*
+- এলাকা: প্রতি তলায় ${result.areaPerFloor} বর্গফুট × ${result.floors} তলা = ${totalArea.toLocaleString()} বর্গফুট
+- মান: ${QUALITY_CONFIG[result.quality].labelBn}
+- আনুমানিক খরচের পরিসর: ${formatBDT(result.minCost, locale)} - ${formatBDT(result.maxCost, locale)} টাকা
+
+আমি বিস্তারিত BOQ ও পরামর্শ চাই। অনুগ্রহ করে পরবর্তী ধাপ সম্পর্কে জানান।`
+      : `Hello Engr. Hasmot,
 I calculated a cost estimate for my project on your website.
 
 *Project Details:*
@@ -144,8 +165,8 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
   return (
     <div className="w-full max-w-5xl mx-auto space-y-5">
       {/* Step indicator */}
-      <ol className="flex items-center gap-2 sm:gap-3" aria-label="Estimator steps">
-        {["Project Details", "Construction Quality", "Your Estimate"].map((label, i) => {
+      <ol className="flex items-center gap-2 sm:gap-3" aria-label={tr("Estimator steps", "হিসাবের ধাপসমূহ")}>
+        {[tr("Project Details", "প্রজেক্টের বিবরণ"), tr("Construction Quality", "নির্মাণের মান"), tr("Your Estimate", "আপনার হিসাব")].map((label, i) => {
           const n = i + 1;
           const done = step > n || (activeTab === "form" && n === 2);
           const current = step === n || (activeTab === "form" && n === 1);
@@ -173,11 +194,11 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                   {/* Row 1: Name & Phone */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                    <Label htmlFor="name" className="text-sm font-bold">Full Name *</Label>
-                    <Input id="name" placeholder="e.g. Md. Anisur Rahman" value={name} onChange={e => setName(e.target.value)} required className="h-12 text-base" />
+                    <Label htmlFor="name" className="text-sm font-bold">{tr("Full Name", "পূর্ণ নাম")} *</Label>
+                    <Input id="name" placeholder={tr("e.g. Md. Anisur Rahman", "যেমন: মোঃ আনিসুর রহমান")} value={name} onChange={e => setName(e.target.value)} required className="h-12 text-base" />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="phone" className="text-sm font-bold">Mobile Number *</Label>
+                      <Label htmlFor="phone" className="text-sm font-bold">{tr("Mobile Number", "মোবাইল নম্বর")} *</Label>
                       <Input id="phone" type="tel" placeholder="017XXXXXXXX" value={phone} onChange={e => setPhone(e.target.value)} required className="h-12 text-base" />
                     </div>
                   </div>
@@ -185,24 +206,24 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                   {/* Row 2: Area & Floors */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label htmlFor="area" className="text-sm font-bold">Area per Floor (Sq. Ft.)</Label>
+                      <Label htmlFor="area" className="text-sm font-bold">{tr("Area per Floor (Sq. Ft.)", "প্রতি তলার এলাকা (বর্গফুট)")}</Label>
                       <Input
                         id="area" type="number" min={100} max={100000}
-                        placeholder="e.g. 1200" value={area}
+                        placeholder={tr("e.g. 1200", "যেমন: 1200")} value={area}
                         onChange={e => setArea(Number(e.target.value) || 0)}
                         required className="h-12 text-lg font-bold"
                       />
-                      <p className="text-xs text-muted-foreground">Total Area: <strong>{(area * floors).toLocaleString()}</strong> sq.ft</p>
+                      <p className="text-xs text-muted-foreground">{tr("Total Area:", "মোট এলাকা:")} <strong>{(area * floors).toLocaleString()}</strong> {tr("sq.ft", "বর্গফুট")}</p>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-sm font-bold">Number of Floors</Label>
+                      <Label className="text-sm font-bold">{tr("Number of Floors", "তলার সংখ্যা")}</Label>
                       <div className="flex items-center gap-4 h-12">
                         <button type="button" onClick={() => handleFloorsChange(-1)} disabled={floors <= 1}
                           className="w-12 h-12 rounded-lg border border-border flex items-center justify-center hover:bg-secondary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                         ><Minus className="w-5 h-5" /></button>
                         <div className="flex-1 text-center">
                           <span className="text-3xl font-extrabold text-primary">{floors}</span>
-                          <span className="text-sm text-muted-foreground ml-2">Floor{floors > 1 ? 's' : ''}</span>
+                          <span className="text-sm text-muted-foreground ml-2">{tr(floors > 1 ? "Floors" : "Floor", "তলা")}</span>
                         </div>
                         <button type="button" onClick={() => handleFloorsChange(1)} disabled={floors >= 20}
                           className="w-12 h-12 rounded-lg border border-border flex items-center justify-center hover:bg-secondary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
@@ -213,7 +234,7 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
 
                   {/* Row 3: Quality Selection */}
                   <div className="space-y-3">
-                    <Label className="text-sm font-bold">Select Construction Quality</Label>
+                    <Label className="text-sm font-bold">{tr("Select Construction Quality", "নির্মাণের মান বেছে নিন")}</Label>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       {(Object.entries(QUALITY_CONFIG) as [QualityType, typeof QUALITY_CONFIG[QualityType]][]).map(([key, cfg]) => (
                         <button
@@ -228,23 +249,23 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                             <CheckCircle2 className="absolute top-3 right-3 w-5 h-5 text-accent" />
                           )}
                           <div className="text-3xl mb-3">{cfg.icon}</div>
-                          <div className="font-bold text-lg mb-1">{cfg.label}</div>
-                          <div className="text-sm text-muted-foreground mb-2 leading-relaxed">{cfg.desc}</div>
-                          <div className="text-sm font-bold text-accent">≈ {cfg.rate.toLocaleString()} BDT/Sq.Ft</div>
+                          <div className="font-bold text-lg mb-1">{locale === "bn" ? cfg.labelBn : cfg.label}</div>
+                          <div className="text-sm text-muted-foreground mb-2 leading-relaxed">{locale === "bn" ? cfg.descBn : cfg.desc}</div>
+                          <div className="text-sm font-bold text-accent">≈ {cfg.rate.toLocaleString()} {tr("BDT/Sq.Ft", "টাকা/বর্গফুট")}</div>
                         </button>
                       ))}
                     </div>
                   </div>
 
                   <p className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs leading-relaxed text-amber-900">
-                    This is an approximate estimate, <strong>not a fixed quotation</strong>. Final cost depends on design, soil, materials and site conditions. A fixed quotation is agreed before work begins — no hidden charges.
+                    {tr("This is an approximate estimate,", "এটি একটি আনুমানিক হিসাব,")} <strong>{tr("not a fixed quotation", "নির্দিষ্ট কোটেশন নয়")}</strong>{tr(". Final cost depends on design, soil, materials and site conditions. A fixed quotation is agreed before work begins — no hidden charges.", "। চূড়ান্ত খরচ ডিজাইন, মাটি, মালামাল ও সাইটের অবস্থার ওপর নির্ভর করে। কাজ শুরুর আগে নির্দিষ্ট কোটেশন ঠিক করা হয় — কোনো লুকানো খরচ নেই।")}
                   </p>
                   {/* Submit */}
                   <Button type="submit" className="w-full h-14 text-lg font-bold" disabled={loading}>
                     {loading ? (
-                      <><Loader2 className="w-5 h-5 mr-3 animate-spin" /> Calculating...</>
+                      <><Loader2 className="w-5 h-5 mr-3 animate-spin" /> {tr("Calculating...", "হিসাব করা হচ্ছে...")}</>
                     ) : (
-                      <><Calculator className="w-5 h-5 mr-3" /> Calculate Construction Cost</>
+                      <><Calculator className="w-5 h-5 mr-3" /> {tr("Calculate Construction Cost", "নির্মাণ খরচ হিসাব করুন")}</>
                     )}
                   </Button>
                 </form>
@@ -263,24 +284,24 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
             {/* Result Card */}
             <Card className="border-accent/30 shadow-xl overflow-hidden rounded-2xl">
               <div className="bg-primary p-6 md:p-8 text-center border-b border-border">
-                <p className="text-sm text-accent uppercase tracking-widest font-bold mb-2">Your Estimate</p>
+                <p className="text-sm text-accent uppercase tracking-widest font-bold mb-2">{tr("Your Estimate", "আপনার হিসাব")}</p>
                 <h3 className="text-3xl md:text-5xl font-extrabold text-primary-foreground font-heading">
-                  {formatBDT(result.minCost)} - {formatBDT(result.maxCost)}
+                  {formatBDT(result.minCost, locale)} - {formatBDT(result.maxCost, locale)}
                 </h3>
-                <p className="text-sm text-primary-foreground/75 mt-2">Approximate range in Bangladeshi Taka (BDT) — not a fixed quotation</p>
+                <p className="text-sm text-primary-foreground/75 mt-2">{tr("Approximate range in Bangladeshi Taka (BDT) — not a fixed quotation", "বাংলাদেশি টাকায় (BDT) আনুমানিক পরিসর — নির্দিষ্ট কোটেশন নয়")}</p>
 
                 <div className="flex flex-wrap justify-center gap-6 mt-6 text-sm">
                   <div className="bg-background/80 px-4 py-2 rounded-lg border border-border">
-                    <span className="text-muted-foreground">Total Area: </span>
-                    <strong>{result.totalArea.toLocaleString()} Sq.Ft</strong>
+                    <span className="text-muted-foreground">{tr("Total Area:", "মোট এলাকা:")} </span>
+                    <strong>{result.totalArea.toLocaleString()} {tr("Sq.Ft", "বর্গফুট")}</strong>
                   </div>
                   <div className="bg-background/80 px-4 py-2 rounded-lg border border-border">
-                    <span className="text-muted-foreground">Quality: </span>
-                    <strong>{QUALITY_CONFIG[result.quality].label}</strong>
+                    <span className="text-muted-foreground">{tr("Quality:", "মান:")} </span>
+                    <strong>{locale === "bn" ? QUALITY_CONFIG[result.quality].labelBn : QUALITY_CONFIG[result.quality].label}</strong>
                   </div>
                   <div className="bg-background/80 px-4 py-2 rounded-lg border border-border">
-                    <span className="text-muted-foreground">Rate: </span>
-                    <strong>৳{result.rate.toLocaleString()}/Sq.Ft</strong>
+                    <span className="text-muted-foreground">{tr("Rate:", "হার:")} </span>
+                    <strong>৳{result.rate.toLocaleString()}/{tr("Sq.Ft", "বর্গফুট")}</strong>
                   </div>
                 </div>
               </div>
@@ -291,7 +312,7 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                   onClick={() => setShowBreakdown(!showBreakdown)}
                   className="w-full flex items-center justify-between p-4 rounded-xl bg-secondary/50 hover:bg-secondary transition-colors border border-border"
                 >
-                  <span className="font-bold text-lg">View Detailed Cost Breakdown</span>
+                  <span className="font-bold text-lg">{tr("View Detailed Cost Breakdown", "বিস্তারিত খরচের বিভাজন দেখুন")}</span>
                   <motion.span animate={{ rotate: showBreakdown ? 180 : 0 }} transition={{ duration: 0.2 }}>
                     ▼
                   </motion.span>
@@ -318,7 +339,7 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center gap-3">
                                 <span className="text-accent">{BREAKDOWN_ICONS[key]}</span>
-                                <span className="font-semibold text-sm">{item.label}</span>
+                                <span className="font-semibold text-sm">{BREAKDOWN_LABELS[key] ? BREAKDOWN_LABELS[key][locale] : item.label}</span>
                               </div>
                               <span className="text-sm font-bold text-accent">{item.percentage}%</span>
                             </div>
@@ -331,9 +352,9 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                               />
                             </div>
                             <div className="flex justify-between mt-2 text-sm">
-                              <span className="text-muted-foreground">Min</span>
+                              <span className="text-muted-foreground">{tr("Min", "সর্বনিম্ন")}</span>
                               <span className="font-bold">{formatBdtShort(item.min)}</span>
-                              <span className="text-muted-foreground">to</span>
+                              <span className="text-muted-foreground">{tr("to", "থেকে")}</span>
                               <span className="font-bold">{formatBdtShort(item.max)}</span>
                             </div>
                           </motion.div>
@@ -348,34 +369,34 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                   <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                     <Button className="w-full h-14 text-base font-bold bg-[#25D366] hover:bg-[#20bd5a] text-white">
                       <WhatsAppIcon className="w-5 h-5 mr-3" />
-                      Discuss on WhatsApp
+                      {tr("Discuss on WhatsApp", "WhatsApp-এ আলোচনা করুন")}
                     </Button>
                   </a>
                   <Dialog>
                     <DialogTrigger render={
                       <Button variant="outline" className="w-full h-14 text-base font-bold border-accent text-accent hover:bg-accent hover:text-primary-foreground">
                         <PhoneCall className="w-5 h-5 mr-3" />
-                        Book Free Consultation
+                        {tr("Book Free Consultation", "ফ্রি পরামর্শ বুক করুন")}
                       </Button>
                     } />
                     <DialogContent className="max-w-md">
                       <DialogHeader>
-                        <DialogTitle className="text-xl font-bold">Book Free Consultation</DialogTitle>
+                        <DialogTitle className="text-xl font-bold">{tr("Book Free Consultation", "ফ্রি পরামর্শ বুক করুন")}</DialogTitle>
                       </DialogHeader>
                       <div className="space-y-4 mt-4">
                         <p className="text-sm text-muted-foreground">
-                          We will contact you to discuss your project in detail.
+                          {tr("We will contact you to discuss your project in detail.", "আপনার প্রজেক্ট নিয়ে বিস্তারিত আলোচনার জন্য আমরা যোগাযোগ করব।")}
                         </p>
                         <div className="bg-secondary/50 p-4 rounded-lg space-y-2 text-sm">
-                          <p><strong>Name:</strong> {name}</p>
-                          <p><strong>Phone:</strong> {phone}</p>
-                          <p><strong>Project:</strong> {result.areaPerFloor} sq.ft × {result.floors} floor(s) = {result.totalArea.toLocaleString()} sq.ft</p>
-                          <p><strong>Estimated Budget:</strong> {formatBDT(result.minCost)} - {formatBDT(result.maxCost)}</p>
+                          <p><strong>{tr("Name:", "নাম:")}</strong> {name}</p>
+                          <p><strong>{tr("Phone:", "ফোন:")}</strong> {phone}</p>
+                          <p><strong>{tr("Project:", "প্রজেক্ট:")}</strong> {result.areaPerFloor} {tr("sq.ft", "বর্গফুট")} × {result.floors} {tr("floor(s)", "তলা")} = {result.totalArea.toLocaleString()} {tr("sq.ft", "বর্গফুট")}</p>
+                          <p><strong>{tr("Estimated Budget:", "আনুমানিক বাজেট:")}</strong> {formatBDT(result.minCost, locale)} - {formatBDT(result.maxCost, locale)}</p>
                         </div>
                         <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                           <Button className="w-full h-12 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold">
                             <WhatsAppIcon className="w-5 h-5 mr-2" />
-                            Contact Us on WhatsApp Now
+                            {tr("Contact Us on WhatsApp Now", "এখনই WhatsApp-এ যোগাযোগ করুন")}
                           </Button>
                         </a>
                       </div>
@@ -383,12 +404,12 @@ I would like a detailed BOQ and consultation. Please guide me on the next steps.
                   </Dialog>
                 </div>
 
-                <p className="text-center text-xs text-muted-foreground">Approximate estimate only — not a fixed quotation. Fixed quotation is agreed before work, with no hidden charges.</p>
+                <p className="text-center text-xs text-muted-foreground">{tr("Approximate estimate only — not a fixed quotation. Fixed quotation is agreed before work, with no hidden charges.", "শুধুমাত্র আনুমানিক হিসাব — নির্দিষ্ট কোটেশন নয়। কাজের আগে নির্দিষ্ট কোটেশন ঠিক করা হয়, কোনো লুকানো খরচ ছাড়াই।")}</p>
                 {/* PDF Export */}
                 <EstimatePDFExport result={result} clientName={name} clientPhone={phone} />
 
                 <Button variant="ghost" onClick={resetForm} className="w-full text-muted-foreground">
-                  Calculate Again
+                  {tr("Calculate Again", "আবার হিসাব করুন")}
                 </Button>
               </CardContent>
             </Card>

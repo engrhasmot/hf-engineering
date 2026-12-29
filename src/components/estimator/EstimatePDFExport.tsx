@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage, type Locale } from "@/context/LanguageContext";
 
 interface EstimateData {
   totalArea: number;
@@ -21,16 +22,32 @@ interface Props {
   clientPhone: string;
 }
 
-function formatBDT(val: number) {
-  if (val >= 10000000) return `${(val / 10000000).toFixed(2)} Crore BDT`;
-  return `${(val / 100000).toFixed(2)} Lakh BDT`;
+function formatBDT(val: number, locale: Locale = "en") {
+  if (val >= 10000000) return `${(val / 10000000).toFixed(2)} ${locale === "bn" ? "কোটি টাকা" : "Crore BDT"}`;
+  return `${(val / 100000).toFixed(2)} ${locale === "bn" ? "লক্ষ টাকা" : "Lakh BDT"}`;
 }
+
+// Breakdown labels come from the API in English; keys are known, so the
+// PDF shows the paired label for the active language (fallback: API label).
+const BREAKDOWN_LABELS: Record<string, { en: string; bn: string }> = {
+  civil: { en: "Civil Structure & Foundation", bn: "সিভিল স্ট্রাকচার ও ফাউন্ডেশন" },
+  finishing: { en: "Finishing Works (Tiles, Paint, Doors/Windows)", bn: "ফিনিশিং কাজ (টাইলস, রং, দরজা/জানালা)" },
+  electrical: { en: "Plumbing & Electrical", bn: "প্লাম্বিং ও ইলেকট্রিক্যাল" },
+  fees: { en: "Architecture, Engineering & Supervision", bn: "আর্কিটেকচার, ইঞ্জিনিয়ারিং ও সুপারভিশন" },
+};
+
+const QUALITY_LABELS: Record<string, { en: string; bn: string }> = {
+  standard: { en: "Standard", bn: "স্ট্যান্ডার্ড" },
+  premium: { en: "Premium", bn: "প্রিমিয়াম" },
+  luxury: { en: "Luxury", bn: "লাক্সারি" },
+};
 
 function formatNum(val: number) {
   return `৳ ${val.toLocaleString("en-BD")}`;
 }
 
 export default function EstimatePDFExport({ result, clientName, clientPhone }: Props) {
+  const { locale, tr } = useLanguage();
   const printRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = () => {
@@ -40,18 +57,18 @@ export default function EstimatePDFExport({ result, clientName, clientPhone }: P
     const printWindow = window.open("", "_blank", "width=900,height=700");
     if (!printWindow) return;
 
-    const today = new Date().toLocaleDateString("en-BD", {
+    const today = new Date().toLocaleDateString(locale === "bn" ? "bn-BD" : "en-BD", {
       day: "2-digit", month: "long", year: "numeric",
     });
     const refNo = `TH-EST-${Date.now().toString().slice(-6)}`;
 
     printWindow.document.write(`
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${locale}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cost Estimate — HF Design & Engineering Solutions</title>
+  <title>${tr("Cost Estimate — HF Design & Engineering Solutions", "খরচের হিসাব — HF Design & Engineering Solutions")}</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a1a2e; background: #fff; }
@@ -121,11 +138,11 @@ export default function EstimatePDFExport({ result, clientName, clientPhone }: P
   <!-- Header -->
   <div class="header">
     <div>
-      <div class="company-name">HF DESIGN & ENGINEERING SOLUTIONS</div>
-      <div class="company-slogan">পরিকল্পিত নকশা, নিরাপদ নির্মাণ • Planned Design, Safe Construction</div>
+      <div class="company-name">${"HF DESIGN & ENGINEERING SOLUTIONS"}</div>
+      <div class="company-slogan">${tr("Planned Design, Safe Construction", "পরিকল্পিত নকশা, নিরাপদ নির্মাণ")}</div>
     </div>
     <div class="company-contact">
-      Dhaka, Bangladesh<br/>
+      ${tr("Dhaka, Bangladesh", "ঢাকা, বাংলাদেশ")}<br/>
       📞 01631-186218 | 01778-506500<br/>
       🌐 hf-engineering.vercel.app/contact
     </div>
@@ -134,66 +151,66 @@ export default function EstimatePDFExport({ result, clientName, clientPhone }: P
   <!-- Title Banner -->
   <div class="title-banner">
     <div>
-      <h1>Construction Cost Estimate Report</h1>
-      <div style="font-size:12px; color:rgba(255,255,255,0.7); margin-top:4px;">Prepared on ${today}</div>
+      <h1>${tr("Construction Cost Estimate Report", "নির্মাণ খরচের হিসাব প্রতিবেদন")}</h1>
+      <div style="font-size:12px; color:rgba(255,255,255,0.7); margin-top:4px;">${tr("Prepared on", "প্রস্তুত করা হয়েছে")} ${today}</div>
     </div>
-    <div class="ref">Ref: ${refNo}</div>
+    <div class="ref">${tr("Ref:", "রেফারেন্স:")} ${refNo}</div>
   </div>
 
   <!-- Client + Project Info -->
   <div class="info-grid">
     <div class="info-box">
-      <div class="label">Prepared For</div>
-      <div class="value">${clientName || "Valued Client"}</div>
+      <div class="label">${tr("Prepared For", "যার জন্য প্রস্তুত")}</div>
+      <div class="value">${clientName || tr("Valued Client", "সম্মানিত ক্লায়েন্ট")}</div>
       <div class="sub">📞 ${clientPhone || "—"}</div>
     </div>
     <div class="info-box">
-      <div class="label">Project Details</div>
-      <div class="value">${result.areaPerFloor.toLocaleString()} Sq.Ft × ${result.floors} Floor(s)</div>
-      <div class="sub">Total Built Area: ${result.totalArea.toLocaleString()} Sq.Ft</div>
+      <div class="label">${tr("Project Details", "প্রজেক্টের বিবরণ")}</div>
+      <div class="value">${result.areaPerFloor.toLocaleString()} ${tr("Sq.Ft", "বর্গফুট")} × ${result.floors} ${tr("Floor(s)", "তলা")}</div>
+      <div class="sub">${tr("Total Built Area:", "মোট নির্মিত এলাকা:")} ${result.totalArea.toLocaleString()} ${tr("Sq.Ft", "বর্গফুট")}</div>
     </div>
     <div class="info-box">
-      <div class="label">Construction Quality</div>
-      <div class="value" style="text-transform:capitalize">${result.quality}</div>
-      <div class="sub">Rate: ৳${result.rate.toLocaleString()} per Sq.Ft</div>
+      <div class="label">${tr("Construction Quality", "নির্মাণের মান")}</div>
+      <div class="value" style="text-transform:capitalize">${QUALITY_LABELS[result.quality]?.[locale] ?? result.quality}</div>
+      <div class="sub">${tr("Rate:", "হার:")} ৳${result.rate.toLocaleString()} ${tr("per Sq.Ft", "প্রতি বর্গফুট")}</div>
     </div>
     <div class="info-box">
-      <div class="label">Report Date</div>
+      <div class="label">${tr("Report Date", "প্রতিবেদনের তারিখ")}</div>
       <div class="value">${today}</div>
-      <div class="sub">Valid for 30 days from issue date</div>
+      <div class="sub">${tr("Valid for 30 days from issue date", "ইস্যুর তারিখ থেকে ৩০ দিনের জন্য বৈধ")}</div>
     </div>
   </div>
 
   <!-- Cost Highlight -->
   <div class="cost-highlight">
-    <div class="label">Estimated Construction Cost Range</div>
-    <div class="amount">${formatBDT(result.minCost)} – ${formatBDT(result.maxCost)}</div>
-    <div class="sub">Bangladeshi Taka (BDT) • Excluding Land Cost</div>
+    <div class="label">${tr("Estimated Construction Cost Range", "আনুমানিক নির্মাণ খরচের পরিসর")}</div>
+    <div class="amount">${formatBDT(result.minCost, locale)} – ${formatBDT(result.maxCost, locale)}</div>
+    <div class="sub">${tr("Bangladeshi Taka (BDT) • Excluding Land Cost", "বাংলাদেশি টাকা (BDT) • জমির খরচ ছাড়া")}</div>
     <div class="badges">
-      <div class="badge">Min: ${formatNum(result.minCost)}</div>
-      <div class="badge">Max: ${formatNum(result.maxCost)}</div>
-      <div class="badge">Avg: ${formatNum(Math.round((result.minCost + result.maxCost) / 2))}</div>
+      <div class="badge">${tr("Min:", "সর্বনিম্ন:")} ${formatNum(result.minCost)}</div>
+      <div class="badge">${tr("Max:", "সর্বোচ্চ:")} ${formatNum(result.maxCost)}</div>
+      <div class="badge">${tr("Avg:", "গড়:")} ${formatNum(Math.round((result.minCost + result.maxCost) / 2))}</div>
     </div>
   </div>
 
   <!-- Breakdown Table -->
-  <div class="section-title">Detailed Cost Breakdown</div>
+  <div class="section-title">${tr("Detailed Cost Breakdown", "বিস্তারিত খরচের বিভাজন")}</div>
   <table>
     <thead>
       <tr>
         <th>#</th>
-        <th>Work Category</th>
-        <th>% Share</th>
-        <th class="bar-cell">Progress</th>
-        <th>Min Amount</th>
-        <th>Max Amount</th>
+        <th>${tr("Work Category", "কাজের বিভাগ")}</th>
+        <th>${tr("% Share", "% অংশ")}</th>
+        <th class="bar-cell">${tr("Progress", "অগ্রগতি")}</th>
+        <th>${tr("Min Amount", "সর্বনিম্ন পরিমাণ")}</th>
+        <th>${tr("Max Amount", "সর্বোচ্চ পরিমাণ")}</th>
       </tr>
     </thead>
     <tbody>
-      ${Object.entries(result.breakdown).map(([, item], i) => `
+      ${Object.entries(result.breakdown).map(([key, item], i) => `
       <tr>
         <td>${i + 1}</td>
-        <td>${item.label}</td>
+        <td>${BREAKDOWN_LABELS[key]?.[locale] ?? item.label}</td>
         <td class="pct">${item.percentage}%</td>
         <td>
           <div class="bar-bg"><div class="bar-fill" style="width:${item.percentage}%"></div></div>
@@ -203,7 +220,7 @@ export default function EstimatePDFExport({ result, clientName, clientPhone }: P
       </tr>`).join("")}
       <tr>
         <td></td>
-        <td><strong>Total Estimated Cost</strong></td>
+        <td><strong>${tr("Total Estimated Cost", "মোট আনুমানিক খরচ")}</strong></td>
         <td class="pct">100%</td>
         <td></td>
         <td><strong>${formatNum(result.minCost)}</strong></td>
@@ -214,18 +231,18 @@ export default function EstimatePDFExport({ result, clientName, clientPhone }: P
 
   <!-- Disclaimer -->
   <div class="disclaimer">
-    <strong>⚠️ Important Disclaimer:</strong> This estimate is a preliminary approximation based on current average market rates in Bangladesh. Actual costs may vary based on land conditions, material price fluctuations, labour rates, structural complexity, and contractor agreements. This report does not constitute a contract or binding quotation. For an accurate Bill of Quantities (BOQ), please contact our engineering team for a site visit and detailed assessment.
+    <strong>⚠️ ${tr("Important Disclaimer:", "গুরুত্বপূর্ণ দাবিত্যাগ:")}</strong> ${tr("This estimate is a preliminary approximation based on current average market rates in Bangladesh. Actual costs may vary based on land conditions, material price fluctuations, labour rates, structural complexity, and contractor agreements. This report does not constitute a contract or binding quotation. For an accurate Bill of Quantities (BOQ), please contact our engineering team for a site visit and detailed assessment.", "এই হিসাব বাংলাদেশের বর্তমান গড় বাজারদরের ওপর ভিত্তি করে একটি প্রাথমিক অনুমান। জমির অবস্থা, মালামালের দামের ওঠানামা, শ্রমিকের মজুরি, স্ট্রাকচারাল জটিলতা ও ঠিকাদারের চুক্তির ওপর প্রকৃত খরচ ভিন্ন হতে পারে। এই প্রতিবেদন কোনো চুক্তি বা বাধ্যতামূলক কোটেশন নয়। নির্ভুল বিল অব কোয়ান্টিটিজ (BOQ)-এর জন্য সাইট ভিজিট ও বিস্তারিত মূল্যায়নের জন্য আমাদের ইঞ্জিনিয়ারিং টিমের সাথে যোগাযোগ করুন।")}
   </div>
 
   <!-- Footer -->
   <div class="footer">
     <div class="footer-left">
-      <div class="footer-brand">HF Design & Engineering Solutions</div>
-      Dhaka, Bangladesh, Bangladesh
+      <div class="footer-brand">${"HF Design & Engineering Solutions"}</div>
+      ${tr("Dhaka, Bangladesh, Bangladesh", "ঢাকা, বাংলাদেশ, বাংলাদেশ")}
     </div>
     <div class="footer-right">
-      Ref: ${refNo} • ${today}<br/>
-      This document is computer generated.
+      ${tr("Ref:", "রেফারেন্স:")} ${refNo} • ${today}<br/>
+      ${tr("This document is computer generated.", "এই নথিটি কম্পিউটারে তৈরি।")}
     </div>
   </div>
 
@@ -247,7 +264,7 @@ export default function EstimatePDFExport({ result, clientName, clientPhone }: P
         className="w-full h-14 text-base font-bold border-primary text-primary hover:bg-primary hover:text-primary-foreground gap-2"
       >
         <Download className="w-5 h-5" />
-        Download PDF Report
+        {tr("Download PDF Report", "PDF প্রতিবেদন ডাউনলোড করুন")}
       </Button>
     </>
   );

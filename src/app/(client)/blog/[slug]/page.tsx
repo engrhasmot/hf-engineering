@@ -25,14 +25,25 @@ import { DEFAULT_BLOG_POSTS, BlogPost } from "@/lib/default-blogs";
 import { renderBlogContent } from "@/lib/blog-content";
 import { SITE_CONFIG } from "@/lib/constants";
 import WhatsAppIcon from "@/components/shared/WhatsAppIcon";
+import { useLanguage } from "@/context/LanguageContext";
+import { bengaliNumber } from "@/lib/constants";
 
-function readingTimeOf(blog: BlogPost): string {
+function readingTimeOf(blog: BlogPost, locale: "en" | "bn"): string {
   if (blog.readingTime) return blog.readingTime;
   const words = (blog.content || "")
     .replace(/<[^>]*>/g, " ")
     .split(/\s+/)
     .filter(Boolean).length;
-  return `${Math.max(1, Math.round(words / 200))} min read`;
+  const mins = Math.max(1, Math.round(words / 200));
+  return locale === "bn" ? `${bengaliNumber(mins)} মিনিটে পড়ুন` : `${mins} min read`;
+}
+
+function localizedDate(value: string, locale: "en" | "bn"): string {
+  if (locale !== "bn") return formatDate(value);
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? formatDate(value)
+    : new Intl.DateTimeFormat("bn-BD", { year: "numeric", month: "long", day: "numeric" }).format(d);
 }
 
 function BlueprintCover() {
@@ -56,6 +67,7 @@ function BlueprintCover() {
 }
 
 export default function BlogDetailPage() {
+  const { locale, tr } = useLanguage();
   const params = useParams();
   const slug = params?.slug as string;
   const [blog, setBlog] = useState<BlogPost | null>(null);
@@ -141,7 +153,7 @@ export default function BlogDetailPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 pb-16 pt-32 sm:px-6" aria-label="Loading article">
+      <div className="mx-auto max-w-4xl px-4 pb-16 pt-32 sm:px-6" aria-label={tr("Loading article", "আর্টিকেল লোড হচ্ছে")}>
         <div className="mb-8 h-8 w-44 animate-pulse rounded-full bg-muted" />
         <div className="mb-4 h-6 w-32 animate-pulse rounded bg-muted" />
         <div className="mb-3 h-10 w-full animate-pulse rounded bg-muted" />
@@ -160,17 +172,17 @@ export default function BlogDetailPage() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 py-20 text-center">
         <BookOpen className="mb-4 h-14 w-14 text-muted-foreground/40" />
-        <h2 className="mb-2 font-heading text-2xl font-bold">Article could not be loaded</h2>
+        <h2 className="mb-2 font-heading text-2xl font-bold">{tr("Article could not be loaded", "আর্টিকেলটি লোড করা যায়নি")}</h2>
         <p className="mb-6 max-w-md text-sm text-muted-foreground">
-          Please check your connection and try again.
+          {tr("Please check your connection and try again.", "সংযোগ যাচাই করে আবার চেষ্টা করুন।")}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button onClick={fetchBlog} className="rounded-xl font-bold">
-            <RefreshCw className="mr-2 h-4 w-4" /> Try Again
+            <RefreshCw className="mr-2 h-4 w-4" /> {tr("Try Again", "আবার চেষ্টা করুন")}
           </Button>
           <Link href="/blog">
             <Button variant="outline" className="rounded-xl font-bold">
-              <ArrowLeft className="mr-2 h-4 w-4" /> Back to Blog
+              <ArrowLeft className="mr-2 h-4 w-4" /> {tr("Back to Blog", "ব্লগে ফিরে যান")}
             </Button>
           </Link>
         </div>
@@ -182,13 +194,16 @@ export default function BlogDetailPage() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 py-20 text-center">
         <BookOpen className="mb-4 h-14 w-14 text-muted-foreground/40" />
-        <h2 className="mb-2 font-heading text-2xl font-bold">আর্টিকেলটি পাওয়া যায়নি</h2>
+        <h2 className="mb-2 font-heading text-2xl font-bold">{tr("Article not found", "আর্টিকেলটি পাওয়া যায়নি")}</h2>
         <p className="mb-6 max-w-md text-sm text-muted-foreground">
-          আপনি যে আর্টিকেলটি খুঁজছেন তা মুছে ফেলা হয়েছে অথবা লিংকটি পরিবর্তিত হয়েছে।
+          {tr(
+            "The article you are looking for has been removed or its link has changed.",
+            "আপনি যে আর্টিকেলটি খুঁজছেন তা মুছে ফেলা হয়েছে অথবা লিংকটি পরিবর্তিত হয়েছে।"
+          )}
         </p>
         <Link href="/blog">
           <Button className="rounded-xl font-bold">
-            <ArrowLeft className="mr-2 h-4 w-4" /> ব্লগে ফিরে যান
+            <ArrowLeft className="mr-2 h-4 w-4" /> {tr("Back to Blog", "ব্লগে ফিরে যান")}
           </Button>
         </Link>
       </div>
@@ -199,7 +214,7 @@ export default function BlogDetailPage() {
     typeof window !== "undefined"
       ? window.location.href
       : `${SITE_CONFIG.url}/blog/${blog.slug}`;
-  const shareText = `${blog.title} — HF Design & Engineering Solutions`;
+  const shareText = `${blog.title} — ${tr("HF Design & Engineering Solutions", "এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস")}`;
 
   const copyLink = async () => {
     try {
@@ -218,7 +233,7 @@ export default function BlogDetailPage() {
           href="/blog"
           className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary sm:text-sm"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> All articles
+          <ArrowLeft className="h-3.5 w-3.5" /> {tr("All articles", "সব আর্টিকেল")}
         </Link>
 
         <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -246,26 +261,26 @@ export default function BlogDetailPage() {
               </span>
               <span>
                 <span className="block font-bold text-foreground">{blog.author}</span>
-                <span className="text-[11px]">HF Design &amp; Engineering Solutions</span>
+                <span className="text-[11px]">{tr("HF Design & Engineering Solutions", "এইচএফ ডিজাইন অ্যান্ড ইঞ্জিনিয়ারিং সলিউশনস")}</span>
               </span>
             </span>
             <span className="flex items-center gap-1.5">
               <CalendarDays className="h-4 w-4 text-accent" />
-              {formatDate(blog.publishedAt)}
+              {localizedDate(blog.publishedAt, locale)}
             </span>
             <span className="flex items-center gap-1.5">
               <Clock className="h-4 w-4 text-accent" />
-              {readingTimeOf(blog)}
+              {readingTimeOf(blog, locale)}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">
-              <Share2 className="h-3.5 w-3.5" /> Share
+              <Share2 className="h-3.5 w-3.5" /> {tr("Share", "শেয়ার করুন")}
             </span>
             <button
               onClick={copyLink}
-              aria-label="Copy article link"
+              aria-label={tr("Copy article link", "আর্টিকেলের লিংক কপি করুন")}
               className="grid h-9 w-9 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-accent/60 hover:text-primary"
             >
               {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
@@ -274,7 +289,7 @@ export default function BlogDetailPage() {
               href={`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${pageUrl}`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Share on WhatsApp"
+              aria-label={tr("Share on WhatsApp", "WhatsApp-এ শেয়ার করুন")}
               className="grid h-9 w-9 place-items-center rounded-full border border-border bg-card text-emerald-600 transition-colors hover:border-emerald-500/60"
             >
               <WhatsAppIcon className="h-4 w-4" />
@@ -283,7 +298,7 @@ export default function BlogDetailPage() {
               href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Share on Facebook"
+              aria-label={tr("Share on Facebook", "Facebook-এ শেয়ার করুন")}
               className="grid h-9 w-9 place-items-center rounded-full border border-border bg-card text-blue-600 transition-colors hover:border-blue-500/60"
             >
               <span className="text-base font-black leading-none">f</span>
@@ -292,7 +307,7 @@ export default function BlogDetailPage() {
         </div>
         {copied && (
           <p className="-mt-3 mb-4 text-right text-xs font-semibold text-emerald-600">
-            Link copied
+            {tr("Link copied", "লিংক কপি করা হয়েছে")}
           </p>
         )}
 
@@ -328,20 +343,25 @@ export default function BlogDetailPage() {
           <div className="flex flex-col items-center justify-between gap-6 p-6 sm:p-8 md:flex-row">
             <div className="space-y-2 text-center md:text-left">
               <span className="text-xs font-bold uppercase tracking-wider text-accent">
-                Free Consultation
+                {tr("Free Consultation", "ফ্রি পরামর্শ")}
               </span>
               <h3 className="font-heading text-xl font-bold">
-                এই বিষয়ে আপনার কোনো প্রশ্ন আছে?
+                {tr("Do you have a question about this topic?", "এই বিষয়ে আপনার কোনো প্রশ্ন আছে?")}
               </h3>
               <p className="max-w-md text-xs text-primary-foreground/80 sm:text-sm">
-                আপনার জমি ও বাড়ির পরিকল্পনা নিয়ে সরাসরি কথা বলুন — প্রথম পরামর্শ সম্পূর্ণ
-                ফ্রি, কোনো বাধ্যবাধকতা নেই।
+                {tr(
+                  "Talk to us directly about your land and building plans — the first consultation is completely free, with no obligation.",
+                  "আপনার জমি ও বাড়ির পরিকল্পনা নিয়ে সরাসরি কথা বলুন — প্রথম পরামর্শ সম্পূর্ণ ফ্রি, কোনো বাধ্যবাধকতা নেই।"
+                )}
               </p>
             </div>
             <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row md:flex-col lg:flex-row">
               <a
                 href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
-                  `আসসালামু আলাইকুম HF Engineering, আমি আপনার "${blog.title}" আর্টিকেলটি পড়েছি এবং এই বিষয়ে আরও জানতে চাই।`
+                  tr(
+                    `Hello HF Engineering, I read your article "${blog.title}" and would like to know more about this topic.`,
+                    `আসসালামু আলাইকুম HF Engineering, আমি আপনার "${blog.title}" আর্টিকেলটি পড়েছি এবং এই বিষয়ে আরও জানতে চাই।`
+                  )
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -349,7 +369,7 @@ export default function BlogDetailPage() {
               >
                 <Button className="w-full gap-2 rounded-xl bg-emerald-600 font-bold text-white hover:bg-emerald-700">
                   <WhatsAppIcon className="h-4 w-4" />
-                  <span>WhatsApp-এ জানুন</span>
+                  <span>{tr("Ask on WhatsApp", "WhatsApp-এ জানুন")}</span>
                 </Button>
               </a>
               <Link href="/book-appointment" className="w-full sm:w-auto">
@@ -358,7 +378,7 @@ export default function BlogDetailPage() {
                   className="w-full gap-2 rounded-xl border-white/40 bg-transparent font-bold text-primary-foreground hover:bg-white/10 hover:text-primary-foreground"
                 >
                   <Calendar className="h-4 w-4" />
-                  <span>Book free consultation</span>
+                  <span>{tr("Book free consultation", "ফ্রি পরামর্শ বুক করুন")}</span>
                 </Button>
               </Link>
             </div>
@@ -369,7 +389,7 @@ export default function BlogDetailPage() {
         {related.length > 0 && (
           <div className="mt-14 border-t border-border pt-10">
             <h3 className="mb-6 font-heading text-2xl font-bold text-foreground">
-              Related articles
+              {tr("Related articles", "সম্পর্কিত আর্টিকেল")}
             </h3>
             <div className="grid gap-5 sm:grid-cols-3">
               {related.map((item) => (
@@ -402,7 +422,7 @@ export default function BlogDetailPage() {
                       {item.excerpt}
                     </span>
                     <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-accent">
-                      Read article
+                      {tr("Read article", "আর্টিকেলটি পড়ুন")}
                       <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                     </span>
                   </span>

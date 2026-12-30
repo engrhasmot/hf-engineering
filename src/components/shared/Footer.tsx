@@ -34,22 +34,30 @@ export default function Footer() {
 
   const services = isBn
     ? [
-        { label: "2D আর্কিটেকচারাল নকশা", href: "/services#2d-plan" },
-        { label: "3D এক্সটেরিয়র ও ইন্টেরিয়র", href: "/services#3d-design" },
-        { label: "স্ট্রাকচারাল ও BNBC ডিজাইন", href: "/services#structural-bnbc" },
-        { label: "প্ল্যান প্রস্তুতি ও জমা সহায়তা", href: "/services#plan-passing" },
-        { label: "সাইট সুপারভিশন ও ঢালাই পরীক্ষা", href: "/services#supervision" },
-        { label: "নির্মাণ খরচ প্রাক্কলন (BOQ)", href: "/services#boq" },
-        { label: "ডিজিটাল সয়েল টেস্ট ও সার্ভে", href: "/services#soil-test" },
+        { label: "ডিজিটাল ল্যান্ড সার্ভে", href: "/services#digital-land-survey" },
+        { label: "আর্কিটেকচারাল ড্রইং", href: "/services#architectural-drawing" },
+        { label: "স্ট্রাকচারাল ড্রইং", href: "/services#structural-drawing" },
+        { label: "3D ডিজাইন (ইন্টেরিয়র ও এক্সটেরিয়র)", href: "/services#3d-design" },
+        { label: "ইলেকট্রিক্যাল ড্রইং", href: "/services#electrical-drawing" },
+        { label: "প্লাম্বিং ড্রইং", href: "/services#plumbing-drawing" },
+        { label: "ওয়ার্কিং ড্রইং", href: "/services#working-drawing" },
+        { label: "বার বেন্ডিং শিডিউল", href: "/services#bar-bending-schedule" },
+        { label: "এস্টিমেট / BOQ", href: "/services#boq" },
+        { label: "অনুমোদনের ড্রইং ও জমা", href: "/services#approval-drawing-submission" },
+        { label: "সয়েল টেস্ট সহায়তা", href: "/services#soil-test" },
       ]
     : [
-        { label: "2D Architectural Drafting", href: "/services#2d-plan" },
-        { label: "3D Exterior & Interior Design", href: "/services#3d-design" },
-        { label: "Structural & BNBC Analysis", href: "/services#structural-bnbc" },
-        { label: "Plan Submission Support", href: "/services#plan-passing" },
-        { label: "Site Supervision & Casting QC", href: "/services#supervision" },
-        { label: "BOQ & Construction Costing", href: "/services#boq" },
-        { label: "Digital Soil Test & Land Survey", href: "/services#soil-test" },
+        { label: "Digital Land Survey", href: "/services#digital-land-survey" },
+        { label: "Architectural Drawing", href: "/services#architectural-drawing" },
+        { label: "Structural Drawing", href: "/services#structural-drawing" },
+        { label: "3D Design (Interior & Exterior)", href: "/services#3d-design" },
+        { label: "Electrical Drawing", href: "/services#electrical-drawing" },
+        { label: "Plumbing Drawing", href: "/services#plumbing-drawing" },
+        { label: "Working Drawing", href: "/services#working-drawing" },
+        { label: "Bar Bending Schedule", href: "/services#bar-bending-schedule" },
+        { label: "Estimate / BOQ", href: "/services#boq" },
+        { label: "Approval Drawing & Submission", href: "/services#approval-drawing-submission" },
+        { label: "Soil Test Support", href: "/services#soil-test" },
       ];
 
   const clientTools = isBn

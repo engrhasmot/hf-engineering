@@ -27,6 +27,12 @@ import {
   RefreshCw,
   Heart,
   FileText,
+  Zap,
+  Droplets,
+  Compass,
+  Ruler,
+  ListChecks,
+  Layers,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -89,18 +95,24 @@ function categoryLabel(slug: string | undefined, locale: string) {
 }
 
 const services = [
-  { icon: PencilRuler, title: "2D Architectural & Structural Plan", titleBn: "2D আর্কিটেকচারাল ও স্ট্রাকচারাল প্ল্যান", href: "/services#2d-plan" },
-  { icon: Building2, title: "3D Exterior & Interior Design", titleBn: "3D বহির্ভাগ ও অভ্যন্তরীণ ডিজাইন", href: "/services#3d-design" },
-  { icon: BarChart3, title: "BOQ Cost Estimation", titleBn: "BOQ খরচের হিসাব", href: "/services#boq" },
-  { icon: FileCheck2, title: "Plan Submission Support", titleBn: "প্ল্যান জমা দেওয়ার সহায়তা", href: "/services#plan-passing" },
-  { icon: HardHat, title: "Site Supervision", titleBn: "সাইট তত্ত্বাবধান", href: "/services#supervision" },
+  { icon: Compass, title: "Digital Land Survey", titleBn: "ডিজিটাল ল্যান্ড সার্ভে", href: "/services#digital-land-survey" },
+  { icon: PencilRuler, title: "Architectural Drawing", titleBn: "আর্কিটেকচারাল ড্রইং", href: "/services#architectural-drawing" },
+  { icon: ShieldCheck, title: "Structural Drawing", titleBn: "স্ট্রাকচারাল ড্রইং", href: "/services#structural-drawing" },
+  { icon: Building2, title: "3D Design (Interior & Exterior)", titleBn: "3D ডিজাইন (ইন্টেরিয়র ও এক্সটেরিয়র)", href: "/services#3d-design" },
+  { icon: Zap, title: "Electrical Drawing", titleBn: "ইলেকট্রিক্যাল ড্রইং", href: "/services#electrical-drawing" },
+  { icon: Droplets, title: "Plumbing Drawing", titleBn: "প্লাম্বিং ড্রইং", href: "/services#plumbing-drawing" },
+  { icon: Ruler, title: "Working Drawing", titleBn: "ওয়ার্কিং ড্রইং", href: "/services#working-drawing" },
+  { icon: ListChecks, title: "Bar Bending Schedule", titleBn: "বার বেন্ডিং শিডিউল", href: "/services#bar-bending-schedule" },
+  { icon: BarChart3, title: "Estimate / BOQ", titleBn: "এস্টিমেট / BOQ", href: "/services#boq" },
+  { icon: FileCheck2, title: "Approval Drawing & Submission", titleBn: "অনুমোদনের ড্রইং ও জমা", href: "/services#approval-drawing-submission" },
+  { icon: Layers, title: "Soil Test Support", titleBn: "সয়েল টেস্ট সহায়তা", href: "/services#soil-test" },
   { icon: Calculator, title: "Free Cost Estimator", titleBn: "ফ্রি খরচ ক্যালকুলেটর", href: "/cost-estimator" },
 ];
 
 const processSteps = [
   { step: "01", title: "Free Consultation", titleBn: "ফ্রি পরামর্শ", desc: "Share your land details and building requirements with us.", descBn: "আপনার জমির বিবরণ ও ভবনের চাহিদা আমাদের জানান।" },
-  { step: "02", title: "Design & Drawing", titleBn: "ডিজাইন ও ড্রয়িং", desc: "2D plan and 3D design prepared for your plot and needs.", descBn: "আপনার প্লট ও চাহিদা অনুযায়ী 2D প্ল্যান ও 3D ডিজাইন তৈরি করা হয়।" },
-  { step: "03", title: "Plan Submission Support", titleBn: "প্ল্যান জমা দেওয়ার সহায়তা", desc: "Drawing and document set prepared for the relevant authority.", descBn: "সংশ্লিষ্ট কর্তৃপক্ষের জন্য ড্রয়িং ও কাগজপত্রের সেট তৈরি করা হয়।" },
+  { step: "02", title: "Design & Drawing", titleBn: "ডিজাইন ও ড্রয়িং", desc: "Architectural, structural and 3D drawings prepared for your plot and needs.", descBn: "আপনার প্লট ও চাহিদা অনুযায়ী আর্কিটেকচারাল, স্ট্রাকচারাল ও 3D ড্রইং তৈরি করা হয়।" },
+  { step: "03", title: "Approval Drawing & Submission", titleBn: "অনুমোদনের ড্রইং ও জমা", desc: "Approval drawing and document set prepared for the relevant authority.", descBn: "সংশ্লিষ্ট কর্তৃপক্ষের জন্য অনুমোদনের ড্রইং ও কাগজপত্রের সেট তৈরি করা হয়।" },
   { step: "04", title: "Site Supervision", titleBn: "সাইট তত্ত্বাবধান", desc: "Technical guidance during construction, step by step.", descBn: "নির্মাণের সময় ধাপে ধাপে কারিগরি নির্দেশনা।" },
 ];
 

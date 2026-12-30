@@ -6,11 +6,11 @@ import { SERVICES_INDEX_LINKS } from "@/lib/internal-links";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "House plan design, complete building design, 3D design, structural design, BOQ estimation, soil test, plan submission support and site supervision across Bangladesh, including NRB clients. Fee: Contractual.",
+    "House plan design, complete building design, 3D design, structural design, BOQ estimation, soil test, electrical drawing, plumbing drawing, digital land survey, plan submission support and site supervision across Bangladesh, including NRB clients. Fee: Contractual.",
   openGraph: {
     title: "Services | HF Design & Engineering Solutions",
     description:
-      "Building design, 3D elevation, structural drawing, BOQ and plan submission support in Bangladesh.",
+      "Digital land survey, architectural, structural, 3D, electrical, plumbing and working drawing, bar bending schedule, estimate / BOQ and approval drawing & submission and soil test support in Bangladesh. Fee: Contractual.",
   },
 };
 

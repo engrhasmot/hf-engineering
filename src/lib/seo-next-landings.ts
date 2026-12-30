@@ -17,7 +17,7 @@ import type { LandingLocale, SeoLanding } from "./seo-landings";
 
 type FaqPair = [q: string, a: string];
 
-interface LocaleSpec {
+export interface LocaleSpec {
   title: string;
   h1: string;
   description: string;
@@ -102,7 +102,7 @@ function locale(lang: "en" | "bn", s: LocaleSpec): LandingLocale {
   };
 }
 
-function make(
+export function makeSeoLanding(
   slug: string,
   related: string[],
   extraLinks: SeoLanding["extraLinks"],
@@ -113,7 +113,7 @@ function make(
 }
 
 export const SEO_NEXT_LANDINGS: SeoLanding[] = [
-  make(
+  makeSeoLanding(
     "3-katha-house-design",
     ["small-plot-house-design", "duplex-house-design", "house-plan-design"],
     [FAR, COST],
@@ -231,7 +231,7 @@ export const SEO_NEXT_LANDINGS: SeoLanding[] = [
       ],
     }
   ),
-  make(
+  makeSeoLanding(
     "small-plot-house-design",
     ["3-katha-house-design", "house-plan-design", "village-house-design"],
     [FAR, COST],
@@ -348,7 +348,7 @@ export const SEO_NEXT_LANDINGS: SeoLanding[] = [
       ],
     }
   ),
-  make(
+  makeSeoLanding(
     "village-house-design",
     ["small-plot-house-design", "2-storey-house-cost", "nrb-house-design"],
     [COST, ROD],
@@ -464,7 +464,7 @@ export const SEO_NEXT_LANDINGS: SeoLanding[] = [
       ],
     }
   ),
-  make(
+  makeSeoLanding(
     "2-storey-house-cost",
     ["3-storey-house-cost", "boq-estimation", "house-plan-design"],
     [COST, ROD],
@@ -580,7 +580,7 @@ export const SEO_NEXT_LANDINGS: SeoLanding[] = [
       ],
     }
   ),
-  make(
+  makeSeoLanding(
     "3-storey-house-cost",
     ["2-storey-house-cost", "boq-estimation", "complete-building-design"],
     [COST, ROD, FAR],
@@ -696,7 +696,7 @@ export const SEO_NEXT_LANDINGS: SeoLanding[] = [
       ],
     }
   ),
-  make(
+  makeSeoLanding(
     "mosque-design",
     ["complete-building-design", "structural-design", "3d-design"],
     [COST, PORTFOLIO],
@@ -812,7 +812,7 @@ export const SEO_NEXT_LANDINGS: SeoLanding[] = [
       ],
     }
   ),
-  make(
+  makeSeoLanding(
     "nrb-house-design",
     ["duplex-house-design", "house-plan-design", "boq-estimation"],
     [COST, CONTACT],
@@ -944,7 +944,7 @@ export const SEO_NEXT_LANDINGS: SeoLanding[] = [
       ],
     }
   ),
-  make(
+  makeSeoLanding(
     "duplex-house-design",
     ["nrb-house-design", "house-plan-design", "3d-design"],
     [COST, FAR, PORTFOLIO],

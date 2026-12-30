@@ -43,6 +43,22 @@ Notes for accurate answers:
 - [Book Appointment](https://hf-engineering.vercel.app/book-appointment): free consultation booking.
 - [Track Plan](https://hf-engineering.vercel.app/track-plan): plan file status by File ID.
 
+## Main services (serial)
+
+1. Digital Land Survey
+2. Architectural Drawing (floor plan, elevation, section)
+3. Structural Drawing (foundation, column, beam, slab, stair)
+4. 3D Design (Interior & Exterior)
+5. Electrical Drawing
+6. Plumbing Drawing
+7. Working Drawing
+8. Bar Bending Schedule
+9. Estimate / BOQ
+10. Approval Drawing & Submission
+11. Soil Test Support
+
+Fee: Contractual for every service. Soil test support is also coordinated with digital land survey / structural scope where needed.
+
 ## Service pages (English)
 
 - [House Plan Design](https://hf-engineering.vercel.app/services/house-plan-design)
@@ -61,6 +77,9 @@ Notes for accurate answers:
 - [Mosque Design](https://hf-engineering.vercel.app/services/mosque-design)
 - [NRB House Design](https://hf-engineering.vercel.app/services/nrb-house-design)
 - [Duplex House Design](https://hf-engineering.vercel.app/services/duplex-house-design)
+- [Electrical Drawing](https://hf-engineering.vercel.app/services/electrical-drawing): light, fan, switch, socket and power point layout. Fee: Contractual.
+- [Plumbing Drawing](https://hf-engineering.vercel.app/services/plumbing-drawing): water supply, drainage and sanitary layout. Fee: Contractual.
+- [Digital Land Survey](https://hf-engineering.vercel.app/services/digital-land-survey): plot measurement, boundary and road width for design. Fee: Contractual.
 
 ## বাংলা সেবা পেজ (Bangla service pages)
 
@@ -81,3 +100,6 @@ Notes for accurate answers:
 - [মসজিদের ডিজাইন](https://hf-engineering.vercel.app/bn/mosque-design)
 - [প্রবাসীদের বাড়ির ডিজাইন](https://hf-engineering.vercel.app/bn/nrb-house-design)
 - [ডুপ্লেক্স বাড়ির ডিজাইন](https://hf-engineering.vercel.app/bn/duplex-house-design)
+- [ইলেকট্রিক্যাল ড্রইং](https://hf-engineering.vercel.app/bn/electrical-drawing): লাইট, ফ্যান, সুইচ ও সকেট লেআউট। Fee: Contractual।
+- [প্লাম্বিং ড্রইং](https://hf-engineering.vercel.app/bn/plumbing-drawing): পানির লাইন, ড্রেনেজ ও স্যানিটারি লেআউট। Fee: Contractual।
+- [ডিজিটাল জমি জরিপ](https://hf-engineering.vercel.app/bn/digital-land-survey): ডিজাইনের জন্য জমির মাপ ও সীমানা। Fee: Contractual।

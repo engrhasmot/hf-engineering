@@ -36,7 +36,7 @@ const bnPage = (
   descBn,
 });
 
-/** All 16 English service landings (EN anchor, BN anchor for toggle). */
+/** All 19 English service landings (EN anchor, BN anchor for toggle). */
 export const SERVICE_LINKS_EN: InternalLinkItem[] = [
   svc("house-plan-design", "House Plan Design", "বাড়ির নকশা", "2D floor plan for your plot", "জমি অনুযায়ী 2D ফ্লোর প্ল্যান"),
   svc("complete-building-design", "Complete Building Design", "সম্পূর্ণ বিল্ডিং ডিজাইন", "Architecture + structure + 3D together", "আর্কিটেকচার + স্ট্রাকচার + 3D একসাথে"),
@@ -54,9 +54,12 @@ export const SERVICE_LINKS_EN: InternalLinkItem[] = [
   svc("mosque-design", "Mosque Design", "মসজিদের ডিজাইন", "Mosque plan and elevation", "মসজিদের প্ল্যান ও এলিভেশন"),
   svc("nrb-house-design", "NRB House Design", "প্রবাসীদের বাড়ির ডিজাইন", "For expatriate Bangladeshis building back home", "প্রবাস থেকে দেশে বাড়ি বানানো"),
   svc("duplex-house-design", "Duplex House Design", "ডুপ্লেক্স বাড়ির ডিজাইন", "Duplex plan and 3D design", "ডুপ্লেক্স প্ল্যান ও 3D ডিজাইন"),
+  svc("electrical-drawing", "Electrical Drawing", "ইলেকট্রিক্যাল ড্রইং", "Light, fan, switch and socket layout", "লাইট, ফ্যান, সুইচ ও সকেট লেআউট"),
+  svc("plumbing-drawing", "Plumbing Drawing", "প্লাম্বিং ড্রইং", "Water, drainage and sanitary layout", "পানির লাইন, ড্রেনেজ ও স্যানিটারি লেআউট"),
+  svc("digital-land-survey", "Digital Land Survey", "ডিজিটাল জমি জরিপ", "Plot measurement and boundary for design", "ডিজাইনের জন্য জমির মাপ ও সীমানা"),
 ];
 
-/** All 16 Bangla landings (Bangla anchors, /bn routes). */
+/** All 19 Bangla landings (Bangla anchors, /bn routes). */
 export const SERVICE_LINKS_BN: InternalLinkItem[] = SERVICE_LINKS_EN.map((item) => {
   const slug = item.href.replace("/services/", "");
   return bnPage(slug, item.labelBn ?? item.label, item.descBn);

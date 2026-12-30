@@ -16,6 +16,7 @@
  * SEO_LANDINGS below, add-only.
  */
 import { SEO_NEXT_LANDINGS } from "./seo-next-landings";
+import { SEO_MEP_SURVEY_LANDINGS } from "./seo-mep-survey-landings";
 
 export interface LandingFaq {
   q: string;
@@ -1230,6 +1231,7 @@ const SEO_LANDINGS_BASE: SeoLanding[] = [
 export const SEO_LANDINGS: SeoLanding[] = [
   ...SEO_LANDINGS_BASE,
   ...SEO_NEXT_LANDINGS,
+  ...SEO_MEP_SURVEY_LANDINGS,
 ];
 
 export function getSeoLanding(slug: string): SeoLanding | undefined {

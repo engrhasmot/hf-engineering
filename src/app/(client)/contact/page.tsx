@@ -22,14 +22,17 @@ import { CLIENT_HELP_LINKS } from "@/lib/internal-links";
 
 // value is submitted with the request — keep it stable; labelBn is display only.
 const SERVICES = [
-  { value: "2D Floor Plan", labelBn: "২ডি ফ্লোর প্ল্যান" },
-  { value: "3D Design", labelBn: "৩ডি ডিজাইন" },
-  { value: "Structural Design (BNBC)", labelBn: "স্ট্রাকচারাল ডিজাইন (BNBC)" },
-  { value: "BOQ / Cost Estimate", labelBn: "BOQ / খরচের হিসাব" },
-  { value: "Soil Test & Survey", labelBn: "সয়েল টেস্ট ও সার্ভে" },
-  { value: "Construction Supervision", labelBn: "নির্মাণ তদারকি" },
-  { value: "Plan Preparation & Submission Support", labelBn: "প্ল্যান তৈরি ও জমা দেওয়ার সহায়তা" },
-  { value: "Complete Building Design", labelBn: "সম্পূর্ণ বিল্ডিং ডিজাইন" },
+  { value: "Digital Land Survey", labelBn: "ডিজিটাল ল্যান্ড সার্ভে" },
+  { value: "Architectural Drawing", labelBn: "আর্কিটেকচারাল ড্রইং" },
+  { value: "Structural Drawing", labelBn: "স্ট্রাকচারাল ড্রইং" },
+  { value: "3D Design (Interior & Exterior)", labelBn: "3D ডিজাইন (ইন্টেরিয়র ও এক্সটেরিয়র)" },
+  { value: "Electrical Drawing", labelBn: "ইলেকট্রিক্যাল ড্রইং" },
+  { value: "Plumbing Drawing", labelBn: "প্লাম্বিং ড্রইং" },
+  { value: "Working Drawing", labelBn: "ওয়ার্কিং ড্রইং" },
+  { value: "Bar Bending Schedule", labelBn: "বার বেন্ডিং শিডিউল" },
+  { value: "Estimate / BOQ", labelBn: "এস্টিমেট / BOQ" },
+  { value: "Approval Drawing & Submission", labelBn: "অনুমোদনের ড্রইং ও জমা" },
+  { value: "Soil Test Support", labelBn: "সয়েল টেস্ট সহায়তা" },
 ];
 
 const STEPS = [
